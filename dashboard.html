@@ -103,10 +103,51 @@
       margin-top: 15px;
     }
 
+    .lesson-card {
+      background: white;
+      border: 1px solid #e0e8f3;
+      border-radius: 9px;
+      padding: 18px;
+      margin: 15px 0;
+    }
+
+    .lesson-card h3 {
+      color: #123d80;
+      margin-top: 0;
+    }
+
+    .lesson-order {
+      color: #667085;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .lesson-link {
+      display: inline-block;
+      background: #1559bd;
+      color: white;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 7px;
+      margin: 7px 7px 0 0;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .lesson-link.notes {
+      background: #eaf1fb;
+      color: #1559bd;
+    }
+
     footer {
       text-align: center;
       padding: 25px;
       color: #667085;
+    }
+
+    @media(max-width: 500px) {
+      .welcome, .card { padding: 18px; }
+      header h2 { font-size: 18px; }
     }
   </style>
 </head>
@@ -138,14 +179,10 @@
     <h2>My Enrolment</h2>
 
     <p>Enrolment status:</p>
-    <span id="enrolmentStatus" class="status pending">
-      Loading...
-    </span>
+    <span id="enrolmentStatus" class="status pending">Loading...</span>
 
     <p>Payment status:</p>
-    <span id="paymentStatus" class="status unverified">
-      Loading...
-    </span>
+    <span id="paymentStatus" class="status unverified">Loading...</span>
 
     <p id="accessMessage" class="muted">
       Checking your learning access...
@@ -173,196 +210,346 @@
 </footer>
 
 <script type="module">
-  import { auth, db } from "./firebase.js";
 
-  import {
-    onAuthStateChanged,
-    signOut
-  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { auth, db } from "./firebase.js";
 
-  import {
-    doc,
-    getDoc
-  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-  const welcomeText = document.getElementById("welcomeText");
-  const courseDetails = document.getElementById("courseDetails");
-  const message = document.getElementById("message");
-  const enrolmentStatus = document.getElementById("enrolmentStatus");
-  const paymentStatus = document.getElementById("paymentStatus");
-  const accessMessage = document.getElementById("accessMessage");
-  const lessonArea = document.getElementById("lessonArea");
+import {
+  doc,
+  getDoc,
+  collection,
+  getDocs,
+  query,
+  where
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-  const courses = {
-    "smartphone": {
-      name: "Smartphone & Internet Skills",
-      duration: "2 days",
-      fee: "UGX 15,000"
-    },
-    "ai": {
-      name: "ChatGPT & AI Basics",
-      duration: "2 days",
-      fee: "UGX 20,000"
-    },
-    "canva": {
-      name: "Canva Graphic Design",
-      duration: "3 days",
-      fee: "UGX 25,000"
-    },
-    "office": {
-      name: "Digital Office Skills",
-      duration: "3 days",
-      fee: "UGX 25,000"
-    },
-    "social-media": {
-      name: "Social Media Content",
-      duration: "3 days",
-      fee: "UGX 25,000"
-    },
-    "html-css": {
-      name: "HTML & CSS Basics",
-      duration: "3 days",
-      fee: "UGX 35,000"
-    }
-  };
+const welcomeText = document.getElementById("welcomeText");
+const courseDetails = document.getElementById("courseDetails");
+const message = document.getElementById("message");
+const enrolmentStatus = document.getElementById("enrolmentStatus");
+const paymentStatus = document.getElementById("paymentStatus");
+const accessMessage = document.getElementById("accessMessage");
+const lessonArea = document.getElementById("lessonArea");
 
-  function setStatus(element, value, className) {
-    element.textContent = value;
-    element.className = "status " + className;
+const courses = {
+  "smartphone": {
+    name: "Smartphone & Internet Skills",
+    duration: "2 days",
+    fee: "UGX 15,000"
+  },
+  "ai": {
+    name: "ChatGPT & AI Basics",
+    duration: "2 days",
+    fee: "UGX 20,000"
+  },
+  "canva": {
+    name: "Canva Graphic Design",
+    duration: "3 days",
+    fee: "UGX 25,000"
+  },
+  "office": {
+    name: "Digital Office Skills",
+    duration: "3 days",
+    fee: "UGX 25,000"
+  },
+  "social-media": {
+    name: "Social Media Content",
+    duration: "3 days",
+    fee: "UGX 25,000"
+  },
+  "html-css": {
+    name: "HTML & CSS Basics",
+    duration: "3 days",
+    fee: "UGX 35,000"
   }
+};
 
-  onAuthStateChanged(auth, async (user) => {
+function setStatus(element, value, className) {
+  element.textContent = value;
+  element.className = "status " + className;
+}
 
-    if (!user) {
-      window.location.href = "login.html";
+/* SAFE LINK VALIDATION */
+
+function validWebLink(value) {
+  if (!value) return false;
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+/* CREATE LESSON LINKS */
+
+function createLessonLink(url, label, extraClass = "") {
+  if (!validWebLink(url)) return null;
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.className = "lesson-link " + extraClass;
+  link.textContent = label;
+
+  return link;
+}
+
+/* LOAD STUDENT LESSONS */
+
+async function loadLessons(courseId) {
+
+  lessonArea.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.className = "muted";
+  loading.textContent = "Loading your lessons...";
+  lessonArea.appendChild(loading);
+
+  try {
+
+    const lessonsQuery = query(
+      collection(db, "lessons"),
+      where("courseId", "==", courseId),
+      where("published", "==", true)
+    );
+
+    const snapshot = await getDocs(lessonsQuery);
+
+    lessonArea.replaceChildren();
+
+    if (snapshot.empty) {
+      const badge = document.createElement("span");
+      badge.className = "status unlocked";
+      badge.textContent = "Access Approved";
+
+      const info = document.createElement("p");
+      info.className = "muted";
+      info.textContent =
+        "Your course is approved, but the administrator has not published any lessons yet.";
+
+      lessonArea.append(badge, info);
       return;
     }
 
-    try {
-      const studentRef = doc(db, "students", user.uid);
-      const studentSnap = await getDoc(studentRef);
+    const lessons = snapshot.docs.map(lessonDoc => ({
+      id: lessonDoc.id,
+      ...lessonDoc.data()
+    }));
 
-      if (!studentSnap.exists()) {
-        message.textContent =
-          "Your student record could not be found. Please contact the academy administrator.";
-        courseDetails.textContent = "No course record available.";
-        return;
-      }
+    lessons.sort((a, b) => (a.order || 1) - (b.order || 1));
 
-      const student = studentSnap.data();
+    const badge = document.createElement("span");
+    badge.className = "status unlocked";
+    badge.textContent = "Access Approved";
 
-      welcomeText.textContent =
-        "Welcome, " + (student.name || "Student") + "!";
+    const count = document.createElement("p");
+    count.className = "muted";
+    count.textContent = lessons.length + " published lesson(s) available.";
 
-      const course = courses[student.courseId];
+    lessonArea.append(badge, count);
 
-      if (course) {
-        const heading = document.createElement("h3");
-        heading.textContent = course.name;
+    lessons.forEach(lesson => {
 
-        const duration = document.createElement("p");
-        duration.textContent = "Duration: " + course.duration;
+      const card = document.createElement("div");
+      card.className = "lesson-card";
 
-        const fee = document.createElement("p");
-        fee.textContent = "Course Fee: " + course.fee;
+      const order = document.createElement("p");
+      order.className = "lesson-order";
+      order.textContent = "LESSON " + (lesson.order || 1);
 
-        courseDetails.replaceChildren(heading, duration, fee);
-      } else {
-        courseDetails.textContent =
-          "Your selected course could not be identified.";
-      }
+      const title = document.createElement("h3");
+      title.textContent = lesson.title || "Untitled lesson";
 
-      const enrolment = student.enrolmentStatus || "pending";
-      const payment = student.paymentStatus || "unverified";
+      const description = document.createElement("p");
+      description.className = "muted";
+      description.textContent = lesson.description || "No description provided.";
 
-      const enrolmentLabels = {
-        pending: ["Pending", "pending"],
-        approved: ["Approved", "approved"],
-        rejected: ["Rejected", "rejected"]
-      };
+      card.append(order, title, description);
 
-      const paymentLabels = {
-        unverified: ["Unverified", "unverified"],
-        verified: ["Verified", "verified"]
-      };
-
-      const enrolmentDisplay =
-        enrolmentLabels[enrolment] || ["Unknown", "pending"];
-
-      const paymentDisplay =
-        paymentLabels[payment] || ["Unknown", "unverified"];
-
-      setStatus(
-        enrolmentStatus,
-        enrolmentDisplay[0],
-        enrolmentDisplay[1]
+      const videoLink = createLessonLink(
+        lesson.videoUrl,
+        "Watch Video"
       );
 
-      setStatus(
-        paymentStatus,
-        paymentDisplay[0],
-        paymentDisplay[1]
+      const notesLink = createLessonLink(
+        lesson.notesUrl,
+        "Open Learning Notes",
+        "notes"
       );
 
-      const hasAccess =
-        enrolment === "approved" &&
-        payment === "verified";
+      if (videoLink) card.appendChild(videoLink);
+      if (notesLink) card.appendChild(notesLink);
 
-      if (hasAccess) {
-        accessMessage.textContent =
-          "Your enrolment and payment have been confirmed. Your course access is approved.";
-
-        lessonArea.replaceChildren();
-
-        const badge = document.createElement("span");
-        badge.className = "status unlocked";
-        badge.textContent = "Access Approved";
-
-        const info = document.createElement("p");
-        info.className = "muted";
-        info.textContent =
-          "Your course is approved. Lessons will appear here when the administrator publishes them.";
-
-        lessonArea.append(badge, info);
-
-      } else {
-        accessMessage.textContent =
-          "Your course access is not yet active. Please wait for the required approvals.";
-
-        const badge = document.createElement("span");
-        badge.className = "status locked";
-        badge.textContent = "Locked";
-
-        const info = document.createElement("p");
-        info.className = "muted";
-
-        if (enrolment === "rejected") {
-          info.textContent =
-            "Your enrolment was rejected. Please contact the academy administrator.";
-        } else if (enrolment !== "approved") {
-          info.textContent =
-            "Your enrolment is awaiting approval.";
-        } else {
-          info.textContent =
-            "Your enrolment is approved, but your payment is awaiting verification.";
-        }
-
-        lessonArea.replaceChildren(badge, info);
+      if (!videoLink && !notesLink) {
+        const unavailable = document.createElement("p");
+        unavailable.className = "muted";
+        unavailable.textContent =
+          "Learning resources for this lesson will be added soon.";
+        card.appendChild(unavailable);
       }
 
-    } catch (error) {
-      console.error(error);
+      lessonArea.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Lesson loading error:", error);
+
+    lessonArea.replaceChildren();
+
+    const errorText = document.createElement("p");
+    errorText.className = "muted";
+    errorText.textContent =
+      "Unable to load lessons. Please refresh the page or contact the administrator.";
+
+    lessonArea.appendChild(errorText);
+  }
+}
+
+/* STUDENT ACCOUNT */
+
+onAuthStateChanged(auth, async (user) => {
+
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  try {
+
+    const studentRef = doc(db, "students", user.uid);
+    const studentSnap = await getDoc(studentRef);
+
+    if (!studentSnap.exists()) {
       message.textContent =
-        "Unable to load your details. Please try again later.";
+        "Your student record could not be found. Please contact the academy administrator.";
+
+      courseDetails.textContent = "No course record available.";
+      return;
     }
+
+    const student = studentSnap.data();
+
+    welcomeText.textContent =
+      "Welcome, " + (student.name || "Student") + "!";
+
+    const course = courses[student.courseId];
+
+    if (course) {
+
+      const heading = document.createElement("h3");
+      heading.textContent = course.name;
+
+      const duration = document.createElement("p");
+      duration.textContent = "Duration: " + course.duration;
+
+      const fee = document.createElement("p");
+      fee.textContent = "Course Fee: " + course.fee;
+
+      courseDetails.replaceChildren(heading, duration, fee);
+
+    } else {
+      courseDetails.textContent =
+        "Your selected course could not be identified.";
+    }
+
+    const enrolment = student.enrolmentStatus || "pending";
+    const payment = student.paymentStatus || "unverified";
+
+    const enrolmentLabels = {
+      pending: ["Pending", "pending"],
+      approved: ["Approved", "approved"],
+      rejected: ["Rejected", "rejected"]
+    };
+
+    const paymentLabels = {
+      unverified: ["Unverified", "unverified"],
+      verified: ["Verified", "verified"]
+    };
+
+    const enrolmentDisplay =
+      enrolmentLabels[enrolment] || ["Unknown", "pending"];
+
+    const paymentDisplay =
+      paymentLabels[payment] || ["Unknown", "unverified"];
+
+    setStatus(
+      enrolmentStatus,
+      enrolmentDisplay[0],
+      enrolmentDisplay[1]
+    );
+
+    setStatus(
+      paymentStatus,
+      paymentDisplay[0],
+      paymentDisplay[1]
+    );
+
+    const hasAccess =
+      enrolment === "approved" &&
+      payment === "verified" &&
+      Boolean(student.courseId);
+
+    if (hasAccess) {
+
+      accessMessage.textContent =
+        "Your enrolment and payment have been confirmed. Your course access is approved.";
+
+      await loadLessons(student.courseId);
+
+    } else {
+
+      accessMessage.textContent =
+        "Your course access is not yet active. Please wait for the required approvals.";
+
+      const badge = document.createElement("span");
+      badge.className = "status locked";
+      badge.textContent = "Locked";
+
+      const info = document.createElement("p");
+      info.className = "muted";
+
+      if (enrolment === "rejected") {
+        info.textContent =
+          "Your enrolment was rejected. Please contact the academy administrator.";
+      } else if (enrolment !== "approved") {
+        info.textContent =
+          "Your enrolment is awaiting approval.";
+      } else {
+        info.textContent =
+          "Your enrolment is approved, but your payment is awaiting verification.";
+      }
+
+      lessonArea.replaceChildren(badge, info);
+    }
+
+  } catch (error) {
+
+    console.error(error);
+
+    message.textContent =
+      "Unable to load your details. Please try again later.";
+
+  }
+
+});
+
+/* LOGOUT */
+
+document.getElementById("logoutBtn")
+  .addEventListener("click", async () => {
+
+    await signOut(auth);
+    window.location.href = "login.html";
 
   });
 
-  document.getElementById("logoutBtn")
-    .addEventListener("click", async () => {
-      await signOut(auth);
-      window.location.href = "login.html";
-    });
 </script>
 
 </body>
