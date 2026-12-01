@@ -69,16 +69,37 @@
       display: inline-block;
       padding: 7px 12px;
       border-radius: 20px;
-      background: #fff2cc;
-      color: #805b00;
       font-size: 13px;
       font-weight: bold;
+      margin: 5px 5px 5px 0;
+    }
+
+    .pending, .unverified {
+      background: #fff2cc;
+      color: #805b00;
+    }
+
+    .approved, .verified, .unlocked {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .rejected, .locked {
+      background: #fee2e2;
+      color: #991b1b;
     }
 
     .muted { color: #667085; }
 
     #message {
       color: #b42318;
+      margin-top: 15px;
+    }
+
+    .lesson-area {
+      background: #f5f8fd;
+      padding: 18px;
+      border-radius: 8px;
       margin-top: 15px;
     }
 
@@ -114,20 +135,33 @@
   </section>
 
   <section class="card">
-    <h2>Enrolment Status</h2>
-    <span class="status">Awaiting approval</span>
-    <p class="muted">
-      Your learning access will be activated after your
-      enrolment and payment have been verified.
+    <h2>My Enrolment</h2>
+
+    <p>Enrolment status:</p>
+    <span id="enrolmentStatus" class="status pending">
+      Loading...
+    </span>
+
+    <p>Payment status:</p>
+    <span id="paymentStatus" class="status unverified">
+      Loading...
+    </span>
+
+    <p id="accessMessage" class="muted">
+      Checking your learning access...
     </p>
   </section>
 
   <section class="card">
     <h2>My Lessons</h2>
-    <p class="muted">
-      Your lessons will appear here once your enrolment
-      has been approved.
-    </p>
+
+    <div id="lessonArea" class="lesson-area">
+      <span class="status locked">Locked</span>
+      <p class="muted">
+        Your lessons will become available after your enrolment
+        is approved and your payment is verified.
+      </p>
+    </div>
   </section>
 
   <p id="message"></p>
@@ -154,6 +188,10 @@
   const welcomeText = document.getElementById("welcomeText");
   const courseDetails = document.getElementById("courseDetails");
   const message = document.getElementById("message");
+  const enrolmentStatus = document.getElementById("enrolmentStatus");
+  const paymentStatus = document.getElementById("paymentStatus");
+  const accessMessage = document.getElementById("accessMessage");
+  const lessonArea = document.getElementById("lessonArea");
 
   const courses = {
     "smartphone": {
@@ -188,6 +226,11 @@
     }
   };
 
+  function setStatus(element, value, className) {
+    element.textContent = value;
+    element.className = "status " + className;
+  }
+
   onAuthStateChanged(auth, async (user) => {
 
     if (!user) {
@@ -209,22 +252,106 @@
       const student = studentSnap.data();
 
       welcomeText.textContent =
-        "Welcome, " + student.name + "!";
+        "Welcome, " + (student.name || "Student") + "!";
 
       const course = courses[student.courseId];
 
       if (course) {
-        courseDetails.innerHTML = `
-          <h3>${course.name}</h3>
-          <p>Duration: ${course.duration}</p>
-          <p>Course Fee: ${course.fee}</p>
-        `;
+        const heading = document.createElement("h3");
+        heading.textContent = course.name;
+
+        const duration = document.createElement("p");
+        duration.textContent = "Duration: " + course.duration;
+
+        const fee = document.createElement("p");
+        fee.textContent = "Course Fee: " + course.fee;
+
+        courseDetails.replaceChildren(heading, duration, fee);
       } else {
         courseDetails.textContent =
           "Your selected course could not be identified.";
       }
 
+      const enrolment = student.enrolmentStatus || "pending";
+      const payment = student.paymentStatus || "unverified";
+
+      const enrolmentLabels = {
+        pending: ["Pending", "pending"],
+        approved: ["Approved", "approved"],
+        rejected: ["Rejected", "rejected"]
+      };
+
+      const paymentLabels = {
+        unverified: ["Unverified", "unverified"],
+        verified: ["Verified", "verified"]
+      };
+
+      const enrolmentDisplay =
+        enrolmentLabels[enrolment] || ["Unknown", "pending"];
+
+      const paymentDisplay =
+        paymentLabels[payment] || ["Unknown", "unverified"];
+
+      setStatus(
+        enrolmentStatus,
+        enrolmentDisplay[0],
+        enrolmentDisplay[1]
+      );
+
+      setStatus(
+        paymentStatus,
+        paymentDisplay[0],
+        paymentDisplay[1]
+      );
+
+      const hasAccess =
+        enrolment === "approved" &&
+        payment === "verified";
+
+      if (hasAccess) {
+        accessMessage.textContent =
+          "Your enrolment and payment have been confirmed. Your course access is approved.";
+
+        lessonArea.replaceChildren();
+
+        const badge = document.createElement("span");
+        badge.className = "status unlocked";
+        badge.textContent = "Access Approved";
+
+        const info = document.createElement("p");
+        info.className = "muted";
+        info.textContent =
+          "Your course is approved. Lessons will appear here when the administrator publishes them.";
+
+        lessonArea.append(badge, info);
+
+      } else {
+        accessMessage.textContent =
+          "Your course access is not yet active. Please wait for the required approvals.";
+
+        const badge = document.createElement("span");
+        badge.className = "status locked";
+        badge.textContent = "Locked";
+
+        const info = document.createElement("p");
+        info.className = "muted";
+
+        if (enrolment === "rejected") {
+          info.textContent =
+            "Your enrolment was rejected. Please contact the academy administrator.";
+        } else if (enrolment !== "approved") {
+          info.textContent =
+            "Your enrolment is awaiting approval.";
+        } else {
+          info.textContent =
+            "Your enrolment is approved, but your payment is awaiting verification.";
+        }
+
+        lessonArea.replaceChildren(badge, info);
+      }
+
     } catch (error) {
+      console.error(error);
       message.textContent =
         "Unable to load your details. Please try again later.";
     }
