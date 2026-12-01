@@ -106,11 +106,13 @@ body {
 .section.active { display: block; }
 
 .heading { margin-bottom: 22px; }
+
 .heading h1 {
   margin: 0 0 8px;
   font-size: 25px;
   color: #123d80;
 }
+
 .heading p { color: #75839a; margin: 0; }
 
 .stats {
@@ -197,7 +199,12 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 }
 
 .course-item h3 { margin: 0 0 9px; color: #123d80; }
-.course-item p { color: #667085; font-size: 14px; line-height: 1.5; }
+
+.course-item p {
+  color: #667085;
+  font-size: 14px;
+  line-height: 1.5;
+}
 
 .course-status, .status {
   display: inline-block;
@@ -228,7 +235,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 }
 
 #message, #studentMessage, #enrolmentMessage,
-#paymentMessage, #lessonMessage {
+#paymentMessage, #lessonMessage, #liveClassMessage {
   font-weight: bold;
   margin-top: 12px;
   font-size: 14px;
@@ -296,7 +303,6 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   }
 
   .sidebar.open { transform: translateX(0); }
-
   .main { width: 100%; min-width: 0; }
 
   .topbar {
@@ -354,6 +360,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       <button class="nav-btn" data-section="enrolments">Enrolments</button>
       <button class="nav-btn" data-section="payments">Payments</button>
       <button class="nav-btn" data-section="lessons">Lessons</button>
+      <button class="nav-btn" data-section="liveClasses">Live Classes</button>
       <button class="nav-btn" data-section="assignments">Assignments</button>
       <button class="nav-btn" data-section="reports">Reports</button>
       <button class="nav-btn" data-section="announcements">Announcements</button>
@@ -397,11 +404,12 @@ button:disabled { opacity: .6; cursor: not-allowed; }
           <button class="secondary" data-go="enrolments">Review Enrolments</button>
           <button class="secondary" data-go="payments">Review Payments</button>
           <button class="secondary" data-go="lessons">Manage Lessons</button>
+          <button class="secondary" data-go="liveClasses">Schedule Live Class</button>
         </div>
 
         <div class="panel">
           <h2>Academy Management</h2>
-          <p class="notice">Manage courses, student registrations, enrolment approvals, payments and learning materials from this dashboard.</p>
+          <p class="notice">Manage courses, student registrations, enrolment approvals, payments, learning materials and live classes from this dashboard.</p>
         </div>
       </section>
 
@@ -577,7 +585,6 @@ button:disabled { opacity: .6; cursor: not-allowed; }
           <h2 id="lessonFormTitle">Create New Lesson</h2>
 
           <form id="lessonForm">
-
             <label>Select Course</label>
             <select id="lessonCourse" required>
               <option value="">Loading courses...</option>
@@ -619,6 +626,61 @@ button:disabled { opacity: .6; cursor: not-allowed; }
         </div>
       </section>
 
+      <!-- LIVE CLASSES -->
+      <section class="section" id="liveClasses">
+        <div class="heading">
+          <h1>Live Online Classes</h1>
+          <p>Schedule and manage your online teaching sessions.</p>
+        </div>
+
+        <div class="panel">
+          <h2 id="liveFormTitle">Schedule a Live Class</h2>
+
+          <form id="liveClassForm">
+            <label>Select Course</label>
+            <select id="liveCourse" required>
+              <option value="">Loading courses...</option>
+            </select>
+
+            <label>Class Topic</label>
+            <input id="liveTitle" required maxlength="120"
+              placeholder="e.g. Introduction to Artificial Intelligence">
+
+            <label>Class Description</label>
+            <textarea id="liveDescription" required maxlength="1500"
+              placeholder="What will students learn during this class?"></textarea>
+
+            <label>Class Date</label>
+            <input id="liveDate" type="date" required>
+
+            <label>Starting Time</label>
+            <input id="liveTime" type="time" required>
+
+            <label>Google Meet Link</label>
+            <input id="liveMeetingLink" type="url" required
+              placeholder="https://meet.google.com/...">
+
+            <button class="primary" id="saveLiveClassBtn" type="submit">
+              Schedule Live Class
+            </button>
+
+            <button class="secondary" id="clearLiveClassBtn" type="button">
+              Clear Form
+            </button>
+          </form>
+
+          <p id="liveClassMessage"></p>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h2>Scheduled Classes</h2>
+            <button class="primary" id="refreshLiveClasses">Refresh Classes</button>
+          </div>
+          <div id="liveClassList">Loading classes...</div>
+        </div>
+      </section>
+
       <!-- OTHER SECTIONS -->
       <section class="section" id="assignments">
         <div class="heading"><h1>Assignments</h1><p>Create and manage student assignments.</p></div>
@@ -655,7 +717,8 @@ import {
   doc,
   updateDoc,
   deleteDoc,
-  serverTimestamp
+  serverTimestamp,
+  Timestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const ADMIN_UID = "m3pyvduUEVUvFvubDR9WhE6bSP02";
@@ -680,12 +743,17 @@ const lessonForm = document.getElementById("lessonForm");
 const lessonList = document.getElementById("lessonList");
 const lessonMessage = document.getElementById("lessonMessage");
 
+const liveClassForm = document.getElementById("liveClassForm");
+const liveClassList = document.getElementById("liveClassList");
+const liveClassMessage = document.getElementById("liveClassMessage");
+
 const sidebar = document.querySelector(".sidebar");
 const menuToggle = document.getElementById("menuToggle");
 const menuOverlay = document.getElementById("menuOverlay");
 
 let currentCourseId = null;
 let currentLessonId = null;
+let currentLiveClassId = null;
 let adminReady = false;
 
 let courseTitleMap = {};
@@ -725,6 +793,11 @@ function lessonNotice(text, color = "green") {
   lessonMessage.style.color = color;
 }
 
+function liveNotice(text, color = "green") {
+  liveClassMessage.textContent = text;
+  liveClassMessage.style.color = color;
+}
+
 function clearForm() {
   form.reset();
   currentCourseId = null;
@@ -742,6 +815,16 @@ function clearLessonForm() {
   document.getElementById("saveLessonBtn").textContent = "Save Lesson";
 
   lessonNotice("");
+}
+
+function clearLiveClassForm() {
+  liveClassForm.reset();
+  currentLiveClassId = null;
+
+  document.getElementById("liveFormTitle").textContent = "Schedule a Live Class";
+  document.getElementById("saveLiveClassBtn").textContent = "Schedule Live Class";
+
+  liveNotice("");
 }
 
 /* NAVIGATION */
@@ -768,9 +851,8 @@ function showSection(sectionId) {
   if (sectionId === "enrolments") loadEnrolments();
   if (sectionId === "payments") loadPayments();
 
-  if (sectionId === "lessons") {
-    prepareLessons();
-  }
+  if (sectionId === "lessons") prepareLessons();
+  if (sectionId === "liveClasses") prepareLiveClasses();
 }
 
 document.querySelectorAll(".nav-btn").forEach(button => {
@@ -1392,6 +1474,289 @@ document.getElementById("clearLessonBtn")
 
 document.getElementById("refreshLessons")
   .addEventListener("click", prepareLessons);
+
+/* LIVE CLASS MANAGEMENT */
+
+async function loadLiveCourseOptions() {
+  const select = document.getElementById("liveCourse");
+  select.replaceChildren();
+
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent = "Choose a course";
+  select.appendChild(defaultOption);
+
+  const snapshot = await getDocs(collection(db, "courses"));
+
+  snapshot.forEach(courseDoc => {
+    const course = courseDoc.data();
+
+    const option = document.createElement("option");
+    option.value = courseDoc.id;
+    option.textContent = course.title || "Untitled course";
+
+    select.appendChild(option);
+  });
+}
+
+async function prepareLiveClasses() {
+  try {
+    await loadLiveCourseOptions();
+    await loadLiveClasses();
+  } catch (error) {
+    console.error(error);
+    liveClassList.textContent = "Unable to load live classes. Check Firebase permissions.";
+  }
+}
+
+async function loadLiveClasses() {
+  liveClassList.textContent = "Loading classes...";
+  liveClassList.replaceChildren();
+
+  try {
+    const [classSnapshot, courseSnapshot] = await Promise.all([
+      getDocs(collection(db, "liveClasses")),
+      getDocs(collection(db, "courses"))
+    ]);
+
+    const courseMap = {};
+
+    courseSnapshot.forEach(courseDoc => {
+      courseMap[courseDoc.id] =
+        courseDoc.data().title || "Unknown course";
+    });
+
+    const classes = classSnapshot.docs.map(classDoc => ({
+      id: classDoc.id,
+      ...classDoc.data()
+    }));
+
+    classes.sort((a, b) => {
+      const aTime = a.scheduledAt?.toMillis?.() || 0;
+      const bTime = b.scheduledAt?.toMillis?.() || 0;
+      return aTime - bTime;
+    });
+
+    if (!classes.length) {
+      liveClassList.textContent = "No live classes scheduled yet.";
+      return;
+    }
+
+    classes.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "course-item";
+
+      addText(card, "h3", item.title || "Untitled class");
+
+      addText(
+        card,
+        "p",
+        "Course: " + (courseMap[item.courseId] || "Unknown course")
+      );
+
+      addText(card, "p", item.description || "");
+
+      const date = item.scheduledAt?.toDate
+        ? item.scheduledAt.toDate()
+        : null;
+
+      if (date) {
+        addText(card, "p",
+          "Date: " + date.toLocaleDateString("en-UG"));
+
+        addText(card, "p",
+          "Time: " + date.toLocaleTimeString("en-UG", {
+            hour: "2-digit",
+            minute: "2-digit"
+          }));
+      }
+
+      const status = item.status || "scheduled";
+
+      addText(
+        card,
+        "span",
+        status.charAt(0).toUpperCase() + status.slice(1),
+        status === "cancelled"
+          ? "status rejected"
+          : "course-status"
+      );
+
+      if (item.meetingUrl) {
+        const link = document.createElement("a");
+        link.href = item.meetingUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "lesson-link";
+        link.textContent = "Open Meeting Link";
+        card.appendChild(link);
+      }
+
+      const editButton = document.createElement("button");
+      editButton.className = "secondary";
+      editButton.textContent = "Edit";
+
+      editButton.addEventListener("click", () => {
+        if (status === "cancelled") {
+          alert("This class is cancelled. Schedule a new class instead.");
+          return;
+        }
+
+        currentLiveClassId = item.id;
+
+        document.getElementById("liveCourse").value = item.courseId || "";
+        document.getElementById("liveTitle").value = item.title || "";
+        document.getElementById("liveDescription").value =
+          item.description || "";
+        document.getElementById("liveMeetingLink").value =
+          item.meetingUrl || "";
+
+        if (date) {
+          document.getElementById("liveDate").value =
+            date.getFullYear() + "-" +
+            String(date.getMonth() + 1).padStart(2, "0") + "-" +
+            String(date.getDate()).padStart(2, "0");
+
+          document.getElementById("liveTime").value =
+            String(date.getHours()).padStart(2, "0") + ":" +
+            String(date.getMinutes()).padStart(2, "0");
+        }
+
+        document.getElementById("liveFormTitle").textContent =
+          "Edit Live Class";
+
+        document.getElementById("saveLiveClassBtn").textContent =
+          "Update Live Class";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const cancelButton = document.createElement("button");
+      cancelButton.className = "danger";
+      cancelButton.textContent = "Cancel Class";
+      cancelButton.disabled = status === "cancelled";
+
+      cancelButton.addEventListener("click", async () => {
+        if (!confirm("Cancel this scheduled class?")) return;
+
+        try {
+          await updateDoc(doc(db, "liveClasses", item.id), {
+            status: "cancelled",
+            updatedAt: serverTimestamp()
+          });
+
+          liveNotice("Class cancelled successfully.");
+          await loadLiveClasses();
+
+        } catch (error) {
+          console.error(error);
+          liveNotice("Unable to cancel class. Check Firestore rules.", "red");
+        }
+      });
+
+      card.append(editButton, cancelButton);
+      liveClassList.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error(error);
+    liveClassList.textContent =
+      "Unable to load classes. Check Firestore permissions.";
+  }
+}
+
+liveClassForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!adminReady) return;
+
+  const courseId = document.getElementById("liveCourse").value;
+  const title = document.getElementById("liveTitle").value.trim();
+  const description =
+    document.getElementById("liveDescription").value.trim();
+  const dateValue = document.getElementById("liveDate").value;
+  const timeValue = document.getElementById("liveTime").value;
+  const meetingUrl =
+    document.getElementById("liveMeetingLink").value.trim();
+
+  if (!courseId || !title || !description || !dateValue || !timeValue) {
+    liveNotice("Please complete all required fields.", "red");
+    return;
+  }
+
+  let meeting;
+
+  try {
+    meeting = new URL(meetingUrl);
+
+    if (
+      meeting.protocol !== "https:" ||
+      meeting.hostname !== "meet.google.com"
+    ) {
+      throw new Error("Invalid meeting link");
+    }
+  } catch {
+    liveNotice("Enter a valid Google Meet link.", "red");
+    return;
+  }
+
+  const scheduledDate = new Date(dateValue + "T" + timeValue);
+
+  if (Number.isNaN(scheduledDate.getTime())) {
+    liveNotice("Please enter a valid class date and time.", "red");
+    return;
+  }
+
+  const classData = {
+    courseId,
+    title,
+    description,
+    meetingUrl,
+    scheduledAt: Timestamp.fromDate(scheduledDate),
+    status: "scheduled",
+    updatedAt: serverTimestamp()
+  };
+
+  const saveButton = document.getElementById("saveLiveClassBtn");
+  saveButton.disabled = true;
+
+  try {
+    if (currentLiveClassId) {
+      await updateDoc(
+        doc(db, "liveClasses", currentLiveClassId),
+        classData
+      );
+
+      liveNotice("Live class updated successfully.");
+
+    } else {
+      await addDoc(collection(db, "liveClasses"), {
+        ...classData,
+        createdAt: serverTimestamp()
+      });
+
+      liveNotice("Live class scheduled successfully.");
+    }
+
+    clearLiveClassForm();
+    await loadLiveClasses();
+
+  } catch (error) {
+    console.error(error);
+    liveNotice(
+      "Unable to save class. Check Firestore security rules.",
+      "red"
+    );
+  } finally {
+    saveButton.disabled = false;
+  }
+});
+
+document.getElementById("clearLiveClassBtn")
+  .addEventListener("click", clearLiveClassForm);
+
+document.getElementById("refreshLiveClasses")
+  .addEventListener("click", prepareLiveClasses);
 
 /* REFRESH BUTTONS */
 
