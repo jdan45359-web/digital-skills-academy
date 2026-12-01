@@ -2,129 +2,417 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Portal | Digital Skills Academy</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academy Admin | Digital Skills Academy</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f5fb;
-      color: #172b4d;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5fb;
+  color: #172b4d;
+}
 
-    header {
-      background: #0b2454;
-      color: white;
-      padding: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+header {
+  background: #0b2454;
+  color: white;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 
-    main {
-      max-width: 1000px;
-      margin: 30px auto;
-      padding: 20px;
-    }
+main {
+  max-width: 1050px;
+  margin: 25px auto;
+  padding: 15px;
+}
 
-    .card {
-      background: white;
-      padding: 24px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
-    }
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.05);
+}
 
-    button {
-      padding: 11px 16px;
-      border: none;
-      border-radius: 7px;
-      background: white;
-      color: #0b2454;
-      font-weight: bold;
-      cursor: pointer;
-    }
+input, textarea, select {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0 15px;
+  border: 1px solid #ccd5e2;
+  border-radius: 7px;
+  font-size: 15px;
+}
 
-    #accessMessage {
-      color: #b42318;
-      font-weight: bold;
-    }
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
 
-    .muted { color: #667085; }
-  </style>
+label {
+  font-weight: bold;
+}
+
+button {
+  padding: 11px 15px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 4px;
+}
+
+.primary {
+  background: #1559bd;
+  color: white;
+}
+
+.secondary {
+  background: #eaf1fb;
+  color: #123d80;
+}
+
+.danger {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.course-item {
+  border: 1px solid #e1e7f0;
+  border-radius: 9px;
+  padding: 16px;
+  margin: 12px 0;
+}
+
+.course-item h3 {
+  margin-top: 0;
+  color: #123d80;
+}
+
+.status {
+  color: #16803c;
+  font-weight: bold;
+}
+
+.hidden {
+  display: none;
+}
+
+#message {
+  margin: 12px 0;
+  font-weight: bold;
+}
+
+</style>
 </head>
 
 <body>
 
 <header>
-  <h2>Academy Admin Portal</h2>
+  <h2>Academy Admin</h2>
   <button id="logoutBtn">Logout</button>
 </header>
 
-<main>
+<main id="adminContent" class="hidden">
+
   <section class="card">
-    <h1>Administrator Dashboard</h1>
-    <p class="muted">
-      Manage students, courses, enrolments and learning materials.
-    </p>
-    <p id="accessMessage">Checking administrator access...</p>
+    <h1>Course Management</h1>
+    <p>Add and manage the courses offered by your academy.</p>
   </section>
 
-  <section class="card" id="adminArea" hidden>
-    <h2>Management Centre</h2>
-    <p>Student management will appear here.</p>
-    <p>Course management will appear here.</p>
-    <p>Payment verification will appear here.</p>
-    <p>Lesson management will appear here.</p>
+  <section class="card">
+    <h2 id="formTitle">Add New Course</h2>
+
+    <form id="courseForm">
+
+      <label>Course Name</label>
+      <input id="courseName" required maxlength="100"
+             placeholder="e.g. Graphic Design">
+
+      <label>Course Description</label>
+      <textarea id="description" required maxlength="1000"
+                placeholder="Describe what students will learn"></textarea>
+
+      <label>Course Category</label>
+      <input id="category" required maxlength="60"
+             placeholder="e.g. Digital Design">
+
+      <label>Duration (Days)</label>
+      <input id="duration" type="number" min="1" max="365"
+             required>
+
+      <label>Course Fee (UGX)</label>
+      <input id="fee" type="number" min="0" step="1"
+             required>
+
+      <label>
+        <input id="published" type="checkbox"
+               style="width:auto;">
+        Publish this course
+      </label>
+
+      <br><br>
+
+      <button type="submit" class="primary" id="saveBtn">
+        Save Course
+      </button>
+
+      <button type="button" class="secondary"
+              id="cancelBtn">
+        Clear Form
+      </button>
+
+    </form>
+
+    <p id="message"></p>
   </section>
+
+  <section class="card">
+    <h2>All Courses</h2>
+    <div id="courseList">Loading courses...</div>
+  </section>
+
 </main>
 
+<p id="accessMessage" style="text-align:center;padding:25px;">
+Checking administrator access...
+</p>
+
 <script type="module">
-  import { auth } from "./firebase.js";
 
-  import {
-    onAuthStateChanged,
-    signOut
-  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { auth, db } from "./firebase.js";
 
-  const message = document.getElementById("accessMessage");
-  const adminArea = document.getElementById("adminArea");
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      window.location.href = "login.html";
+import {
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  updateDoc,
+  deleteDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const ADMIN_UID = "m3pyvduUEVUvFvubDR9WhE6bSP02";
+
+const adminContent = document.getElementById("adminContent");
+const accessMessage = document.getElementById("accessMessage");
+const form = document.getElementById("courseForm");
+const courseList = document.getElementById("courseList");
+const message = document.getElementById("message");
+
+let currentCourseId = null;
+let adminReady = false;
+
+function showMessage(text, color = "green") {
+  message.textContent = text;
+  message.style.color = color;
+}
+
+function clearForm() {
+  form.reset();
+  currentCourseId = null;
+  document.getElementById("formTitle").textContent =
+    "Add New Course";
+  document.getElementById("saveBtn").textContent =
+    "Save Course";
+  showMessage("");
+}
+
+function addText(parent, tag, text, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  if (className) element.className = className;
+  parent.appendChild(element);
+  return element;
+}
+
+async function loadCourses() {
+  courseList.textContent = "Loading courses...";
+
+  try {
+    const snapshot = await getDocs(collection(db, "courses"));
+
+    courseList.replaceChildren();
+
+    if (snapshot.empty) {
+      courseList.textContent = "No courses added yet.";
       return;
     }
 
-    try {
-      const token = await user.getIdTokenResult(true);
+    snapshot.forEach((courseDoc) => {
+      const course = courseDoc.data();
+      const item = document.createElement("div");
+      item.className = "course-item";
 
-      if (token.claims.admin === true) {
-        message.textContent = "Administrator access verified.";
-        message.style.color = "green";
-        adminArea.hidden = false;
-      } else {
-        message.textContent =
-          "Access denied. This account is not an authorised administrator.";
-        adminArea.hidden = true;
-      }
-    } catch (error) {
-      message.textContent = "Unable to verify administrator access.";
-      adminArea.hidden = true;
+      addText(item, "h3", course.title || "Untitled course");
+      addText(item, "p", course.description || "");
+      addText(item, "p", "Category: " + (course.category || ""));
+      addText(item, "p", "Duration: " + course.durationDays + " days");
+      addText(item, "p", "Fee: UGX " +
+        Number(course.feeUGX).toLocaleString("en-UG"));
+
+      addText(
+        item,
+        "p",
+        course.published ? "Published" : "Unpublished",
+        "status"
+      );
+
+      const editButton = document.createElement("button");
+      editButton.textContent = "Edit";
+      editButton.className = "secondary";
+
+      editButton.addEventListener("click", () => {
+        currentCourseId = courseDoc.id;
+
+        document.getElementById("courseName").value =
+          course.title || "";
+        document.getElementById("description").value =
+          course.description || "";
+        document.getElementById("category").value =
+          course.category || "";
+        document.getElementById("duration").value =
+          course.durationDays || "";
+        document.getElementById("fee").value =
+          course.feeUGX || "";
+        document.getElementById("published").checked =
+          course.published === true;
+
+        document.getElementById("formTitle").textContent =
+          "Edit Course";
+        document.getElementById("saveBtn").textContent =
+          "Update Course";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Delete";
+      deleteButton.className = "danger";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm("Delete this course?")) return;
+
+        try {
+          await deleteDoc(doc(db, "courses", courseDoc.id));
+          await loadCourses();
+          showMessage("Course deleted successfully.");
+        } catch (error) {
+          showMessage("Could not delete course.", "red");
+        }
+      });
+
+      item.append(editButton, deleteButton);
+      courseList.appendChild(item);
+    });
+
+  } catch (error) {
+    courseList.textContent = "Unable to load courses.";
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  if (!adminReady) return;
+
+  const courseData = {
+    title: document.getElementById("courseName").value.trim(),
+    description: document.getElementById("description").value.trim(),
+    category: document.getElementById("category").value.trim(),
+    durationDays: Number(document.getElementById("duration").value),
+    feeUGX: Number(document.getElementById("fee").value),
+    published: document.getElementById("published").checked,
+    updatedAt: serverTimestamp()
+  };
+
+  if (
+    !courseData.title ||
+    !courseData.description ||
+    !courseData.category ||
+    !Number.isInteger(courseData.durationDays) ||
+    courseData.durationDays < 1 ||
+    !Number.isSafeInteger(courseData.feeUGX) ||
+    courseData.feeUGX < 0
+  ) {
+    showMessage("Please enter valid course information.", "red");
+    return;
+  }
+
+  const saveBtn = document.getElementById("saveBtn");
+  saveBtn.disabled = true;
+
+  try {
+    if (currentCourseId) {
+      await updateDoc(
+        doc(db, "courses", currentCourseId),
+        courseData
+      );
+      showMessage("Course updated successfully.");
+    } else {
+      await addDoc(collection(db, "courses"), {
+        ...courseData,
+        createdAt: serverTimestamp()
+      });
+      showMessage("Course added successfully.");
     }
+
+    clearForm();
+    await loadCourses();
+
+  } catch (error) {
+    showMessage(
+      "Could not save course. Check your Firebase permissions.",
+      "red"
+    );
+  }
+
+  saveBtn.disabled = false;
+});
+
+document.getElementById("cancelBtn")
+  .addEventListener("click", clearForm);
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  if (user.uid !== ADMIN_UID) {
+    accessMessage.textContent =
+      "Access denied. Administrator account required.";
+    return;
+  }
+
+  try {
+    await loadCourses();
+    adminReady = true;
+    adminContent.classList.remove("hidden");
+    accessMessage.textContent = "";
+  } catch (error) {
+    accessMessage.textContent =
+      "Unable to verify administrator access.";
+  }
+});
+
+document.getElementById("logoutBtn")
+  .addEventListener("click", async () => {
+    await signOut(auth);
+    window.location.href = "login.html";
   });
 
-  document.getElementById("logoutBtn")
-    .addEventListener("click", async () => {
-      await signOut(auth);
-      window.location.href = "login.html";
-    });
 </script>
 
 </body>
