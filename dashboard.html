@@ -37,6 +37,11 @@ button {
   font-weight: bold;
 }
 
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 #logoutBtn {
   background: white;
   color: #0b2454;
@@ -139,6 +144,83 @@ main {
   color: #1559bd;
 }
 
+/* ASSIGNMENTS */
+
+.assignment-card {
+  background: #f8faff;
+  border: 1px solid #dce6f3;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 16px 0;
+}
+
+.assignment-card h3 {
+  color: #123d80;
+  margin-top: 8px;
+}
+
+.assignment-deadline {
+  color: #805b00;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.assignment-instructions {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.assignment-form {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #e0e8f3;
+}
+
+.assignment-form label {
+  display: block;
+  font-weight: bold;
+  margin: 12px 0 7px;
+}
+
+.assignment-form textarea {
+  width: 100%;
+  min-height: 130px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.submit-assignment {
+  background: #1559bd;
+  color: white;
+  margin-top: 12px;
+}
+
+.submission-result {
+  background: white;
+  border: 1px solid #dce6f3;
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.feedback-box {
+  background: #eaf1fb;
+  padding: 13px;
+  border-radius: 7px;
+  margin-top: 12px;
+  white-space: pre-wrap;
+}
+
+.assignment-message {
+  color: #667085;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
 footer {
   text-align: center;
   padding: 25px;
@@ -199,6 +281,21 @@ footer {
   </div>
 </section>
 
+<!-- ASSIGNMENTS SECTION -->
+
+<section class="card">
+  <h2>My Assignments</h2>
+
+  <p class="muted">
+    Complete your course assignments and submit your answers here.
+    You can also check your marks and instructor feedback.
+  </p>
+
+  <div id="assignmentArea" class="lesson-area">
+    <p class="muted">Assignments will appear here when your course access is approved.</p>
+  </div>
+</section>
+
 <p id="message"></p>
 
 </main>
@@ -220,7 +317,9 @@ import {
   collection,
   getDocs,
   query,
-  where
+  where,
+  addDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const welcomeText = document.getElementById("welcomeText");
@@ -230,6 +329,10 @@ const enrolmentStatus = document.getElementById("enrolmentStatus");
 const paymentStatus = document.getElementById("paymentStatus");
 const accessMessage = document.getElementById("accessMessage");
 const lessonArea = document.getElementById("lessonArea");
+const assignmentArea = document.getElementById("assignmentArea");
+
+let currentStudent = null;
+let currentCourseDocumentId = null;
 
 const courses = {
   smartphone: {
@@ -329,10 +432,8 @@ async function loadLessons(courseName) {
 
   try {
 
-    // Find the real Firebase course document ID
     const actualCourseId = await findCourseDocument(courseName);
 
-    // Search lessons using that document ID
     const lessonsQuery = query(
       collection(db, "lessons"),
       where("courseId", "==", actualCourseId),
@@ -431,6 +532,315 @@ async function loadLessons(courseName) {
   }
 }
 
+/* FORMAT ASSIGNMENT DEADLINE */
+
+function formatDeadline(value) {
+  if (!value) return "No deadline specified";
+
+  try {
+    const date = typeof value.toDate === "function"
+      ? value.toDate()
+      : new Date(value);
+
+    if (isNaN(date.getTime())) {
+      return "No deadline specified";
+    }
+
+    return date.toLocaleString();
+  } catch {
+    return "No deadline specified";
+  }
+}
+
+/* LOAD STUDENT ASSIGNMENTS */
+
+async function loadAssignments(courseDocumentId) {
+
+  assignmentArea.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.className = "muted";
+  loading.textContent = "Loading your assignments...";
+  assignmentArea.appendChild(loading);
+
+  try {
+
+    const assignmentsQuery = query(
+      collection(db, "assignments"),
+      where("courseId", "==", courseDocumentId),
+      where("published", "==", true)
+    );
+
+    const snapshot = await getDocs(assignmentsQuery);
+
+    assignmentArea.replaceChildren();
+
+    if (snapshot.empty) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent =
+        "There are no published assignments for your course yet.";
+
+      assignmentArea.appendChild(empty);
+      return;
+    }
+
+    const assignments = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    assignments.sort((a, b) => {
+      const first = a.dueAt?.toMillis?.() || 0;
+      const second = b.dueAt?.toMillis?.() || 0;
+      return first - second;
+    });
+
+    const count = document.createElement("p");
+    count.className = "muted";
+    count.textContent =
+      assignments.length + " assignment(s) available.";
+
+    assignmentArea.appendChild(count);
+
+    for (const assignment of assignments) {
+
+      const card = document.createElement("div");
+      card.className = "assignment-card";
+
+      const badge = document.createElement("span");
+      badge.className = "status unlocked";
+      badge.textContent = "Published";
+
+      const title = document.createElement("h3");
+      title.textContent = assignment.title || "Untitled assignment";
+
+      const deadline = document.createElement("p");
+      deadline.className = "assignment-deadline";
+      deadline.textContent =
+        "Deadline: " + formatDeadline(assignment.dueAt);
+
+      const instructions = document.createElement("p");
+      instructions.className = "assignment-instructions";
+      instructions.textContent =
+        assignment.description || "No instructions provided.";
+
+      card.append(badge, title, deadline, instructions);
+
+      const resultArea = document.createElement("div");
+      resultArea.className = "submission-result";
+
+      const resultLoading = document.createElement("p");
+      resultLoading.className = "muted";
+      resultLoading.textContent = "Checking your submission...";
+
+      resultArea.appendChild(resultLoading);
+      card.appendChild(resultArea);
+      assignmentArea.appendChild(card);
+
+      await loadStudentSubmission(
+        assignment,
+        resultArea
+      );
+    }
+
+  } catch (error) {
+
+    console.error("Assignment loading error:", error);
+
+    assignmentArea.replaceChildren();
+
+    const errorText = document.createElement("p");
+    errorText.className = "muted";
+    errorText.textContent =
+      "Unable to load assignments. Please contact the administrator.";
+
+    assignmentArea.appendChild(errorText);
+  }
+}
+
+/* CHECK WHETHER STUDENT HAS SUBMITTED */
+
+async function loadStudentSubmission(assignment, resultArea) {
+
+  resultArea.replaceChildren();
+
+  try {
+
+    const submissionQuery = query(
+      collection(db, "assignmentSubmissions"),
+      where("assignmentId", "==", assignment.id),
+      where("studentId", "==", auth.currentUser.uid)
+    );
+
+    const snapshot = await getDocs(submissionQuery);
+
+    if (!snapshot.empty) {
+
+      const submission = snapshot.docs[0].data();
+
+      const submitted = document.createElement("span");
+      submitted.className = "status unlocked";
+      submitted.textContent = "Submitted";
+
+      const date = document.createElement("p");
+      date.className = "muted";
+
+      date.textContent = submission.submittedAt
+        ? "Submitted: " + formatDeadline(submission.submittedAt)
+        : "Submission received.";
+
+      const answerHeading = document.createElement("h4");
+      answerHeading.textContent = "Your submitted answer";
+
+      const answer = document.createElement("p");
+      answer.style.whiteSpace = "pre-wrap";
+      answer.textContent = submission.answerText || "No written answer.";
+
+      resultArea.append(
+        submitted,
+        date,
+        answerHeading,
+        answer
+      );
+
+      if (submission.grade !== undefined &&
+          submission.grade !== null) {
+
+        const grade = document.createElement("p");
+        grade.innerHTML = "<strong>Your mark:</strong> " +
+          Number(submission.grade) + " / 100";
+
+        resultArea.appendChild(grade);
+
+      } else {
+
+        const waiting = document.createElement("p");
+        waiting.className = "muted";
+        waiting.textContent = "Your assignment is awaiting marking.";
+
+        resultArea.appendChild(waiting);
+      }
+
+      if (submission.feedback) {
+
+        const feedback = document.createElement("div");
+        feedback.className = "feedback-box";
+
+        const heading = document.createElement("strong");
+        heading.textContent = "Instructor feedback";
+
+        const text = document.createElement("p");
+        text.textContent = submission.feedback;
+
+        feedback.append(heading, text);
+        resultArea.appendChild(feedback);
+      }
+
+      return;
+    }
+
+    createSubmissionForm(assignment, resultArea);
+
+  } catch (error) {
+
+    console.error("Submission checking error:", error);
+
+    const errorText = document.createElement("p");
+    errorText.className = "muted";
+    errorText.textContent =
+      "Could not check your submission status. Please refresh the page.";
+
+    resultArea.appendChild(errorText);
+  }
+}
+
+/* CREATE SUBMISSION FORM */
+
+function createSubmissionForm(assignment, resultArea) {
+
+  const form = document.createElement("form");
+  form.className = "assignment-form";
+
+  const heading = document.createElement("h4");
+  heading.textContent = "Submit Your Assignment";
+
+  const label = document.createElement("label");
+  label.textContent = "Your answer";
+
+  const answer = document.createElement("textarea");
+  answer.required = true;
+  answer.maxLength = 10000;
+  answer.placeholder =
+    "Write your assignment answer here...";
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.className = "submit-assignment";
+  submit.textContent = "Submit Assignment";
+
+  const notice = document.createElement("p");
+  notice.className = "assignment-message";
+
+  form.append(heading, label, answer, submit, notice);
+
+  form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const answerText = answer.value.trim();
+
+    if (!answerText) {
+      notice.textContent = "Please write your answer first.";
+      return;
+    }
+
+    submit.disabled = true;
+    submit.textContent = "Submitting...";
+    notice.textContent = "";
+
+    try {
+
+      await addDoc(
+        collection(db, "assignmentSubmissions"),
+        {
+          assignmentId: assignment.id,
+          studentId: auth.currentUser.uid,
+          studentName: currentStudent.name || "Student",
+          studentEmail: currentStudent.email || auth.currentUser.email,
+          answerText: answerText,
+          submittedAt: serverTimestamp()
+        }
+      );
+
+      resultArea.replaceChildren();
+
+      const success = document.createElement("span");
+      success.className = "status unlocked";
+      success.textContent = "Submitted Successfully";
+
+      const info = document.createElement("p");
+      info.className = "muted";
+      info.textContent =
+        "Your answer has been received. You can check your marks and feedback here after your instructor reviews it.";
+
+      resultArea.append(success, info);
+
+    } catch (error) {
+
+      console.error("Assignment submission error:", error);
+
+      notice.textContent =
+        "Submission failed. Please check your connection and try again.";
+
+      submit.disabled = false;
+      submit.textContent = "Submit Assignment";
+    }
+  });
+
+  resultArea.appendChild(form);
+}
+
 /* STUDENT ACCOUNT */
 
 onAuthStateChanged(auth, async (user) => {
@@ -453,6 +863,7 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     const student = studentSnap.data();
+    currentStudent = student;
 
     welcomeText.textContent =
       "Welcome, " + (student.name || "Student") + "!";
@@ -517,7 +928,21 @@ onAuthStateChanged(auth, async (user) => {
       accessMessage.textContent =
         "Your enrolment and payment have been confirmed. Your course access is approved.";
 
+      try {
+        currentCourseDocumentId =
+          await findCourseDocument(course.name);
+      } catch (error) {
+        console.error(error);
+      }
+
       await loadLessons(course.name);
+
+      if (currentCourseDocumentId) {
+        await loadAssignments(currentCourseDocumentId);
+      } else {
+        assignmentArea.textContent =
+          "Your course could not be identified. Please contact the administrator.";
+      }
 
     } else {
 
@@ -543,6 +968,9 @@ onAuthStateChanged(auth, async (user) => {
       }
 
       lessonArea.replaceChildren(badge, info);
+
+      assignmentArea.textContent =
+        "Assignments will unlock after enrolment approval and payment verification.";
     }
 
   } catch (error) {
