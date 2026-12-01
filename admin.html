@@ -4,50 +4,190 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Academy Admin | Digital Skills Academy</title>
+<title>Admin Portal | Digital Skills Academy</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #f1f5fb;
+  background: #f3f6fb;
   color: #172b4d;
 }
 
-header {
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 245px;
   background: #0b2454;
   color: white;
-  padding: 20px;
+  padding: 24px 15px;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-size: 19px;
+  font-weight: bold;
+  padding: 8px 12px 28px;
+}
+
+.brand span {
+  display: block;
+  font-size: 11px;
+  color: #a9bfdf;
+  margin-top: 7px;
+  font-weight: normal;
+}
+
+.nav-title {
+  font-size: 11px;
+  color: #9eb3d5;
+  padding: 15px 12px 8px;
+  text-transform: uppercase;
+}
+
+.nav-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 13px 12px;
+  border: none;
+  background: transparent;
+  color: #dce7f8;
+  border-radius: 7px;
+  margin: 3px 0;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  background: #1d4785;
+  color: white;
+}
+
+/* MAIN */
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  background: white;
+  padding: 18px 25px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
   gap: 12px;
+  border-bottom: 1px solid #e4eaf2;
 }
 
-main {
-  max-width: 1050px;
-  margin: 25px auto;
-  padding: 15px;
+.topbar h2 {
+  margin: 0;
+  font-size: 19px;
 }
 
-.card {
-  background: white;
-  padding: 22px;
-  border-radius: 12px;
-  margin-bottom: 22px;
-  box-shadow: 0 4px 18px rgba(0,0,0,.05);
+.topbar p {
+  margin: 5px 0 0;
+  color: #75839a;
+  font-size: 12px;
 }
 
-input, textarea, select {
-  width: 100%;
-  padding: 13px;
-  margin: 7px 0 15px;
-  border: 1px solid #ccd5e2;
+.logout {
+  background: #fee4e2;
+  color: #b42318;
+  padding: 10px 15px;
+  border: none;
   border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.content {
+  padding: 25px;
+  max-width: 1250px;
+  margin: auto;
+}
+
+.section {
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+.heading {
+  margin-bottom: 22px;
+}
+
+.heading h1 {
+  margin: 0 0 8px;
+  font-size: 25px;
+  color: #123d80;
+}
+
+.heading p {
+  color: #75839a;
+  margin: 0;
+}
+
+/* STATISTICS */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: white;
+  padding: 21px;
+  border-radius: 11px;
+  border: 1px solid #e8edf5;
+}
+
+.stat-card p {
+  color: #75839a;
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+
+.stat-card h2 {
+  margin: 0;
+  font-size: 27px;
+  color: #123d80;
+}
+
+.panel {
+  background: white;
+  padding: 23px;
+  border-radius: 11px;
+  margin-bottom: 22px;
+  border: 1px solid #e8edf5;
+}
+
+.panel h2 {
+  margin-top: 0;
+}
+
+/* COURSE FORM */
+input,
+textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5deea;
+  border-radius: 7px;
+  margin: 7px 0 16px;
   font-size: 15px;
+  font-family: inherit;
 }
 
 textarea {
@@ -57,15 +197,30 @@ textarea {
 
 label {
   font-weight: bold;
+  font-size: 13px;
 }
 
-button {
-  padding: 11px 15px;
+.publish-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 10px 0 17px;
+}
+
+.publish-label input {
+  width: auto;
+  margin: 0;
+}
+
+.primary,
+.secondary,
+.danger {
   border: none;
   border-radius: 7px;
+  padding: 11px 15px;
   cursor: pointer;
   font-weight: bold;
-  margin: 4px;
+  margin: 3px;
 }
 
 .primary {
@@ -75,7 +230,7 @@ button {
 
 .secondary {
   background: #eaf1fb;
-  color: #123d80;
+  color: #1559bd;
 }
 
 .danger {
@@ -83,106 +238,404 @@ button {
   color: #b42318;
 }
 
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
 .course-item {
-  border: 1px solid #e1e7f0;
+  border: 1px solid #e2e8f0;
+  padding: 17px;
   border-radius: 9px;
-  padding: 16px;
   margin: 12px 0;
 }
 
 .course-item h3 {
-  margin-top: 0;
+  margin: 0 0 9px;
   color: #123d80;
 }
 
-.status {
-  color: #16803c;
+.course-item p {
+  color: #667085;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.course-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #e6f6ec;
+  color: #16713a;
+  font-size: 12px;
   font-weight: bold;
 }
 
-.hidden {
-  display: none;
+.unpublished {
+  background: #fff2cc;
+  color: #805b00;
+}
+
+.notice {
+  background: #eaf1fb;
+  padding: 16px;
+  border-radius: 8px;
+  color: #254b80;
+  line-height: 1.6;
 }
 
 #message {
-  margin: 12px 0;
   font-weight: bold;
+  margin-top: 12px;
+  font-size: 14px;
 }
 
+#adminContent,
+#accessMessage {
+  display: none;
+}
+
+.mobile-menu {
+  display: none;
+}
+
+@media(max-width: 800px) {
+  .layout {
+    display: block;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .brand {
+    padding: 8px;
+  }
+
+  .nav-title {
+    display: none;
+  }
+
+  .nav-list {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+  }
+
+  .nav-btn {
+    width: auto;
+    white-space: nowrap;
+    padding: 11px;
+  }
+
+  .content {
+    padding: 16px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .topbar {
+    padding: 15px;
+  }
+}
+
+@media(max-width: 400px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 </head>
 
 <body>
 
-<header>
-  <h2>Academy Admin</h2>
-  <button id="logoutBtn">Logout</button>
-</header>
+<div id="accessMessage">
+  Checking administrator access...
+</div>
 
-<main id="adminContent" class="hidden">
+<div class="layout" id="adminContent">
 
-  <section class="card">
-    <h1>Course Management</h1>
-    <p>Add and manage the courses offered by your academy.</p>
-  </section>
+  <aside class="sidebar">
 
-  <section class="card">
-    <h2 id="formTitle">Add New Course</h2>
+    <div class="brand">
+      DIGITAL SKILLS
+      <span>ACADEMY ADMINISTRATION</span>
+    </div>
 
-    <form id="courseForm">
+    <div class="nav-title">Main Menu</div>
 
-      <label>Course Name</label>
-      <input id="courseName" required maxlength="100"
-             placeholder="e.g. Graphic Design">
+    <div class="nav-list">
 
-      <label>Course Description</label>
-      <textarea id="description" required maxlength="1000"
-                placeholder="Describe what students will learn"></textarea>
-
-      <label>Course Category</label>
-      <input id="category" required maxlength="60"
-             placeholder="e.g. Digital Design">
-
-      <label>Duration (Days)</label>
-      <input id="duration" type="number" min="1" max="365"
-             required>
-
-      <label>Course Fee (UGX)</label>
-      <input id="fee" type="number" min="0" step="1"
-             required>
-
-      <label>
-        <input id="published" type="checkbox"
-               style="width:auto;">
-        Publish this course
-      </label>
-
-      <br><br>
-
-      <button type="submit" class="primary" id="saveBtn">
-        Save Course
+      <button class="nav-btn active" data-section="overview">
+        Overview
       </button>
 
-      <button type="button" class="secondary"
-              id="cancelBtn">
-        Clear Form
+      <button class="nav-btn" data-section="courses">
+        Courses
       </button>
 
-    </form>
+      <button class="nav-btn" data-section="students">
+        Students
+      </button>
 
-    <p id="message"></p>
-  </section>
+      <button class="nav-btn" data-section="enrolments">
+        Enrolments
+      </button>
 
-  <section class="card">
-    <h2>All Courses</h2>
-    <div id="courseList">Loading courses...</div>
-  </section>
+      <button class="nav-btn" data-section="payments">
+        Payments
+      </button>
 
-</main>
+      <button class="nav-btn" data-section="lessons">
+        Lessons
+      </button>
 
-<p id="accessMessage" style="text-align:center;padding:25px;">
-Checking administrator access...
-</p>
+      <button class="nav-btn" data-section="assignments">
+        Assignments
+      </button>
+
+      <button class="nav-btn" data-section="reports">
+        Reports
+      </button>
+
+      <button class="nav-btn" data-section="announcements">
+        Announcements
+      </button>
+
+    </div>
+
+  </aside>
+
+  <div class="main">
+
+    <header class="topbar">
+      <div>
+        <h2 id="pageTitle">Overview</h2>
+        <p>Academy Management Portal</p>
+      </div>
+
+      <button class="logout" id="logoutBtn">
+        Logout
+      </button>
+    </header>
+
+    <main class="content">
+
+      <!-- OVERVIEW -->
+      <section class="section active" id="overview">
+
+        <div class="heading">
+          <h1>Welcome, Administrator</h1>
+          <p>Manage your academy from one place.</p>
+        </div>
+
+        <div class="stats">
+
+          <div class="stat-card">
+            <p>Total Courses</p>
+            <h2 id="totalCourses">0</h2>
+          </div>
+
+          <div class="stat-card">
+            <p>Published Courses</p>
+            <h2 id="publishedCourses">0</h2>
+          </div>
+
+          <div class="stat-card">
+            <p>Unpublished Courses</p>
+            <h2 id="draftCourses">0</h2>
+          </div>
+
+        </div>
+
+        <div class="panel">
+          <h2>Quick Actions</h2>
+
+          <button class="primary"
+            data-go="courses">
+            Manage Courses
+          </button>
+
+          <button class="secondary"
+            data-go="students">
+            View Students
+          </button>
+        </div>
+
+        <div class="panel">
+          <h2>Academy Management</h2>
+          <p>Welcome to your administration centre.</p>
+          <p class="notice">
+            Start by creating and publishing courses.
+            Student management, payments and learning
+            materials will be connected in the next stages.
+          </p>
+        </div>
+
+      </section>
+
+      <!-- COURSES -->
+      <section class="section" id="courses">
+
+        <div class="heading">
+          <h1>Course Management</h1>
+          <p>Create, edit and manage academy courses.</p>
+        </div>
+
+        <div class="panel">
+
+          <h2 id="formTitle">Add New Course</h2>
+
+          <form id="courseForm">
+
+            <label>Course Name</label>
+            <input id="courseName" required maxlength="100"
+              placeholder="e.g. Canva Graphic Design">
+
+            <label>Description</label>
+            <textarea id="description" required maxlength="1000"
+              placeholder="Describe what students will learn"></textarea>
+
+            <label>Category</label>
+            <input id="category" required maxlength="60"
+              placeholder="e.g. Graphic Design">
+
+            <label>Duration (Days)</label>
+            <input id="duration" type="number"
+              min="1" max="365" required>
+
+            <label>Course Fee (UGX)</label>
+            <input id="fee" type="number"
+              min="0" step="1" required>
+
+            <label class="publish-label">
+              <input id="published" type="checkbox">
+              Publish this course
+            </label>
+
+            <button class="primary" id="saveBtn" type="submit">
+              Save Course
+            </button>
+
+            <button class="secondary" id="cancelBtn" type="button">
+              Clear Form
+            </button>
+
+          </form>
+
+          <p id="message"></p>
+
+        </div>
+
+        <div class="panel">
+          <h2>All Courses</h2>
+          <div id="courseList">Loading courses...</div>
+        </div>
+
+      </section>
+
+      <!-- OTHER MANAGEMENT AREAS -->
+      <section class="section" id="students">
+        <div class="heading">
+          <h1>Student Management</h1>
+          <p>Manage academy learners.</p>
+        </div>
+        <div class="panel">
+          <h2>Student Records</h2>
+          <p class="notice">
+            This section will display registered students,
+            their selected courses and enrolment information.
+            Firebase connection is coming next.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="enrolments">
+        <div class="heading">
+          <h1>Enrolment Management</h1>
+          <p>Review student course enrolments.</p>
+        </div>
+        <div class="panel">
+          <p class="notice">
+            Pending enrolments, approvals and course access
+            will be managed here.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="payments">
+        <div class="heading">
+          <h1>Payments</h1>
+          <p>Manage course payment records.</p>
+        </div>
+        <div class="panel">
+          <p class="notice">
+            Payment submissions, verification and financial
+            reports will appear here. Payment verification
+            will require proper records and authorised review.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="lessons">
+        <div class="heading">
+          <h1>Learning Materials</h1>
+          <p>Organise course lessons and resources.</p>
+        </div>
+        <div class="panel">
+          <p class="notice">
+            Add lessons, videos, downloadable notes and
+            learning resources for each course.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="assignments">
+        <div class="heading">
+          <h1>Assignments</h1>
+          <p>Create and manage student assignments.</p>
+        </div>
+        <div class="panel">
+          <p class="notice">
+            Assignment instructions, submissions and
+            feedback will be managed here.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="reports">
+        <div class="heading">
+          <h1>Reports and Analytics</h1>
+          <p>Monitor academy performance.</p>
+        </div>
+        <div class="panel">
+          <p class="notice">
+            Student statistics, course performance and
+            financial reports will appear here.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="announcements">
+        <div class="heading">
+          <h1>Announcements</h1>
+          <p>Communicate with students.</p>
+        </div>
+        <div class="panel">
+          <p class="notice">
+            Publish new course announcements, lesson updates
+            and important academy notices.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+</div>
 
 <script type="module">
 
@@ -207,8 +660,8 @@ const ADMIN_UID = "m3pyvduUEVUvFvubDR9WhE6bSP02";
 
 const adminContent = document.getElementById("adminContent");
 const accessMessage = document.getElementById("accessMessage");
-const form = document.getElementById("courseForm");
 const courseList = document.getElementById("courseList");
+const form = document.getElementById("courseForm");
 const message = document.getElementById("message");
 
 let currentCourseId = null;
@@ -222,17 +675,59 @@ function showMessage(text, color = "green") {
 function clearForm() {
   form.reset();
   currentCourseId = null;
+
   document.getElementById("formTitle").textContent =
     "Add New Course";
+
   document.getElementById("saveBtn").textContent =
     "Save Course";
+
   showMessage("");
 }
+
+function showSection(sectionId) {
+  document.querySelectorAll(".section").forEach(section => {
+    section.classList.toggle(
+      "active",
+      section.id === sectionId
+    );
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.section === sectionId
+    );
+  });
+
+  const activeButton = document.querySelector(
+    '.nav-btn[data-section="' + sectionId + '"]'
+  );
+
+  document.getElementById("pageTitle").textContent =
+    activeButton ? activeButton.textContent.trim() : "Overview";
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    showSection(button.dataset.section);
+  });
+});
+
+document.querySelectorAll("[data-go]").forEach(button => {
+  button.addEventListener("click", () => {
+    showSection(button.dataset.go);
+  });
+});
 
 function addText(parent, tag, text, className = "") {
   const element = document.createElement(tag);
   element.textContent = text;
-  if (className) element.className = className;
+
+  if (className) {
+    element.className = className;
+  }
+
   parent.appendChild(element);
   return element;
 }
@@ -245,28 +740,35 @@ async function loadCourses() {
 
     courseList.replaceChildren();
 
-    if (snapshot.empty) {
-      courseList.textContent = "No courses added yet.";
-      return;
-    }
+    let published = 0;
+    let drafts = 0;
 
-    snapshot.forEach((courseDoc) => {
+    snapshot.forEach(courseDoc => {
       const course = courseDoc.data();
+
+      if (course.published === true) published++;
+      else drafts++;
+
       const item = document.createElement("div");
       item.className = "course-item";
 
       addText(item, "h3", course.title || "Untitled course");
+
       addText(item, "p", course.description || "");
       addText(item, "p", "Category: " + (course.category || ""));
       addText(item, "p", "Duration: " + course.durationDays + " days");
-      addText(item, "p", "Fee: UGX " +
-        Number(course.feeUGX).toLocaleString("en-UG"));
-
       addText(
         item,
         "p",
+        "Fee: UGX " + Number(course.feeUGX).toLocaleString("en-UG")
+      );
+
+      addText(
+        item,
+        "span",
         course.published ? "Published" : "Unpublished",
-        "status"
+        course.published ? "course-status" :
+          "course-status unpublished"
       );
 
       const editButton = document.createElement("button");
@@ -278,22 +780,29 @@ async function loadCourses() {
 
         document.getElementById("courseName").value =
           course.title || "";
+
         document.getElementById("description").value =
           course.description || "";
+
         document.getElementById("category").value =
           course.category || "";
+
         document.getElementById("duration").value =
           course.durationDays || "";
+
         document.getElementById("fee").value =
-          course.feeUGX || "";
+          course.feeUGX ?? "";
+
         document.getElementById("published").checked =
           course.published === true;
 
         document.getElementById("formTitle").textContent =
           "Edit Course";
+
         document.getElementById("saveBtn").textContent =
           "Update Course";
 
+        showSection("courses");
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
@@ -302,7 +811,9 @@ async function loadCourses() {
       deleteButton.className = "danger";
 
       deleteButton.addEventListener("click", async () => {
-        if (!confirm("Delete this course?")) return;
+        if (!confirm("Are you sure you want to delete this course?")) {
+          return;
+        }
 
         try {
           await deleteDoc(doc(db, "courses", courseDoc.id));
@@ -317,12 +828,26 @@ async function loadCourses() {
       courseList.appendChild(item);
     });
 
+    if (snapshot.empty) {
+      courseList.textContent = "No courses have been added yet.";
+    }
+
+    document.getElementById("totalCourses").textContent =
+      snapshot.size;
+
+    document.getElementById("publishedCourses").textContent =
+      published;
+
+    document.getElementById("draftCourses").textContent =
+      drafts;
+
   } catch (error) {
-    courseList.textContent = "Unable to load courses.";
+    courseList.textContent =
+      "Unable to load courses. Check Firebase permissions.";
   }
 }
 
-form.addEventListener("submit", async (event) => {
+form.addEventListener("submit", async event => {
   event.preventDefault();
 
   if (!adminReady) return;
@@ -346,12 +871,12 @@ form.addEventListener("submit", async (event) => {
     !Number.isSafeInteger(courseData.feeUGX) ||
     courseData.feeUGX < 0
   ) {
-    showMessage("Please enter valid course information.", "red");
+    showMessage("Please enter valid course details.", "red");
     return;
   }
 
-  const saveBtn = document.getElementById("saveBtn");
-  saveBtn.disabled = true;
+  const saveButton = document.getElementById("saveBtn");
+  saveButton.disabled = true;
 
   try {
     if (currentCourseId) {
@@ -359,12 +884,15 @@ form.addEventListener("submit", async (event) => {
         doc(db, "courses", currentCourseId),
         courseData
       );
+
       showMessage("Course updated successfully.");
+
     } else {
       await addDoc(collection(db, "courses"), {
         ...courseData,
         createdAt: serverTimestamp()
       });
+
       showMessage("Course added successfully.");
     }
 
@@ -373,18 +901,21 @@ form.addEventListener("submit", async (event) => {
 
   } catch (error) {
     showMessage(
-      "Could not save course. Check your Firebase permissions.",
+      "Unable to save course. Check Firebase permissions.",
       "red"
     );
   }
 
-  saveBtn.disabled = false;
+  saveButton.disabled = false;
 });
 
-document.getElementById("cancelBtn")
-  .addEventListener("click", clearForm);
+document.getElementById("cancelBtn").addEventListener(
+  "click",
+  clearForm
+);
 
-onAuthStateChanged(auth, async (user) => {
+onAuthStateChanged(auth, async user => {
+
   if (!user) {
     window.location.href = "login.html";
     return;
@@ -393,25 +924,23 @@ onAuthStateChanged(auth, async (user) => {
   if (user.uid !== ADMIN_UID) {
     accessMessage.textContent =
       "Access denied. Administrator account required.";
+    accessMessage.style.display = "block";
     return;
   }
 
-  try {
-    await loadCourses();
-    adminReady = true;
-    adminContent.classList.remove("hidden");
-    accessMessage.textContent = "";
-  } catch (error) {
-    accessMessage.textContent =
-      "Unable to verify administrator access.";
-  }
+  await loadCourses();
+
+  adminReady = true;
+  adminContent.style.display = "flex";
 });
 
-document.getElementById("logoutBtn")
-  .addEventListener("click", async () => {
+document.getElementById("logoutBtn").addEventListener(
+  "click",
+  async () => {
     await signOut(auth);
     window.location.href = "login.html";
-  });
+  }
+);
 
 </script>
 
