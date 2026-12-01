@@ -295,56 +295,135 @@ button:disabled {
   display: none;
 }
 
-.mobile-menu {
+/* HAMBURGER BUTTON */
+.menu-toggle {
+  display: none;
+  background: #0b2454;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 9px 13px;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+/* OVERLAY */
+.menu-overlay {
   display: none;
 }
 
-@media(max-width: 800px) {
+/* TABLET AND MOBILE */
+@media (max-width: 800px) {
+
   .layout {
-    display: block;
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    overflow-x: hidden;
   }
 
   .sidebar {
-    width: 100%;
-    padding: 12px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1001;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+    padding: 22px 15px;
   }
 
-  .brand {
-    padding: 8px;
+  .sidebar.open {
+    transform: translateX(0);
   }
 
   .nav-title {
-    display: none;
+    display: block;
   }
 
   .nav-list {
-    display: flex;
-    overflow-x: auto;
-    gap: 5px;
+    display: block;
+    overflow: visible;
   }
 
   .nav-btn {
-    width: auto;
-    white-space: nowrap;
-    padding: 11px;
+    display: block;
+    width: 100%;
+    text-align: left;
+    white-space: normal;
   }
 
-  .content {
-    padding: 16px;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
+  .main {
+    width: 100%;
+    min-width: 0;
   }
 
   .topbar {
+    padding: 14px;
+    gap: 12px;
+    justify-content: flex-start;
+  }
+
+  .topbar > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .topbar h2 {
+    font-size: 17px;
+  }
+
+  .menu-toggle {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .logout {
+    padding: 9px 11px;
+    flex-shrink: 0;
+  }
+
+  .content {
     padding: 15px;
+    width: 100%;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel {
+    padding: 17px;
+  }
+
+  .menu-overlay.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
   }
 }
 
-@media(max-width: 400px) {
+@media (max-width: 400px) {
+
   .stats {
     grid-template-columns: 1fr;
+  }
+
+  .heading h1 {
+    font-size: 21px;
+  }
+
+  .topbar h2 {
+    font-size: 15px;
+  }
+
+  .logout {
+    font-size: 12px;
   }
 }
 </style>
@@ -409,9 +488,18 @@ button:disabled {
 
   </aside>
 
+  <!-- MOBILE MENU OVERLAY -->
+  <div class="menu-overlay" id="menuOverlay"></div>
+
   <div class="main">
 
     <header class="topbar">
+
+      <button class="menu-toggle" id="menuToggle"
+        aria-label="Open navigation menu">
+        ☰
+      </button>
+
       <div>
         <h2 id="pageTitle">Overview</h2>
         <p>Academy Management Portal</p>
@@ -420,6 +508,7 @@ button:disabled {
       <button class="logout" id="logoutBtn">
         Logout
       </button>
+
     </header>
 
     <main class="content">
@@ -454,13 +543,11 @@ button:disabled {
         <div class="panel">
           <h2>Quick Actions</h2>
 
-          <button class="primary"
-            data-go="courses">
+          <button class="primary" data-go="courses">
             Manage Courses
           </button>
 
-          <button class="secondary"
-            data-go="students">
+          <button class="secondary" data-go="students">
             View Students
           </button>
         </div>
@@ -537,7 +624,7 @@ button:disabled {
 
       </section>
 
-      <!-- OTHER MANAGEMENT AREAS -->
+      <!-- STUDENTS -->
       <section class="section" id="students">
         <div class="heading">
           <h1>Student Management</h1>
@@ -553,6 +640,7 @@ button:disabled {
         </div>
       </section>
 
+      <!-- ENROLMENTS -->
       <section class="section" id="enrolments">
         <div class="heading">
           <h1>Enrolment Management</h1>
@@ -566,6 +654,7 @@ button:disabled {
         </div>
       </section>
 
+      <!-- PAYMENTS -->
       <section class="section" id="payments">
         <div class="heading">
           <h1>Payments</h1>
@@ -580,6 +669,7 @@ button:disabled {
         </div>
       </section>
 
+      <!-- LESSONS -->
       <section class="section" id="lessons">
         <div class="heading">
           <h1>Learning Materials</h1>
@@ -593,6 +683,7 @@ button:disabled {
         </div>
       </section>
 
+      <!-- ASSIGNMENTS -->
       <section class="section" id="assignments">
         <div class="heading">
           <h1>Assignments</h1>
@@ -606,6 +697,7 @@ button:disabled {
         </div>
       </section>
 
+      <!-- REPORTS -->
       <section class="section" id="reports">
         <div class="heading">
           <h1>Reports and Analytics</h1>
@@ -619,6 +711,7 @@ button:disabled {
         </div>
       </section>
 
+      <!-- ANNOUNCEMENTS -->
       <section class="section" id="announcements">
         <div class="heading">
           <h1>Announcements</h1>
@@ -633,7 +726,6 @@ button:disabled {
       </section>
 
     </main>
-
   </div>
 </div>
 
@@ -663,6 +755,23 @@ const accessMessage = document.getElementById("accessMessage");
 const courseList = document.getElementById("courseList");
 const form = document.getElementById("courseForm");
 const message = document.getElementById("message");
+
+/* MOBILE MENU */
+const sidebar = document.querySelector(".sidebar");
+const menuToggle = document.getElementById("menuToggle");
+const menuOverlay = document.getElementById("menuOverlay");
+
+function closeMenu() {
+  sidebar.classList.remove("open");
+  menuOverlay.classList.remove("show");
+}
+
+menuToggle.addEventListener("click", () => {
+  const isOpen = sidebar.classList.toggle("open");
+  menuOverlay.classList.toggle("show", isOpen);
+});
+
+menuOverlay.addEventListener("click", closeMenu);
 
 let currentCourseId = null;
 let adminReady = false;
@@ -711,12 +820,14 @@ function showSection(sectionId) {
 document.querySelectorAll(".nav-btn").forEach(button => {
   button.addEventListener("click", () => {
     showSection(button.dataset.section);
+    closeMenu();
   });
 });
 
 document.querySelectorAll("[data-go]").forEach(button => {
   button.addEventListener("click", () => {
     showSection(button.dataset.go);
+    closeMenu();
   });
 });
 
@@ -753,10 +864,10 @@ async function loadCourses() {
       item.className = "course-item";
 
       addText(item, "h3", course.title || "Untitled course");
-
       addText(item, "p", course.description || "");
       addText(item, "p", "Category: " + (course.category || ""));
       addText(item, "p", "Duration: " + course.durationDays + " days");
+
       addText(
         item,
         "p",
@@ -803,6 +914,8 @@ async function loadCourses() {
           "Update Course";
 
         showSection("courses");
+        closeMenu();
+
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
@@ -842,6 +955,7 @@ async function loadCourses() {
       drafts;
 
   } catch (error) {
+    console.error(error);
     courseList.textContent =
       "Unable to load courses. Check Firebase permissions.";
   }
@@ -868,6 +982,7 @@ form.addEventListener("submit", async event => {
     !courseData.category ||
     !Number.isInteger(courseData.durationDays) ||
     courseData.durationDays < 1 ||
+    courseData.durationDays > 365 ||
     !Number.isSafeInteger(courseData.feeUGX) ||
     courseData.feeUGX < 0
   ) {
@@ -900,6 +1015,7 @@ form.addEventListener("submit", async event => {
     await loadCourses();
 
   } catch (error) {
+    console.error(error);
     showMessage(
       "Unable to save course. Check Firebase permissions.",
       "red"
