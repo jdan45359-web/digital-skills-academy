@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Registration | Digital Skills Academy</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f2f6fc;
+  color: #172b4d;
+  padding: 25px 15px;
+}
+
+header {
+  background: #082653;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  border-radius: 10px;
+  max-width: 650px;
+  margin: auto;
+}
+
+.container {
+  background: white;
+  max-width: 650px;
+  margin: 25px auto;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px #0000000d;
+}
+
+h2 {
+  margin-bottom: 8px;
+}
+
+.intro {
+  color: #687995;
+  margin-bottom: 25px;
+  font-size: 14px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 17px 0 7px;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccd6e5;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+.summary {
+  background: #eaf1fb;
+  padding: 18px;
+  border-radius: 8px;
+  margin-top: 22px;
+}
+
+.summary p {
+  margin: 8px 0;
+}
+
+.notice {
+  background: #fff4d9;
+  color: #765000;
+  padding: 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  margin-top: 20px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  background: #1559bd;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: 0.55;
+}
+
+.back {
+  display: block;
+  text-align: center;
+  margin-top: 20px;
+  color: #1559bd;
+  text-decoration: none;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Digital Skills Academy</h1>
+  <p>Student Registration</p>
+</header>
+
+<div class="container">
+
+  <h2>Join Our Academy</h2>
+  <p class="intro">
+    Select a course and prepare to begin your digital learning journey.
+  </p>
+
+  <form>
+
+    <label for="name">Student Name</label>
+    <input id="name" type="text" placeholder="Enter your full name">
+
+    <label for="contact">Contact Information</label>
+    <input id="contact" type="text" placeholder="Enter your phone or email">
+
+    <label for="course">Choose Your Course</label>
+    <select id="course" onchange="updateCourse()">
+      <option value="">Select a course</option>
+      <option value="15000|2">Smartphone & Internet Skills</option>
+      <option value="20000|2">ChatGPT & AI Basics</option>
+      <option value="25000|3">Canva Graphic Design</option>
+      <option value="25000|3">Digital Office Skills</option>
+      <option value="25000|3">Social Media Content</option>
+      <option value="35000|3">HTML & CSS Basics</option>
+    </select>
+
+    <div class="summary">
+      <h3>Course Summary</h3>
+      <p>Fee: <strong id="fee">Not selected</strong></p>
+      <p>Duration: <strong id="duration">Not selected</strong></p>
+    </div>
+
+    <div class="notice">
+      Registration is not yet active. We are setting up secure
+      student accounts and registration storage.
+      Please do not submit real personal information yet.
+    </div>
+
+    <button type="button" disabled>
+      Registration Coming Soon
+    </button>
+
+  </form>
+
+  <a class="back" href="index.html">← Back to Home</a>
+
+</div>
+
+<script>
+function updateCourse() {
+  const course = document.getElementById("course").value;
+  const fee = document.getElementById("fee");
+  const duration = document.getElementById("duration");
+
+  if (!course) {
+    fee.textContent = "Not selected";
+    duration.textContent = "Not selected";
+    return;
+  }
+
+  const details = course.split("|");
+
+  fee.textContent = "UGX " +
+    Number(details[0]).toLocaleString("en-US");
+
+  duration.textContent = details[1] + " days";
+}
+</script>
+
+</body>
+</html>
