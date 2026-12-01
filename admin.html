@@ -16,12 +16,8 @@ body {
   color: #172b4d;
 }
 
-.layout {
-  display: flex;
-  min-height: 100vh;
-}
+.layout { display: flex; min-height: 100vh; }
 
-/* SIDEBAR */
 .sidebar {
   width: 245px;
   background: #0b2454;
@@ -65,17 +61,12 @@ body {
   font-size: 14px;
 }
 
-.nav-btn:hover,
-.nav-btn.active {
+.nav-btn:hover, .nav-btn.active {
   background: #1d4785;
   color: white;
 }
 
-/* MAIN */
-.main {
-  flex: 1;
-  min-width: 0;
-}
+.main { flex: 1; min-width: 0; }
 
 .topbar {
   background: white;
@@ -87,10 +78,7 @@ body {
   border-bottom: 1px solid #e4eaf2;
 }
 
-.topbar h2 {
-  margin: 0;
-  font-size: 19px;
-}
+.topbar h2 { margin: 0; font-size: 19px; }
 
 .topbar p {
   margin: 5px 0 0;
@@ -118,19 +106,13 @@ body {
 .section.active { display: block; }
 
 .heading { margin-bottom: 22px; }
-
 .heading h1 {
   margin: 0 0 8px;
   font-size: 25px;
   color: #123d80;
 }
+.heading p { color: #75839a; margin: 0; }
 
-.heading p {
-  color: #75839a;
-  margin: 0;
-}
-
-/* STATISTICS */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -167,7 +149,6 @@ body {
 
 .panel h2 { margin-top: 0; }
 
-/* FORMS */
 input, textarea {
   width: 100%;
   padding: 12px;
@@ -178,15 +159,9 @@ input, textarea {
   font-family: inherit;
 }
 
-textarea {
-  min-height: 90px;
-  resize: vertical;
-}
+textarea { min-height: 90px; resize: vertical; }
 
-label {
-  font-weight: bold;
-  font-size: 13px;
-}
+label { font-weight: bold; font-size: 13px; }
 
 .publish-label {
   display: flex;
@@ -195,10 +170,7 @@ label {
   margin: 10px 0 17px;
 }
 
-.publish-label input {
-  width: auto;
-  margin: 0;
-}
+.publish-label input { width: auto; margin: 0; }
 
 .primary, .secondary, .danger {
   border: none;
@@ -209,25 +181,11 @@ label {
   margin: 3px;
 }
 
-.primary {
-  background: #1559bd;
-  color: white;
-}
+.primary { background: #1559bd; color: white; }
+.secondary { background: #eaf1fb; color: #1559bd; }
+.danger { background: #fee4e2; color: #b42318; }
 
-.secondary {
-  background: #eaf1fb;
-  color: #1559bd;
-}
-
-.danger {
-  background: #fee4e2;
-  color: #b42318;
-}
-
-button:disabled {
-  opacity: .6;
-  cursor: not-allowed;
-}
+button:disabled { opacity: .6; cursor: not-allowed; }
 
 .course-item {
   border: 1px solid #e2e8f0;
@@ -236,18 +194,10 @@ button:disabled {
   margin: 12px 0;
 }
 
-.course-item h3 {
-  margin: 0 0 9px;
-  color: #123d80;
-}
+.course-item h3 { margin: 0 0 9px; color: #123d80; }
+.course-item p { color: #667085; font-size: 14px; line-height: 1.5; }
 
-.course-item p {
-  color: #667085;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.course-status {
+.course-status, .status {
   display: inline-block;
   padding: 6px 10px;
   border-radius: 20px;
@@ -257,7 +207,17 @@ button:disabled {
   font-weight: bold;
 }
 
-.unpublished {
+.unpublished, .pending {
+  background: #fff2cc;
+  color: #805b00;
+}
+
+.rejected {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.unverified {
   background: #fff2cc;
   color: #805b00;
 }
@@ -270,21 +230,15 @@ button:disabled {
   line-height: 1.6;
 }
 
-#message, #studentMessage {
+#message, #studentMessage, #enrolmentMessage, #paymentMessage {
   font-weight: bold;
   margin-top: 12px;
   font-size: 14px;
 }
 
-#adminContent, #accessMessage {
-  display: none;
-}
+#adminContent, #accessMessage { display: none; }
 
-/* STUDENT TABLE */
-.table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
+.table-wrap { width: 100%; overflow-x: auto; }
 
 .student-table {
   width: 100%;
@@ -293,11 +247,11 @@ button:disabled {
   text-align: left;
 }
 
-.student-table th,
-.student-table td {
+.student-table th, .student-table td {
   padding: 13px;
   border-bottom: 1px solid #e4eaf2;
   font-size: 13px;
+  vertical-align: middle;
 }
 
 .student-table th {
@@ -305,7 +259,6 @@ button:disabled {
   color: #123d80;
 }
 
-/* HAMBURGER */
 .menu-toggle {
   display: none;
   background: #0b2454;
@@ -319,14 +272,8 @@ button:disabled {
 
 .menu-overlay { display: none; }
 
-/* TABLET AND MOBILE */
 @media (max-width: 800px) {
-  .layout {
-    display: flex;
-    width: 100%;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+  .layout { display: flex; width: 100%; min-height: 100vh; overflow-x: hidden; }
 
   .sidebar {
     position: fixed;
@@ -338,26 +285,15 @@ button:disabled {
     overflow-y: auto;
     z-index: 1001;
     transform: translateX(-100%);
-    transition: transform 0.3s ease;
+    transition: transform .3s ease;
     padding: 22px 15px;
   }
 
   .sidebar.open { transform: translateX(0); }
+  .nav-title, .nav-list { display: block; }
+  .nav-btn { display: block; width: 100%; text-align: left; }
 
-  .nav-title { display: block; }
-  .nav-list { display: block; overflow: visible; }
-
-  .nav-btn {
-    display: block;
-    width: 100%;
-    text-align: left;
-    white-space: normal;
-  }
-
-  .main {
-    width: 100%;
-    min-width: 0;
-  }
+  .main { width: 100%; min-width: 0; }
 
   .topbar {
     padding: 14px;
@@ -365,39 +301,21 @@ button:disabled {
     justify-content: flex-start;
   }
 
-  .topbar > div {
-    flex: 1;
-    min-width: 0;
-  }
-
+  .topbar > div { flex: 1; min-width: 0; }
   .topbar h2 { font-size: 17px; }
 
-  .menu-toggle {
-    display: block;
-    flex-shrink: 0;
-  }
+  .menu-toggle { display: block; flex-shrink: 0; }
+  .logout { padding: 9px 11px; flex-shrink: 0; }
 
-  .logout {
-    padding: 9px 11px;
-    flex-shrink: 0;
-  }
-
-  .content {
-    padding: 15px;
-    width: 100%;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
+  .content { padding: 15px; width: 100%; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panel { padding: 17px; }
 
   .menu-overlay.show {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0,0,0,.5);
     z-index: 1000;
   }
 }
@@ -413,14 +331,11 @@ button:disabled {
 
 <body>
 
-<div id="accessMessage">
-  Checking administrator access...
-</div>
+<div id="accessMessage">Checking administrator access...</div>
 
 <div class="layout" id="adminContent">
 
   <aside class="sidebar">
-
     <div class="brand">
       DIGITAL SKILLS
       <span>ACADEMY ADMINISTRATION</span>
@@ -429,221 +344,127 @@ button:disabled {
     <div class="nav-title">Main Menu</div>
 
     <div class="nav-list">
-
-      <button class="nav-btn active" data-section="overview">
-        Overview
-      </button>
-
-      <button class="nav-btn" data-section="courses">
-        Courses
-      </button>
-
-      <button class="nav-btn" data-section="students">
-        Students
-      </button>
-
-      <button class="nav-btn" data-section="enrolments">
-        Enrolments
-      </button>
-
-      <button class="nav-btn" data-section="payments">
-        Payments
-      </button>
-
-      <button class="nav-btn" data-section="lessons">
-        Lessons
-      </button>
-
-      <button class="nav-btn" data-section="assignments">
-        Assignments
-      </button>
-
-      <button class="nav-btn" data-section="reports">
-        Reports
-      </button>
-
-      <button class="nav-btn" data-section="announcements">
-        Announcements
-      </button>
-
+      <button class="nav-btn active" data-section="overview">Overview</button>
+      <button class="nav-btn" data-section="courses">Courses</button>
+      <button class="nav-btn" data-section="students">Students</button>
+      <button class="nav-btn" data-section="enrolments">Enrolments</button>
+      <button class="nav-btn" data-section="payments">Payments</button>
+      <button class="nav-btn" data-section="lessons">Lessons</button>
+      <button class="nav-btn" data-section="assignments">Assignments</button>
+      <button class="nav-btn" data-section="reports">Reports</button>
+      <button class="nav-btn" data-section="announcements">Announcements</button>
     </div>
   </aside>
 
   <div class="menu-overlay" id="menuOverlay"></div>
 
   <div class="main">
-
     <header class="topbar">
-
-      <button class="menu-toggle" id="menuToggle"
-        aria-label="Open navigation menu">
-        ☰
-      </button>
-
+      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu">☰</button>
       <div>
         <h2 id="pageTitle">Overview</h2>
         <p>Academy Management Portal</p>
       </div>
-
-      <button class="logout" id="logoutBtn">
-        Logout
-      </button>
-
+      <button class="logout" id="logoutBtn">Logout</button>
     </header>
 
     <main class="content">
 
       <!-- OVERVIEW -->
       <section class="section active" id="overview">
-
         <div class="heading">
           <h1>Welcome, Administrator</h1>
           <p>Manage your academy from one place.</p>
         </div>
 
         <div class="stats">
-
-          <div class="stat-card">
-            <p>Total Courses</p>
-            <h2 id="totalCourses">0</h2>
-          </div>
-
-          <div class="stat-card">
-            <p>Published Courses</p>
-            <h2 id="publishedCourses">0</h2>
-          </div>
-
-          <div class="stat-card">
-            <p>Unpublished Courses</p>
-            <h2 id="draftCourses">0</h2>
-          </div>
-
-          <div class="stat-card">
-            <p>Total Students</p>
-            <h2 id="totalStudents">0</h2>
-          </div>
-
+          <div class="stat-card"><p>Total Courses</p><h2 id="totalCourses">0</h2></div>
+          <div class="stat-card"><p>Published Courses</p><h2 id="publishedCourses">0</h2></div>
+          <div class="stat-card"><p>Unpublished Courses</p><h2 id="draftCourses">0</h2></div>
+          <div class="stat-card"><p>Total Students</p><h2 id="totalStudents">0</h2></div>
+          <div class="stat-card"><p>Pending Enrolments</p><h2 id="pendingCount">0</h2></div>
+          <div class="stat-card"><p>Payments Unverified</p><h2 id="unverifiedCount">0</h2></div>
         </div>
 
         <div class="panel">
           <h2>Quick Actions</h2>
-
-          <button class="primary" data-go="courses">
-            Manage Courses
-          </button>
-
-          <button class="secondary" data-go="students">
-            View Students
-          </button>
+          <button class="primary" data-go="courses">Manage Courses</button>
+          <button class="secondary" data-go="students">View Students</button>
+          <button class="secondary" data-go="enrolments">Review Enrolments</button>
+          <button class="secondary" data-go="payments">Review Payments</button>
         </div>
 
         <div class="panel">
           <h2>Academy Management</h2>
-          <p>Welcome to your administration centre.</p>
-          <p class="notice">
-            Manage courses and monitor student registrations
-            from this dashboard.
-          </p>
+          <p class="notice">Manage courses, student registrations, enrolment approvals and payment verification from this dashboard.</p>
         </div>
-
       </section>
 
       <!-- COURSES -->
       <section class="section" id="courses">
-
         <div class="heading">
           <h1>Course Management</h1>
           <p>Create, edit and manage academy courses.</p>
         </div>
 
         <div class="panel">
-
           <h2 id="formTitle">Add New Course</h2>
 
           <form id="courseForm">
-
             <label>Course Name</label>
-            <input id="courseName" required maxlength="100"
-              placeholder="e.g. Canva Graphic Design">
+            <input id="courseName" required maxlength="100" placeholder="e.g. Canva Graphic Design">
 
             <label>Description</label>
-            <textarea id="description" required maxlength="1000"
-              placeholder="Describe what students will learn"></textarea>
+            <textarea id="description" required maxlength="1000" placeholder="Describe what students will learn"></textarea>
 
             <label>Category</label>
-            <input id="category" required maxlength="60"
-              placeholder="e.g. Graphic Design">
+            <input id="category" required maxlength="60" placeholder="e.g. Graphic Design">
 
             <label>Duration (Days)</label>
-            <input id="duration" type="number"
-              min="1" max="365" required>
+            <input id="duration" type="number" min="1" max="365" required>
 
             <label>Course Fee (UGX)</label>
-            <input id="fee" type="number"
-              min="0" step="1" required>
+            <input id="fee" type="number" min="0" step="1" required>
 
             <label class="publish-label">
               <input id="published" type="checkbox">
               Publish this course
             </label>
 
-            <button class="primary" id="saveBtn" type="submit">
-              Save Course
-            </button>
-
-            <button class="secondary" id="cancelBtn" type="button">
-              Clear Form
-            </button>
-
+            <button class="primary" id="saveBtn" type="submit">Save Course</button>
+            <button class="secondary" id="cancelBtn" type="button">Clear Form</button>
           </form>
 
           <p id="message"></p>
-
         </div>
 
         <div class="panel">
           <h2>All Courses</h2>
           <div id="courseList">Loading courses...</div>
         </div>
-
       </section>
 
       <!-- STUDENTS -->
       <section class="section" id="students">
-
         <div class="heading">
           <h1>Student Management</h1>
           <p>View registered academy students and their selected courses.</p>
         </div>
 
         <div class="stats">
-          <div class="stat-card">
-            <p>Registered Students</p>
-            <h2 id="studentCount">0</h2>
-          </div>
+          <div class="stat-card"><p>Registered Students</p><h2 id="studentCount">0</h2></div>
         </div>
 
         <div class="panel">
-
-          <div style="display:flex;justify-content:space-between;
-          align-items:center;gap:12px;flex-wrap:wrap;">
-
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <h2>Student Records</h2>
-
-            <button class="primary" id="refreshStudents">
-              Refresh Students
-            </button>
-
+            <button class="primary" id="refreshStudents">Refresh Students</button>
           </div>
 
-          <p id="studentMessage" class="notice">
-            Student records will appear here.
-          </p>
+          <p id="studentMessage" class="notice">Student records will appear here.</p>
 
           <div class="table-wrap">
-
             <table class="student-table">
-
               <thead>
                 <tr>
                   <th>Name</th>
@@ -652,100 +473,109 @@ button:disabled {
                   <th>Registration Date</th>
                 </tr>
               </thead>
-
               <tbody id="studentList"></tbody>
-
             </table>
-
           </div>
-
         </div>
-
       </section>
 
       <!-- ENROLMENTS -->
       <section class="section" id="enrolments">
         <div class="heading">
           <h1>Enrolment Management</h1>
-          <p>Review student course enrolments.</p>
+          <p>Approve or reject students who have registered for courses.</p>
         </div>
+
+        <div class="stats">
+          <div class="stat-card"><p>Pending</p><h2 id="enrolmentPending">0</h2></div>
+          <div class="stat-card"><p>Approved</p><h2 id="enrolmentApproved">0</h2></div>
+          <div class="stat-card"><p>Rejected</p><h2 id="enrolmentRejected">0</h2></div>
+        </div>
+
         <div class="panel">
-          <p class="notice">
-            Pending enrolments, approvals and course access
-            will be managed here.
-          </p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h2>Student Enrolments</h2>
+            <button class="primary" id="refreshEnrolments">Refresh</button>
+          </div>
+
+          <p class="notice">New registrations are treated as pending. Approving an enrolment does not automatically grant course access. Payment must also be verified.</p>
+
+          <p id="enrolmentMessage">Loading enrolments...</p>
+
+          <div class="table-wrap">
+            <table class="student-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Enrolment Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="enrolmentList"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
       <!-- PAYMENTS -->
       <section class="section" id="payments">
         <div class="heading">
-          <h1>Payments</h1>
-          <p>Manage course payment records.</p>
+          <h1>Payment Management</h1>
+          <p>Review and record payment verification.</p>
         </div>
+
+        <div class="stats">
+          <div class="stat-card"><p>Unverified Payments</p><h2 id="paymentsUnverified">0</h2></div>
+          <div class="stat-card"><p>Verified Payments</p><h2 id="paymentsVerified">0</h2></div>
+        </div>
+
         <div class="panel">
-          <p class="notice">
-            Payment submissions, verification and financial
-            reports will appear here. Payment verification
-            will require proper records and authorised review.
-          </p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h2>Student Payment Status</h2>
+            <button class="primary" id="refreshPayments">Refresh</button>
+          </div>
+
+          <p class="notice">Only mark a payment as verified after an authorised person has confirmed that the payment was actually received. Never ask students for passwords, mobile money PINs or card security details.</p>
+
+          <p id="paymentMessage">Loading payment records...</p>
+
+          <div class="table-wrap">
+            <table class="student-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Course</th>
+                  <th>Enrolment</th>
+                  <th>Payment</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="paymentList"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <!-- LESSONS -->
+      <!-- OTHER SECTIONS -->
       <section class="section" id="lessons">
-        <div class="heading">
-          <h1>Learning Materials</h1>
-          <p>Organise course lessons and resources.</p>
-        </div>
-        <div class="panel">
-          <p class="notice">
-            Add lessons, videos, downloadable notes and
-            learning resources for each course.
-          </p>
-        </div>
+        <div class="heading"><h1>Learning Materials</h1><p>Organise course lessons and resources.</p></div>
+        <div class="panel"><p class="notice">Add lessons, videos, downloadable notes and learning resources for each course.</p></div>
       </section>
 
-      <!-- ASSIGNMENTS -->
       <section class="section" id="assignments">
-        <div class="heading">
-          <h1>Assignments</h1>
-          <p>Create and manage student assignments.</p>
-        </div>
-        <div class="panel">
-          <p class="notice">
-            Assignment instructions, submissions and
-            feedback will be managed here.
-          </p>
-        </div>
+        <div class="heading"><h1>Assignments</h1><p>Create and manage student assignments.</p></div>
+        <div class="panel"><p class="notice">Assignment instructions, submissions and feedback will be managed here.</p></div>
       </section>
 
-      <!-- REPORTS -->
       <section class="section" id="reports">
-        <div class="heading">
-          <h1>Reports and Analytics</h1>
-          <p>Monitor academy performance.</p>
-        </div>
-        <div class="panel">
-          <p class="notice">
-            Student statistics, course performance and
-            financial reports will appear here.
-          </p>
-        </div>
+        <div class="heading"><h1>Reports and Analytics</h1><p>Monitor academy performance.</p></div>
+        <div class="panel"><p class="notice">Student statistics, course performance and financial reports will appear here.</p></div>
       </section>
 
-      <!-- ANNOUNCEMENTS -->
       <section class="section" id="announcements">
-        <div class="heading">
-          <h1>Announcements</h1>
-          <p>Communicate with students.</p>
-        </div>
-        <div class="panel">
-          <p class="notice">
-            Publish new course announcements, lesson updates
-            and important academy notices.
-          </p>
-        </div>
+        <div class="heading"><h1>Announcements</h1><p>Communicate with students.</p></div>
+        <div class="panel"><p class="notice">Publish new course announcements, lesson updates and important academy notices.</p></div>
       </section>
 
     </main>
@@ -781,8 +611,11 @@ const message = document.getElementById("message");
 
 const studentList = document.getElementById("studentList");
 const studentMessage = document.getElementById("studentMessage");
+const enrolmentList = document.getElementById("enrolmentList");
+const enrolmentMessage = document.getElementById("enrolmentMessage");
+const paymentList = document.getElementById("paymentList");
+const paymentMessage = document.getElementById("paymentMessage");
 
-/* MOBILE MENU */
 const sidebar = document.querySelector(".sidebar");
 const menuToggle = document.getElementById("menuToggle");
 const menuOverlay = document.getElementById("menuOverlay");
@@ -802,7 +635,6 @@ menuOverlay.addEventListener("click", closeMenu);
 let currentCourseId = null;
 let adminReady = false;
 
-/* COURSE NAME LOOKUP */
 const courseNames = {
   smartphone: "Smartphone & Internet Skills",
   ai: "ChatGPT & AI Basics",
@@ -812,6 +644,10 @@ const courseNames = {
   "html-css": "HTML & CSS Basics"
 };
 
+function courseName(id) {
+  return courseNames[id] || id || "Unknown course";
+}
+
 function showMessage(text, color = "green") {
   message.textContent = text;
   message.style.color = color;
@@ -820,31 +656,19 @@ function showMessage(text, color = "green") {
 function clearForm() {
   form.reset();
   currentCourseId = null;
-
-  document.getElementById("formTitle").textContent =
-    "Add New Course";
-
-  document.getElementById("saveBtn").textContent =
-    "Save Course";
-
+  document.getElementById("formTitle").textContent = "Add New Course";
+  document.getElementById("saveBtn").textContent = "Save Course";
   showMessage("");
 }
 
 /* NAVIGATION */
 function showSection(sectionId) {
-
   document.querySelectorAll(".section").forEach(section => {
-    section.classList.toggle(
-      "active",
-      section.id === sectionId
-    );
+    section.classList.toggle("active", section.id === sectionId);
   });
 
   document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.section === sectionId
-    );
+    button.classList.toggle("active", button.dataset.section === sectionId);
   });
 
   const activeButton = document.querySelector(
@@ -854,8 +678,10 @@ function showSection(sectionId) {
   document.getElementById("pageTitle").textContent =
     activeButton ? activeButton.textContent.trim() : "Overview";
 
-  if (sectionId === "students" && adminReady) {
-    loadStudents();
+  if (adminReady) {
+    if (sectionId === "students") loadStudents();
+    if (sectionId === "enrolments") loadEnrolments();
+    if (sectionId === "payments") loadPayments();
   }
 }
 
@@ -877,31 +703,43 @@ document.querySelectorAll("[data-go]").forEach(button => {
 function addText(parent, tag, text, className = "") {
   const element = document.createElement(tag);
   element.textContent = text;
-
-  if (className) {
-    element.className = className;
-  }
-
+  if (className) element.className = className;
   parent.appendChild(element);
   return element;
 }
 
+function addCell(row, value) {
+  const cell = document.createElement("td");
+  cell.textContent = value;
+  row.appendChild(cell);
+  return cell;
+}
+
+function statusLabel(value, fallback) {
+  const label = value || fallback;
+  const span = document.createElement("span");
+  span.className = "status";
+
+  if (label === "pending") span.classList.add("pending");
+  if (label === "rejected") span.classList.add("rejected");
+  if (label === "unverified") span.classList.add("unverified");
+
+  span.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+  return span;
+}
+
 /* LOAD COURSES */
 async function loadCourses() {
-
   courseList.textContent = "Loading courses...";
 
   try {
-
     const snapshot = await getDocs(collection(db, "courses"));
-
     courseList.replaceChildren();
 
     let published = 0;
     let drafts = 0;
 
     snapshot.forEach(courseDoc => {
-
       const course = courseDoc.data();
 
       if (course.published === true) published++;
@@ -914,19 +752,13 @@ async function loadCourses() {
       addText(item, "p", course.description || "");
       addText(item, "p", "Category: " + (course.category || ""));
       addText(item, "p", "Duration: " + course.durationDays + " days");
-
-      addText(
-        item,
-        "p",
-        "Fee: UGX " + Number(course.feeUGX).toLocaleString("en-UG")
-      );
+      addText(item, "p", "Fee: UGX " + Number(course.feeUGX || 0).toLocaleString("en-UG"));
 
       addText(
         item,
         "span",
         course.published ? "Published" : "Unpublished",
-        course.published ? "course-status" :
-          "course-status unpublished"
+        course.published ? "course-status" : "course-status unpublished"
       );
 
       const editButton = document.createElement("button");
@@ -934,36 +766,19 @@ async function loadCourses() {
       editButton.className = "secondary";
 
       editButton.addEventListener("click", () => {
-
         currentCourseId = courseDoc.id;
 
-        document.getElementById("courseName").value =
-          course.title || "";
+        document.getElementById("courseName").value = course.title || "";
+        document.getElementById("description").value = course.description || "";
+        document.getElementById("category").value = course.category || "";
+        document.getElementById("duration").value = course.durationDays || "";
+        document.getElementById("fee").value = course.feeUGX ?? "";
+        document.getElementById("published").checked = course.published === true;
 
-        document.getElementById("description").value =
-          course.description || "";
-
-        document.getElementById("category").value =
-          course.category || "";
-
-        document.getElementById("duration").value =
-          course.durationDays || "";
-
-        document.getElementById("fee").value =
-          course.feeUGX ?? "";
-
-        document.getElementById("published").checked =
-          course.published === true;
-
-        document.getElementById("formTitle").textContent =
-          "Edit Course";
-
-        document.getElementById("saveBtn").textContent =
-          "Update Course";
+        document.getElementById("formTitle").textContent = "Edit Course";
+        document.getElementById("saveBtn").textContent = "Update Course";
 
         showSection("courses");
-        closeMenu();
-
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
@@ -972,57 +787,47 @@ async function loadCourses() {
       deleteButton.className = "danger";
 
       deleteButton.addEventListener("click", async () => {
-
-        if (!confirm("Are you sure you want to delete this course?")) {
-          return;
-        }
+        if (!confirm("Are you sure you want to delete this course?")) return;
 
         try {
-
           await deleteDoc(doc(db, "courses", courseDoc.id));
-
           await loadCourses();
-
           showMessage("Course deleted successfully.");
-
         } catch (error) {
-
+          console.error(error);
           showMessage("Could not delete course.", "red");
-
         }
       });
 
       item.append(editButton, deleteButton);
       courseList.appendChild(item);
-
     });
 
     if (snapshot.empty) {
       courseList.textContent = "No courses have been added yet.";
     }
 
-    document.getElementById("totalCourses").textContent =
-      snapshot.size;
-
-    document.getElementById("publishedCourses").textContent =
-      published;
-
-    document.getElementById("draftCourses").textContent =
-      drafts;
+    document.getElementById("totalCourses").textContent = snapshot.size;
+    document.getElementById("publishedCourses").textContent = published;
+    document.getElementById("draftCourses").textContent = drafts;
 
   } catch (error) {
-
     console.error(error);
-
-    courseList.textContent =
-      "Unable to load courses. Check Firebase permissions.";
-
+    courseList.textContent = "Unable to load courses. Check Firebase permissions.";
   }
 }
 
-/* LOAD STUDENTS FROM FIRESTORE */
-async function loadStudents() {
+/* GET STUDENT RECORDS */
+async function getStudentRecords() {
+  const snapshot = await getDocs(collection(db, "students"));
+  return snapshot.docs.map(studentDoc => ({
+    id: studentDoc.id,
+    ...studentDoc.data()
+  }));
+}
 
+/* LOAD STUDENTS */
+async function loadStudents() {
   studentMessage.textContent = "Loading student records...";
   studentList.replaceChildren();
 
@@ -1030,112 +835,258 @@ async function loadStudents() {
   refreshButton.disabled = true;
 
   try {
+    const students = await getStudentRecords();
 
-    const snapshot = await getDocs(
-      collection(db, "students")
-    );
+    document.getElementById("studentCount").textContent = students.length;
+    document.getElementById("totalStudents").textContent = students.length;
 
-    document.getElementById("studentCount").textContent =
-      snapshot.size;
-
-    document.getElementById("totalStudents").textContent =
-      snapshot.size;
-
-    if (snapshot.empty) {
-
-      studentMessage.textContent =
-        "No students have registered yet.";
-
+    if (!students.length) {
+      studentMessage.textContent = "No students have registered yet.";
       return;
     }
 
-    snapshot.forEach(studentDoc => {
-
-      const student = studentDoc.data();
-
+    students.forEach(student => {
       const row = document.createElement("tr");
 
-      function addCell(value) {
+      addCell(row, student.name || "Not provided");
+      addCell(row, student.email || "Not provided");
+      addCell(row, courseName(student.courseId));
 
-        const cell = document.createElement("td");
+      let date = "Not available";
 
-        cell.textContent = value;
-
-        row.appendChild(cell);
+      if (student.createdAt && typeof student.createdAt.toDate === "function") {
+        date = student.createdAt.toDate().toLocaleDateString("en-UG");
       }
 
-      addCell(student.name || "Not provided");
-
-      addCell(student.email || "Not provided");
-
-      addCell(
-        courseNames[student.courseId] ||
-        student.courseId ||
-        "Unknown course"
-      );
-
-      let registrationDate = "Not available";
-
-      if (
-        student.createdAt &&
-        typeof student.createdAt.toDate === "function"
-      ) {
-
-        registrationDate =
-          student.createdAt.toDate().toLocaleDateString("en-UG");
-
-      }
-
-      addCell(registrationDate);
-
+      addCell(row, date);
       studentList.appendChild(row);
-
     });
 
-    studentMessage.textContent =
-      snapshot.size + " student record(s) found.";
-
+    studentMessage.textContent = students.length + " student record(s) found.";
   } catch (error) {
-
-    console.error("Student loading error:", error);
-
-    studentMessage.textContent =
-      "Unable to load students. Check Firebase permissions.";
-
+    console.error(error);
+    studentMessage.textContent = "Unable to load students. Check Firebase permissions.";
   } finally {
-
     refreshButton.disabled = false;
-
   }
 }
 
-/* REFRESH STUDENTS BUTTON */
-document.getElementById("refreshStudents")
-  .addEventListener("click", loadStudents);
+/* LOAD ENROLMENTS */
+async function loadEnrolments() {
+  enrolmentMessage.textContent = "Loading enrolments...";
+  enrolmentList.replaceChildren();
+
+  const refreshButton = document.getElementById("refreshEnrolments");
+  refreshButton.disabled = true;
+
+  try {
+    const students = await getStudentRecords();
+
+    let pending = 0;
+    let approved = 0;
+    let rejected = 0;
+
+    students.forEach(student => {
+      const enrolmentStatus = student.enrolmentStatus || "pending";
+
+      if (enrolmentStatus === "pending") pending++;
+      if (enrolmentStatus === "approved") approved++;
+      if (enrolmentStatus === "rejected") rejected++;
+
+      const row = document.createElement("tr");
+
+      addCell(row, student.name || student.email || "Unnamed student");
+      addCell(row, courseName(student.courseId));
+
+      const statusCell = document.createElement("td");
+      statusCell.appendChild(statusLabel(enrolmentStatus, "pending"));
+      row.appendChild(statusCell);
+
+      const actionCell = document.createElement("td");
+
+      if (enrolmentStatus !== "approved") {
+        const approveButton = document.createElement("button");
+        approveButton.className = "primary";
+        approveButton.textContent = "Approve";
+
+        approveButton.addEventListener("click", async () => {
+          if (!confirm("Approve this student's enrolment?")) return;
+
+          approveButton.disabled = true;
+
+          try {
+            await updateDoc(doc(db, "students", student.id), {
+              enrolmentStatus: "approved",
+              updatedAt: serverTimestamp()
+            });
+
+            await loadEnrolments();
+          } catch (error) {
+            console.error(error);
+            alert("Could not approve enrolment. Check Firebase rules.");
+            approveButton.disabled = false;
+          }
+        });
+
+        actionCell.appendChild(approveButton);
+      }
+
+      if (enrolmentStatus !== "rejected") {
+        const rejectButton = document.createElement("button");
+        rejectButton.className = "danger";
+        rejectButton.textContent = "Reject";
+
+        rejectButton.addEventListener("click", async () => {
+          if (!confirm("Reject this student's enrolment?")) return;
+
+          rejectButton.disabled = true;
+
+          try {
+            await updateDoc(doc(db, "students", student.id), {
+              enrolmentStatus: "rejected",
+              updatedAt: serverTimestamp()
+            });
+
+            await loadEnrolments();
+          } catch (error) {
+            console.error(error);
+            alert("Could not reject enrolment. Check Firebase rules.");
+            rejectButton.disabled = false;
+          }
+        });
+
+        actionCell.appendChild(rejectButton);
+      }
+
+      row.appendChild(actionCell);
+      enrolmentList.appendChild(row);
+    });
+
+    document.getElementById("enrolmentPending").textContent = pending;
+    document.getElementById("enrolmentApproved").textContent = approved;
+    document.getElementById("enrolmentRejected").textContent = rejected;
+    document.getElementById("pendingCount").textContent = pending;
+
+    enrolmentMessage.textContent = students.length
+      ? students.length + " enrolment record(s) found."
+      : "No enrolments have been submitted yet.";
+
+  } catch (error) {
+    console.error(error);
+    enrolmentMessage.textContent = "Unable to load enrolments. Check Firebase permissions.";
+  } finally {
+    refreshButton.disabled = false;
+  }
+}
+
+/* LOAD PAYMENTS */
+async function loadPayments() {
+  paymentMessage.textContent = "Loading payment records...";
+  paymentList.replaceChildren();
+
+  const refreshButton = document.getElementById("refreshPayments");
+  refreshButton.disabled = true;
+
+  try {
+    const students = await getStudentRecords();
+
+    let verified = 0;
+    let unverified = 0;
+
+    students.forEach(student => {
+      const paymentStatus = student.paymentStatus || "unverified";
+      const enrolmentStatus = student.enrolmentStatus || "pending";
+
+      if (paymentStatus === "verified") verified++;
+      else unverified++;
+
+      const row = document.createElement("tr");
+
+      addCell(row, student.name || student.email || "Unnamed student");
+      addCell(row, courseName(student.courseId));
+      addCell(row, enrolmentStatus);
+
+      const paymentCell = document.createElement("td");
+      paymentCell.appendChild(statusLabel(paymentStatus, "unverified"));
+      row.appendChild(paymentCell);
+
+      const actionCell = document.createElement("td");
+
+      if (paymentStatus !== "verified") {
+        const verifyButton = document.createElement("button");
+        verifyButton.className = "primary";
+        verifyButton.textContent = "Mark Verified";
+
+        verifyButton.addEventListener("click", async () => {
+          if (enrolmentStatus !== "approved") {
+            alert("Approve the student's enrolment before verifying payment.");
+            return;
+          }
+
+          if (!confirm("Have you confirmed that this payment was received?")) {
+            return;
+          }
+
+          verifyButton.disabled = true;
+
+          try {
+            await updateDoc(doc(db, "students", student.id), {
+              paymentStatus: "verified",
+              paymentVerifiedAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+
+            await loadPayments();
+          } catch (error) {
+            console.error(error);
+            alert("Could not update payment status. Check Firebase rules.");
+            verifyButton.disabled = false;
+          }
+        });
+
+        actionCell.appendChild(verifyButton);
+      } else {
+        addText(actionCell, "span", "Verified", "course-status");
+      }
+
+      row.appendChild(actionCell);
+      paymentList.appendChild(row);
+    });
+
+    document.getElementById("paymentsVerified").textContent = verified;
+    document.getElementById("paymentsUnverified").textContent = unverified;
+    document.getElementById("unverifiedCount").textContent = unverified;
+
+    paymentMessage.textContent = students.length
+      ? students.length + " payment record(s) found."
+      : "No student payment records found.";
+
+  } catch (error) {
+    console.error(error);
+    paymentMessage.textContent = "Unable to load payment records. Check Firebase permissions.";
+  } finally {
+    refreshButton.disabled = false;
+  }
+}
+
+/* REFRESH BUTTONS */
+document.getElementById("refreshStudents").addEventListener("click", loadStudents);
+document.getElementById("refreshEnrolments").addEventListener("click", loadEnrolments);
+document.getElementById("refreshPayments").addEventListener("click", loadPayments);
 
 /* SAVE AND UPDATE COURSES */
 form.addEventListener("submit", async event => {
-
   event.preventDefault();
-
   if (!adminReady) return;
 
   const courseData = {
-
     title: document.getElementById("courseName").value.trim(),
-
     description: document.getElementById("description").value.trim(),
-
     category: document.getElementById("category").value.trim(),
-
     durationDays: Number(document.getElementById("duration").value),
-
     feeUGX: Number(document.getElementById("fee").value),
-
     published: document.getElementById("published").checked,
-
     updatedAt: serverTimestamp()
-
   };
 
   if (
@@ -1148,108 +1099,66 @@ form.addEventListener("submit", async event => {
     !Number.isSafeInteger(courseData.feeUGX) ||
     courseData.feeUGX < 0
   ) {
-
     showMessage("Please enter valid course details.", "red");
     return;
-
   }
 
   const saveButton = document.getElementById("saveBtn");
-
   saveButton.disabled = true;
 
   try {
-
     if (currentCourseId) {
-
-      await updateDoc(
-        doc(db, "courses", currentCourseId),
-        courseData
-      );
-
+      await updateDoc(doc(db, "courses", currentCourseId), courseData);
       showMessage("Course updated successfully.");
-
     } else {
-
       await addDoc(collection(db, "courses"), {
         ...courseData,
         createdAt: serverTimestamp()
       });
-
       showMessage("Course added successfully.");
-
     }
 
     clearForm();
-
     await loadCourses();
 
   } catch (error) {
-
     console.error(error);
-
-    showMessage(
-      "Unable to save course. Check Firebase permissions.",
-      "red"
-    );
-
+    showMessage("Unable to save course. Check Firebase permissions.", "red");
   } finally {
-
     saveButton.disabled = false;
-
   }
-
 });
 
-document.getElementById("cancelBtn").addEventListener(
-  "click",
-  clearForm
-);
+document.getElementById("cancelBtn").addEventListener("click", clearForm);
 
 /* ADMIN AUTHENTICATION */
 onAuthStateChanged(auth, async user => {
-
   if (!user) {
-
     window.location.href = "login.html";
     return;
-
   }
 
   if (user.uid !== ADMIN_UID) {
-
-    accessMessage.textContent =
-      "Access denied. Administrator account required.";
-
+    accessMessage.textContent = "Access denied. Administrator account required.";
     accessMessage.style.display = "block";
-
     return;
-
   }
 
   adminReady = true;
-
   adminContent.style.display = "flex";
 
   await loadCourses();
-
   await loadStudents();
-
+  await loadEnrolments();
+  await loadPayments();
 });
 
 /* LOGOUT */
-document.getElementById("logoutBtn").addEventListener(
-  "click",
-  async () => {
-
-    await signOut(auth);
-
-    window.location.href = "login.html";
-
-  }
-);
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+  window.location.href = "login.html";
+});
 
 </script>
-
 </body>
 </html>
