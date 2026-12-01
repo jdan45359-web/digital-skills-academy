@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Digital Skills Academy</title>
+
   <style>
     * {
       box-sizing: border-box;
@@ -34,11 +35,21 @@
       font-size: 21px;
     }
 
+    nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
     nav a {
       color: white;
       text-decoration: none;
-      margin-left: 15px;
       font-size: 14px;
+    }
+
+    nav a:hover {
+      color: #ffbd39;
     }
 
     .hero {
@@ -67,6 +78,10 @@
       border-radius: 7px;
       text-decoration: none;
       font-weight: bold;
+    }
+
+    .btn:hover {
+      background: #f2aa16;
     }
 
     section {
@@ -134,6 +149,10 @@
       border-radius: 6px;
     }
 
+    .course a:hover {
+      background: #082653;
+    }
+
     .about {
       background: #eaf1fb;
       text-align: center;
@@ -143,6 +162,52 @@
       max-width: 700px;
       margin: auto;
       color: #536782;
+    }
+
+    .how-it-works {
+      background: white;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 18px;
+    }
+
+    .step {
+      background: #f4f7fc;
+      padding: 22px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .step h3 {
+      color: #1559bd;
+      margin-bottom: 8px;
+    }
+
+    .step p {
+      color: #687995;
+      font-size: 14px;
+    }
+
+    .register-section {
+      background: #eaf1fb;
+      text-align: center;
+    }
+
+    .register-section p {
+      max-width: 600px;
+      margin: 0 auto 22px;
+      color: #536782;
+    }
+
+    .login-link {
+      display: inline-block;
+      margin-left: 12px;
+      color: #1559bd;
+      font-weight: bold;
+      text-decoration: none;
     }
 
     footer {
@@ -159,12 +224,18 @@
         text-align: center;
       }
 
-      nav a {
-        margin: 0 7px;
+      nav {
+        justify-content: center;
+        gap: 12px;
       }
 
       .hero {
         padding: 55px 6%;
+      }
+
+      .login-link {
+        display: block;
+        margin: 18px 0 0;
       }
     }
   </style>
@@ -174,21 +245,27 @@
 
   <header>
     <h2>Digital Skills Academy</h2>
+
     <nav>
       <a href="#home">Home</a>
       <a href="#courses">Courses</a>
       <a href="#about">About</a>
+      <a href="register.html">Register</a>
+      <a href="login.html">Student Login</a>
     </nav>
   </header>
 
   <main>
+
     <div class="hero" id="home">
       <h1>Learn Digital Skills. Build Your Future.</h1>
+
       <p>
         Practical digital training to help you use technology,
         develop valuable skills and discover new opportunities.
         Learn at your own pace with guided lessons and assignments.
       </p>
+
       <a class="btn" href="#courses">Explore Courses</a>
     </div>
 
@@ -205,7 +282,7 @@
           <p>Learn to use your smartphone, browse safely and work with online tools.</p>
           <div class="price">UGX 15,000</div>
           <div class="duration">Duration: 2 days</div>
-          <a href="#register">Register</a>
+          <a href="register.html">Register</a>
         </div>
 
         <div class="course">
@@ -213,7 +290,7 @@
           <p>Understand AI and learn how to use it for studying and everyday tasks.</p>
           <div class="price">UGX 20,000</div>
           <div class="duration">Duration: 2 days</div>
-          <a href="#register">Register</a>
+          <a href="register.html">Register</a>
         </div>
 
         <div class="course">
@@ -221,7 +298,7 @@
           <p>Create posters, invitations and simple business designs.</p>
           <div class="price">UGX 25,000</div>
           <div class="duration">Duration: 3 days</div>
-          <a href="#register">Register</a>
+          <a href="register.html">Register</a>
         </div>
 
         <div class="course">
@@ -229,7 +306,7 @@
           <p>Learn document creation, spreadsheets and digital file management.</p>
           <div class="price">UGX 25,000</div>
           <div class="duration">Duration: 3 days</div>
-          <a href="#register">Register</a>
+          <a href="register.html">Register</a>
         </div>
 
         <div class="course">
@@ -237,7 +314,7 @@
           <p>Learn to plan and create useful content for social media platforms.</p>
           <div class="price">UGX 25,000</div>
           <div class="duration">Duration: 3 days</div>
-          <a href="#register">Register</a>
+          <a href="register.html">Register</a>
         </div>
 
         <div class="course">
@@ -245,7 +322,7 @@
           <p>Start learning how websites are structured and designed.</p>
           <div class="price">UGX 35,000</div>
           <div class="duration">Duration: 3 days</div>
-          <a href="#register">Register</a>
+          <a href="register.html">Register</a>
         </div>
 
       </div>
@@ -255,6 +332,7 @@
       <div class="section-heading">
         <h2>About Our Academy</h2>
       </div>
+
       <p>
         Digital Skills Academy provides practical learning
         experiences for beginners. Our goal is to make digital
@@ -263,15 +341,54 @@
       </p>
     </section>
 
-    <section id="register">
+    <section class="how-it-works">
       <div class="section-heading">
-        <h2>Registration Coming Soon</h2>
-        <p>
-          Our online registration and student learning portal
-          will be added in the next development stage.
-        </p>
+        <h2>How It Works</h2>
+        <p>Your learning journey starts with four simple steps.</p>
+      </div>
+
+      <div class="steps">
+
+        <div class="step">
+          <h3>01. Register</h3>
+          <p>Create your student account on our platform.</p>
+        </div>
+
+        <div class="step">
+          <h3>02. Choose a Course</h3>
+          <p>Select the digital skills course you want to study.</p>
+        </div>
+
+        <div class="step">
+          <h3>03. Payment Approval</h3>
+          <p>Follow the payment instructions and wait for confirmation.</p>
+        </div>
+
+        <div class="step">
+          <h3>04. Start Learning</h3>
+          <p>Access your lessons, assignments and learning resources.</p>
+        </div>
+
       </div>
     </section>
+
+    <section class="register-section">
+      <div class="section-heading">
+        <h2>Ready to Start Learning?</h2>
+      </div>
+
+      <p>
+        Create your student account and take the first step
+        towards developing practical digital skills.
+      </p>
+
+      <a class="btn" href="register.html">Create Student Account</a>
+
+      <a class="login-link" href="login.html">
+        Already registered? Login
+      </a>
+    </section>
+
   </main>
 
   <footer>
