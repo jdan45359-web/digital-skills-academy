@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Portal | Digital Skills Academy</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172b4d}
@@ -42,13 +41,10 @@ label{font-weight:bold;font-size:13px}
 .primary{background:#1559bd;color:#fff}
 .secondary{background:#eaf1fb;color:#1559bd}
 .danger{background:#fee4e2;color:#b42318}
-button:disabled{opacity:.6;cursor:not-allowed}
-.record{border:1px solid #e2e8f0;padding:17px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere;background:#fff}
-.record h3{margin:0 0 9px;color:#123d80}
-.record p{color:#667085;font-size:14px;line-height:1.5}
-.course-item{border:1px solid #e2e8f0;padding:17px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
-.course-item h3{margin:0 0 9px;color:#123d80}
-.course-item p{color:#667085;font-size:14px;line-height:1.5}
+button:disabled{opacity:.6;cursor:wait}
+.record,.course-item{border:1px solid #e2e8f0;padding:17px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere;background:#fff}
+.record h3,.course-item h3{margin:0 0 9px;color:#123d80}
+.record p,.course-item p{color:#667085;font-size:14px;line-height:1.5}
 .course-status,.status{display:inline-block;padding:6px 10px;border-radius:20px;background:#e6f6ec;color:#16713a;font-size:12px;font-weight:bold}
 .unpublished,.pending,.unverified{background:#fff2cc;color:#805b00}
 .rejected,.locked{background:#fee4e2;color:#b42318}
@@ -60,13 +56,11 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .student-table th{background:#eaf1fb;color:#123d80}
 .menu-toggle{display:none;background:#0b2454;color:#fff;border:0;border-radius:7px;padding:9px 13px;font-size:23px;cursor:pointer}
 .menu-overlay{display:none}
-.lesson-link{display:inline-block;color:#1559bd;margin:5px 10px 5px 0;font-size:13px;overflow-wrap:anywhere}
 .assignment-submission{border:1px solid #dce5f1;padding:17px;border-radius:9px;margin:13px 0;background:#fff}
 .assignment-submission h3{margin-top:0;color:#123d80}
 .assignment-answer{background:#f3f6fb;padding:13px;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
 .assignment-submission label{display:block;margin-top:12px}
 .assignment-submission input,.assignment-submission textarea{margin-bottom:8px}
-
 @media(max-width:800px){
 .layout{width:100%;min-height:100vh;overflow-x:hidden}
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:260px;height:100vh;overflow-y:auto;z-index:1001;transform:translateX(-100%);transition:transform .3s ease;padding:22px 15px}
@@ -90,13 +84,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
 }
 </style>
 </head>
-
 <body>
 
 <div id="accessMessage">Checking administrator access...</div>
-
 <div class="layout" id="adminContent" style="display:none">
-
 <aside class="sidebar">
 <div class="brand">DIGITAL SKILLS<span>ACADEMY ADMINISTRATION</span></div>
 <div class="nav-title">Main Menu</div>
@@ -113,27 +104,17 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <button class="nav-btn" data-section="announcements">Announcements</button>
 </div>
 </aside>
-
 <div class="menu-overlay" id="menuOverlay"></div>
-
 <div class="main">
 <header class="topbar">
 <button class="menu-toggle" id="menuToggle">☰</button>
-<div>
-<h2 id="pageTitle">Overview</h2>
-<p>Academy Management Portal</p>
-</div>
+<div><h2 id="pageTitle">Overview</h2><p>Academy Management Portal</p></div>
 <button class="logout" id="logoutBtn">Logout</button>
 </header>
-
 <main class="content">
 
 <section class="section active" id="overview">
-<div class="heading">
-<h1>Welcome, Administrator</h1>
-<p>Manage your academy from one place.</p>
-</div>
-
+<div class="heading"><h1>Welcome, Administrator</h1><p>Manage your academy from one place.</p></div>
 <div class="stats">
 <div class="stat-card"><p>Total Courses</p><h2 id="totalCourses">0</h2></div>
 <div class="stat-card"><p>Published Courses</p><h2 id="publishedCourses">0</h2></div>
@@ -142,7 +123,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <div class="stat-card"><p>Pending Enrolments</p><h2 id="pendingCount">0</h2></div>
 <div class="stat-card"><p>Payments Unverified</p><h2 id="unverifiedCount">0</h2></div>
 </div>
-
 <div class="panel">
 <h2>Quick Actions</h2>
 <button class="primary" data-go="courses">Manage Courses</button>
@@ -152,12 +132,9 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <button class="secondary" data-go="lessons">Manage Lessons</button>
 <button class="secondary" data-go="liveClasses">Schedule Live Class</button>
 <button class="secondary" data-go="assignments">Manage Assignments</button>
+<button class="secondary" id="refreshOverview">Refresh Dashboard</button>
 </div>
-
-<div class="panel">
-<h2>Academy Management</h2>
-<p class="notice">Manage courses, student registrations, enrolments, instalment payments, learning materials, live classes and assignments.</p>
-</div>
+<div class="panel"><h2>Academy Management</h2><p class="notice">Manage courses, student registrations, enrolments, instalment payments, learning materials, live classes and assignments.</p></div>
 </section>
 
 <section class="section" id="courses">
@@ -165,18 +142,12 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <div class="panel">
 <h2 id="formTitle">Add New Course</h2>
 <form id="courseForm">
-<label>Course Name</label>
-<input id="courseName" required maxlength="100" placeholder="e.g. Canva Graphic Design">
-<label>Description</label>
-<textarea id="description" required maxlength="1000"></textarea>
-<label>Category</label>
-<input id="category" required maxlength="60">
-<label>Duration (Days)</label>
-<input id="duration" type="number" min="1" max="365" required>
-<label>Course Fee (UGX)</label>
-<input id="fee" type="number" min="0" step="1" required>
-<label>Temporary Access After First Verified Instalment (Days)</label>
-<input id="temporaryAccessDays" type="number" min="1" max="365" required>
+<label>Course Name</label><input id="courseName" required maxlength="100" placeholder="e.g. ChatGPT and AI">
+<label>Description</label><textarea id="description" required maxlength="1000"></textarea>
+<label>Category</label><input id="category" required maxlength="60">
+<label>Duration (Days)</label><input id="duration" type="number" min="1" max="365" required>
+<label>Course Fee (UGX)</label><input id="fee" type="number" min="0" step="1" required>
+<label>Temporary Access After First Verified Instalment (Days)</label><input id="temporaryAccessDays" type="number" min="1" max="365" required>
 <p class="notice">Suggested from the course duration. You can change this number for each course. The countdown starts after the first verified instalment.</p>
 <label class="publish-label"><input id="published" type="checkbox">Publish this course</label>
 <button class="primary" id="saveBtn" type="submit">Save Course</button>
@@ -184,21 +155,14 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </form>
 <p id="message"></p>
 </div>
-<div class="panel"><h2>All Courses</h2><div id="courseList">Loading courses...</div></div>
+<div class="panel"><h2>All Courses</h2><button class="primary" id="refreshCourses">Refresh Courses</button><div id="courseList">Loading courses...</div></div>
 </section>
 
 <section class="section" id="students">
 <div class="heading"><h1>Student Management</h1><p>View registered students and their selected courses.</p></div>
 <div class="stats"><div class="stat-card"><p>Registered Students</p><h2 id="studentCount">0</h2></div></div>
-<div class="panel">
-<button class="primary" id="refreshStudents">Refresh Students</button>
-<p id="studentMessage" class="notice">Student records will appear here.</p>
-<div class="table-wrap">
-<table class="student-table">
-<thead><tr><th>Name</th><th>Email</th><th>Course</th><th>Registration Date</th></tr></thead>
-<tbody id="studentList"></tbody>
-</table>
-</div>
+<div class="panel"><button class="primary" id="refreshStudents">Refresh Students</button><p id="studentMessage" class="notice">Student records will appear here.</p>
+<div class="table-wrap"><table class="student-table"><thead><tr><th>Name</th><th>Email</th><th>Course</th><th>Registration Date</th></tr></thead><tbody id="studentList"></tbody></table></div>
 </div>
 </section>
 
@@ -209,16 +173,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <div class="stat-card"><p>Approved</p><h2 id="enrolmentApproved">0</h2></div>
 <div class="stat-card"><p>Rejected</p><h2 id="enrolmentRejected">0</h2></div>
 </div>
-<div class="panel">
-<button class="primary" id="refreshEnrolments">Refresh</button>
+<div class="panel"><button class="primary" id="refreshEnrolments">Refresh</button>
 <p class="notice">Approving enrolment does not grant course access by itself. The first verified instalment starts the course's temporary access period. If the full fee is not verified before expiry, access must be locked. Full payment makes access permanent.</p>
 <p id="enrolmentMessage">Loading enrolments...</p>
-<div class="table-wrap">
-<table class="student-table">
-<thead><tr><th>Student</th><th>Course</th><th>Enrolment Status</th><th>Actions</th></tr></thead>
-<tbody id="enrolmentList"></tbody>
-</table>
-</div>
+<div class="table-wrap"><table class="student-table"><thead><tr><th>Student</th><th>Course</th><th>Enrolment Status</th><th>Actions</th></tr></thead><tbody id="enrolmentList"></tbody></table></div>
 </div>
 </section>
 
@@ -228,16 +186,10 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <div class="stat-card"><p>Pending Transactions</p><h2 id="paymentsUnverified">0</h2></div>
 <div class="stat-card"><p>Verified Transactions</p><h2 id="paymentsVerified">0</h2></div>
 </div>
-<div class="panel">
-<button class="primary" id="refreshPayments">Refresh</button>
+<div class="panel"><button class="primary" id="refreshPayments">Refresh</button>
 <p class="notice">Check every transaction against the actual Mobile Money receipt or statement before verifying. The first verified instalment starts temporary access. Later instalments do not restart the countdown. When verified instalments reach the full course fee, access becomes permanent. Each transaction remains a separate record.</p>
 <p id="paymentMessage">Loading payment records...</p>
-<div class="table-wrap">
-<table class="student-table">
-<thead><tr><th>Student</th><th>Course</th><th>Amount</th><th>Network</th><th>Reference</th><th>Submitted</th><th>Status</th><th>Payment Summary</th><th>Action</th></tr></thead>
-<tbody id="paymentList"></tbody>
-</table>
-</div>
+<div class="table-wrap"><table class="student-table"><thead><tr><th>Student</th><th>Course</th><th>Amount</th><th>Network</th><th>Reference</th><th>Submitted</th><th>Status</th><th>Payment Summary</th><th>Action</th></tr></thead><tbody id="paymentList"></tbody></table></div>
 </div>
 </section>
 
@@ -251,23 +203,15 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <div class="panel">
 <h2 id="lessonFormTitle">Create New Lesson</h2>
 <form id="lessonForm">
-<label>Select Course</label>
-<select id="lessonCourse" required><option value="">Choose a course</option></select>
-<label>Lesson Title</label>
-<input id="lessonTitle" required maxlength="120">
-<label>Lesson Description</label>
-<textarea id="lessonDescription" required maxlength="2000"></textarea>
-<label>Video Lesson Link (Optional)</label>
-<input id="lessonVideo" type="url">
-<label>Learning Notes Link (Optional)</label>
-<input id="lessonNotes" type="url">
-<label>Lesson Order</label>
-<input id="lessonOrder" type="number" min="1" value="1" required>
+<label>Select Course</label><select id="lessonCourse" required><option value="">Choose a course</option></select>
+<label>Lesson Title</label><input id="lessonTitle" required maxlength="120">
+<label>Lesson Description</label><textarea id="lessonDescription" required maxlength="2000"></textarea>
+<label>Video Lesson Link (Optional)</label><input id="lessonVideo" type="url">
+<label>Learning Notes Link (Optional)</label><input id="lessonNotes" type="url">
+<label>Lesson Order</label><input id="lessonOrder" type="number" min="1" value="1" required>
 <label class="publish-label"><input id="lessonPublished" type="checkbox">Publish this lesson</label>
-<button class="primary" id="saveLessonBtn">Save Lesson</button>
-<button class="secondary" id="clearLessonBtn" type="button">Clear Form</button>
-</form>
-<p id="lessonMessage"></p>
+<button class="primary" id="saveLessonBtn">Save Lesson</button><button class="secondary" id="clearLessonBtn" type="button">Clear Form</button>
+</form><p id="lessonMessage"></p>
 </div>
 <div class="panel"><button class="primary" id="refreshLessons">Refresh Lessons</button><div id="lessonList">Loading lessons...</div></div>
 </section>
@@ -277,22 +221,14 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <div class="panel">
 <h2 id="liveFormTitle">Schedule a Live Class</h2>
 <form id="liveClassForm">
-<label>Select Course</label>
-<select id="liveCourse" required><option value="">Choose a course</option></select>
-<label>Class Topic</label>
-<input id="liveTitle" required maxlength="120">
-<label>Class Description</label>
-<textarea id="liveDescription" required maxlength="1500"></textarea>
-<label>Class Date</label>
-<input id="liveDate" type="date" required>
-<label>Starting Time</label>
-<input id="liveTime" type="time" required>
-<label>Google Meet Link</label>
-<input id="liveMeetingLink" type="url" required>
-<button class="primary" id="saveLiveClassBtn">Schedule Live Class</button>
-<button class="secondary" id="clearLiveClassBtn" type="button">Clear Form</button>
-</form>
-<p id="liveClassMessage"></p>
+<label>Select Course</label><select id="liveCourse" required><option value="">Choose a course</option></select>
+<label>Class Topic</label><input id="liveTitle" required maxlength="120">
+<label>Class Description</label><textarea id="liveDescription" required maxlength="1500"></textarea>
+<label>Class Date</label><input id="liveDate" type="date" required>
+<label>Starting Time</label><input id="liveTime" type="time" required>
+<label>Google Meet Link</label><input id="liveMeetingLink" type="url" required>
+<button class="primary" id="saveLiveClassBtn">Schedule Live Class</button><button class="secondary" id="clearLiveClassBtn" type="button">Clear Form</button>
+</form><p id="liveClassMessage"></p>
 </div>
 <div class="panel"><button class="primary" id="refreshLiveClasses">Refresh Classes</button><div id="liveClassList">Loading classes...</div></div>
 </section>
@@ -302,34 +238,21 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <div class="panel">
 <h2 id="assignmentFormTitle">Create New Assignment</h2>
 <form id="assignmentForm">
-<label>Select Course</label>
-<select id="assignmentCourse" required><option value="">Choose a course</option></select>
-<label>Assignment Title</label>
-<input id="assignmentTitle" required maxlength="150">
-<label>Instructions</label>
-<textarea id="assignmentDescription" required maxlength="4000"></textarea>
-<label>Due Date</label>
-<input id="assignmentDueDate" type="date" required>
+<label>Select Course</label><select id="assignmentCourse" required><option value="">Choose a course</option></select>
+<label>Assignment Title</label><input id="assignmentTitle" required maxlength="150">
+<label>Instructions</label><textarea id="assignmentDescription" required maxlength="4000"></textarea>
+<label>Due Date</label><input id="assignmentDueDate" type="date" required>
 <label class="publish-label"><input id="assignmentPublished" type="checkbox">Publish this assignment</label>
-<button class="primary" id="saveAssignmentBtn">Save Assignment</button>
-<button class="secondary" id="clearAssignmentBtn" type="button">Clear Form</button>
-</form>
-<p id="assignmentMessage"></p>
+<button class="primary" id="saveAssignmentBtn">Save Assignment</button><button class="secondary" id="clearAssignmentBtn" type="button">Clear Form</button>
+</form><p id="assignmentMessage"></p>
 </div>
 <div class="panel"><button class="primary" id="refreshAssignments">Refresh Assignments</button><div id="assignmentList">Loading assignments...</div></div>
-<div class="panel">
-<h2>Student Submissions</h2>
-<p class="notice">Review answers, award marks out of 100 and provide feedback.</p>
-<p id="submissionMessage">Select an assignment to view submissions.</p>
-<div id="submissionList"></div>
-</div>
+<div class="panel"><h2>Student Submissions</h2><p class="notice">Review answers, award marks out of 100 and provide feedback.</p><p id="submissionMessage">Select an assignment to view submissions.</p><div id="submissionList"></div></div>
 </section>
 
 <section class="section" id="reports">
 <div class="heading"><h1>Reports and Analytics</h1><p>Monitor academy performance using Firestore records.</p></div>
-<div class="panel">
-<button class="primary" id="refreshReports">Refresh Reports</button>
-<p id="reportMessage" class="notice">Open Reports to load statistics.</p>
+<div class="panel"><button class="primary" id="refreshReports">Refresh Reports</button><p id="reportMessage" class="notice">Open Reports to load statistics.</p>
 <div class="stats">
 <div class="stat-card"><p>Total Students</p><h2 id="reportTotalStudents">0</h2></div>
 <div class="stat-card"><p>Approved Enrolments</p><h2 id="reportApprovedStudents">0</h2></div>
@@ -337,25 +260,14 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <div class="stat-card"><p>Rejected Enrolments</p><h2 id="reportRejectedStudents">0</h2></div>
 </div>
 </div>
-<div class="panel">
-<h2>Course Performance</h2>
-<div class="table-wrap">
-<table class="student-table">
-<thead><tr><th>Course</th><th>Students</th><th>With Verified Payment</th><th>Assignments</th><th>Average Mark</th></tr></thead>
-<tbody id="courseReportList"></tbody>
-</table>
-</div>
-</div>
-<div class="panel">
-<h2>Financial Summary</h2>
-<p class="notice">Revenue is calculated from individual payment records marked verified. This is not direct confirmation from a Mobile Money provider.</p>
+<div class="panel"><h2>Course Performance</h2><div class="table-wrap"><table class="student-table"><thead><tr><th>Course</th><th>Students</th><th>With Verified Payment</th><th>Assignments</th><th>Average Mark</th></tr></thead><tbody id="courseReportList"></tbody></table></div></div>
+<div class="panel"><h2>Financial Summary</h2><p class="notice">Revenue is calculated from individual payment records marked verified. This is not direct confirmation from a Mobile Money provider.</p>
 <div class="stats">
 <div class="stat-card"><p>Verified Revenue</p><h2 id="reportVerifiedValue">UGX 0</h2></div>
 <div class="stat-card"><p>Pending Payment Value</p><h2 id="reportPendingValue">UGX 0</h2></div>
 <div class="stat-card"><p>Verified Transactions</p><h2 id="reportVerifiedCount">0</h2></div>
 <div class="stat-card"><p>Pending Transactions</p><h2 id="reportUnverifiedCount">0</h2></div>
-</div>
-</div>
+</div></div>
 </section>
 
 <section class="section" id="announcements">
@@ -363,17 +275,12 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <div class="panel">
 <h2 id="announcementFormTitle">Create Announcement</h2>
 <form id="announcementForm">
-<label>Announcement Title</label>
-<input id="announcementTitle" required maxlength="150">
-<label>Announcement Message</label>
-<textarea id="announcementMessage" required maxlength="3000"></textarea>
-<label>Send To</label>
-<select id="announcementCourse" required><option value="all">All Students</option></select>
+<label>Announcement Title</label><input id="announcementTitle" required maxlength="150">
+<label>Announcement Message</label><textarea id="announcementMessage" required maxlength="3000"></textarea>
+<label>Send To</label><select id="announcementCourse" required><option value="all">All Students</option></select>
 <label class="publish-label"><input id="announcementPublished" type="checkbox">Publish this announcement</label>
-<button class="primary" id="saveAnnouncementBtn">Save Announcement</button>
-<button class="secondary" id="clearAnnouncementBtn" type="button">Clear Form</button>
-</form>
-<p id="announcementStatus"></p>
+<button class="primary" id="saveAnnouncementBtn">Save Announcement</button><button class="secondary" id="clearAnnouncementBtn" type="button">Clear Form</button>
+</form><p id="announcementStatus"></p>
 </div>
 <div class="panel"><button class="primary" id="refreshAnnouncements">Refresh</button><div id="announcementList">Loading announcements...</div></div>
 </section>
@@ -383,1393 +290,803 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </div>
 
 <script type="module">
-import { auth, db } from "./firebase.js";
-
+import {auth,db} from "./firebase.js";
+import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  onAuthStateChanged,
-  signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
-import {
-  collection,
-  addDoc,
-  getDocs,
-  doc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
-  serverTimestamp,
-  Timestamp,
-  runTransaction,
-  query,
-  where
+collection,addDoc,getDocs,doc,getDoc,updateDoc,deleteDoc,
+serverTimestamp,Timestamp,runTransaction,query,where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-const ADMIN_UID = "m3pyvduUEVUvFvubDR9WhE6bSP02";
+const ADMIN_UID="m3pyvduUEVUvFvubDR9WhE6bSP02";
+let courses=[],students=[],enrolments=[],payments=[],lessons=[],liveClasses=[],assignments=[];
+let editingCourse=null,editingLesson=null,editingLiveClass=null,editingAssignment=null,editingAnnouncement=null;
+const $=id=>document.getElementById(id);
 
-let courses = [];
-let students = [];
-let enrolments = [];
-let payments = [];
-let lessons = [];
-let liveClasses = [];
-let assignments = [];
-
-let editingCourse = null;
-let editingLesson = null;
-let editingLiveClass = null;
-let editingAssignment = null;
-let editingAnnouncement = null;
-
-const $ = id => document.getElementById(id);
-
-function txt(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+function txt(value){
+return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function fmt(value){return "UGX "+Number(value||0).toLocaleString("en-US");}
+function dateFmt(value){
+if(!value)return "Not available";
+const date=value.toDate?value.toDate():new Date(value);
+return isNaN(date.getTime())?"Not available":date.toLocaleString();
+}
+function statusSpan(value){
+const status=String(value||"pending").toLowerCase();
+return `<span class="status ${txt(status)}">${txt(status)}</span>`;
+}
+function notice(element,message,error=false){
+if(!element)return;
+element.textContent=message;
+element.style.color=error?"#b42318":"#167044";
 }
 
-function fmt(value) {
-  return "UGX " + Number(value || 0).toLocaleString("en-US");
+/* COURSE TITLE RESOLUTION */
+
+function normalizeCourseValue(value){
+return String(value??"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
 }
 
-function dateFmt(value) {
-  if (!value) return "Not available";
-  const date = value.toDate ? value.toDate() : new Date(value);
-  return isNaN(date.getTime()) ? "Not available" : date.toLocaleString();
+function getCourseReference(record){
+if(record===null||record===undefined)return "";
+if(typeof record!=="object")return String(record).trim();
+
+const fields=[
+"courseId","courseID","course_id","courseid","courseRef",
+"courseDocumentId","courseDocumentID","courseDocId",
+"selectedCourseId","selectedCourseID","selectedCourse",
+"enrolledCourseId","enrolledCourseID","enrolledCourse",
+"course","courseName","courseTitle","selectedCourseName",
+"enrolledCourseName"
+];
+
+for(const field of fields){
+const value=record[field];
+if(value===null||value===undefined||value==="")continue;
+
+if(typeof value==="object"){
+const nested=value.id||value.courseId||value.courseID||
+value.course_id||value.title||value.name||
+(value.path?String(value.path).split("/").pop():"");
+if(nested)return String(nested).trim();
+continue;
+}
+return String(value).trim();
+}
+return "";
 }
 
-function statusSpan(value) {
-  const status = String(value || "pending").toLowerCase();
-  return `<span class="status ${txt(status)}">${txt(status)}</span>`;
+function courseTitle(course){
+if(!course)return "Course title unavailable";
+return course.title||course.courseName||course.courseTitle||course.name||"Course title missing";
 }
 
-function notice(element, message, error = false) {
-  if (!element) return;
-  element.textContent = message;
-  element.style.color = error ? "#b42318" : "#167044";
+function findCourse(reference){
+const value=getCourseReference(reference);
+if(!value)return null;
+const target=normalizeCourseValue(value);
+
+/* First match the actual document ID or course title. */
+const direct=courses.find(course=>{
+const candidates=[course.id,course.title,course.courseName,course.courseTitle,course.name];
+return candidates.some(item=>item&&normalizeCourseValue(item)===target);
+});
+if(direct)return direct;
+
+/* Older records may have saved the category instead of the course ID.
+   Only use a category when it identifies exactly one course. */
+const categoryMatches=courses.filter(course=>
+course.category&&normalizeCourseValue(course.category)===target
+);
+return categoryMatches.length===1?categoryMatches[0]:null;
 }
 
-/* COURSE REFERENCE HANDLING */
-
-function normalizeCourseValue(value) {
-  return String(value ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/[\s_-]+/g, "")
-    .replace(/[^a-z0-9]/g, "");
+function courseName(record){
+const reference=getCourseReference(record);
+if(!reference)return "No course selected";
+const matched=findCourse(reference);
+if(matched)return courseTitle(matched);
+return "Course record not found ("+reference+")";
 }
 
-function getCourseReference(record) {
-  if (record === null || record === undefined) return "";
-
-  if (typeof record !== "object") {
-    return String(record).trim();
-  }
-
-  const possibleFields = [
-    "courseId",
-    "courseID",
-    "course_id",
-    "courseRef",
-    "courseDocumentId",
-    "courseDocumentID",
-    "selectedCourseId",
-    "selectedCourseID",
-    "selectedCourse",
-    "enrolledCourseId",
-    "enrolledCourseID",
-    "enrolledCourse",
-    "course",
-    "courseName",
-    "courseTitle",
-    "selectedCourseName",
-    "enrolledCourseName"
-  ];
-
-  for (const field of possibleFields) {
-    const value = record[field];
-
-    if (value === null || value === undefined || value === "") {
-      continue;
-    }
-
-    if (typeof value === "object") {
-      const nestedValue =
-        value.id ||
-        value.courseId ||
-        value.courseID ||
-        value.course_id ||
-        value.title ||
-        value.name ||
-        value.path ||
-        "";
-
-      if (nestedValue) return String(nestedValue).trim();
-      continue;
-    }
-
-    return String(value).trim();
-  }
-
-  return "";
+function courseMatches(record,course){
+const matched=findCourse(record);
+return !!matched&&matched.id===course.id;
 }
 
-function findCourse(reference) {
-  const value = getCourseReference(reference);
-
-  if (!value) return null;
-
-  const normalizedValue = normalizeCourseValue(value);
-
-  return courses.find(course => {
-    const possibleValues = [
-      course.id,
-      course.title,
-      course.name,
-      course.courseName,
-      course.courseTitle,
-      course.course
-    ];
-
-    return possibleValues.some(item =>
-      item !== undefined &&
-      item !== null &&
-      normalizeCourseValue(item) === normalizedValue
-    );
-  }) || null;
+function suggestion(days){
+days=Number(days)||1;
+if(days<=2)return 1;
+if(days<=3)return 2;
+if(days<=7)return 4;
+if(days<=14)return 7;
+if(days<=30)return 14;
+if(days<=90)return 30;
+if(days<=180)return 60;
+return 90;
 }
 
-function courseName(reference) {
-  const value = getCourseReference(reference);
-
-  if (!value) return "No course selected";
-
-  const course = findCourse(value);
-
-  if (course) {
-    return course.title ||
-      course.name ||
-      course.courseName ||
-      course.courseTitle ||
-      course.course ||
-      "Course title missing";
-  }
-
-  const looksLikeDocumentId = /^[a-zA-Z0-9_-]{15,}$/.test(value);
-
-  if (looksLikeDocumentId) {
-    return "Course record not found (" + value + ")";
-  }
-
-  return value;
+function safeLink(url){
+if(!url)return "";
+try{
+const parsed=new URL(url);
+return ["http:","https:"].includes(parsed.protocol)?parsed.href:"";
+}catch{return "";}
+}
+function addAction(label,action,id){
+return `<button type="button" class="secondary" data-action="${txt(action)}" data-id="${txt(id)}">${txt(label)}</button>`;
 }
 
-function courseMatches(record, course) {
-  const reference = getCourseReference(record);
+/* REFRESH BUTTON HANDLING */
 
-  if (!reference || !course) return false;
-
-  const normalizedReference = normalizeCourseValue(reference);
-
-  const possibleValues = [
-    course.id,
-    course.title,
-    course.name,
-    course.courseName,
-    course.courseTitle,
-    course.course
-  ];
-
-  return possibleValues.some(value =>
-    value !== undefined &&
-    value !== null &&
-    normalizeCourseValue(value) === normalizedReference
-  );
+async function refreshButton(button,task){
+if(!button)return;
+const oldText=button.textContent;
+button.disabled=true;
+button.textContent="Refreshing...";
+try{
+await task();
+}catch(error){
+console.error("Refresh error:",error);
+alert("Refresh failed: "+error.message);
+}finally{
+button.disabled=false;
+button.textContent=oldText;
 }
-
-function suggestion(days) {
-  days = Number(days) || 1;
-  if (days <= 2) return 1;
-  if (days <= 3) return 2;
-  if (days <= 7) return 4;
-  if (days <= 14) return 7;
-  if (days <= 30) return 14;
-  if (days <= 90) return 30;
-  if (days <= 180) return 60;
-  return 90;
 }
 
 /* NAVIGATION */
 
-function showSection(id) {
-  document.querySelectorAll(".section").forEach(section => {
-    section.classList.toggle("active", section.id === id);
-  });
-
-  document.querySelectorAll("[data-section], [data-go]").forEach(button => {
-    const target = button.dataset.section || button.dataset.go;
-    button.classList.toggle("active", target === id);
-  });
-
-  const section = $(id);
-
-  if (section) {
-    const heading = section.querySelector(".heading h1");
-    $("pageTitle").textContent = heading ? heading.textContent : "Overview";
-    document.title = $("pageTitle").textContent + " | Admin Portal";
-  }
-
-  closeMenu();
-
-  if (id === "reports") loadReports();
-  if (id === "announcements") loadAnnouncements();
+function closeMenu(){
+document.querySelector(".sidebar")?.classList.remove("open");
+$("menuOverlay")?.classList.remove("show");
 }
-
-function closeMenu() {
-  document.querySelector(".sidebar")?.classList.remove("open");
-  $("menuOverlay")?.classList.remove("show");
+function showSection(id){
+document.querySelectorAll(".section").forEach(s=>s.classList.toggle("active",s.id===id));
+document.querySelectorAll("[data-section],[data-go]").forEach(b=>{
+const target=b.dataset.section||b.dataset.go;
+b.classList.toggle("active",target===id);
+});
+const section=$(id);
+if(section){
+const heading=section.querySelector(".heading h1");
+$("pageTitle").textContent=heading?heading.textContent:"Overview";
+document.title=$("pageTitle").textContent+" | Admin Portal";
 }
+closeMenu();
+if(id==="reports")loadReports();
+if(id==="announcements")loadAnnouncements();
+}
+document.querySelectorAll("[data-section],[data-go]").forEach(button=>{
+button.addEventListener("click",()=>showSection(button.dataset.section||button.dataset.go));
+});
+$("menuToggle").addEventListener("click",()=>{
+document.querySelector(".sidebar").classList.toggle("open");
+$("menuOverlay").classList.toggle("show");
+});
+$("menuOverlay").addEventListener("click",closeMenu);
 
-document.querySelectorAll("[data-section], [data-go]").forEach(button => {
-  button.addEventListener("click", () => {
-    const target = button.dataset.section || button.dataset.go;
-    if (target) showSection(target);
-  });
+/* COURSES */
+
+async function loadCourses(){
+const snapshot=await getDocs(collection(db,"courses"));
+courses=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+
+$("courseList").innerHTML=courses.length?courses.map(c=>`
+<div class="record">
+<h3>${txt(courseTitle(c))}</h3>
+<p>${txt(c.description)}</p>
+<p>Category: ${txt(c.category||"Not specified")}</p>
+<p>Fee: ${fmt(c.feeUGX)}</p>
+<p>Duration: ${txt(c.durationDays)} days</p>
+<p>Temporary access: ${txt(c.temporaryAccessDays||suggestion(c.durationDays))} days</p>
+<p>${c.published?"Published":"Unpublished"}</p>
+${addAction("Edit","edit-course",c.id)}
+${addAction("Delete","delete-course",c.id)}
+</div>`).join(""):"<p>No courses have been created yet.</p>";
+
+$("totalCourses").textContent=courses.length;
+$("publishedCourses").textContent=courses.filter(c=>c.published).length;
+$("draftCourses").textContent=courses.filter(c=>!c.published).length;
+
+["lessonCourse","liveCourse","assignmentCourse"].forEach(id=>{
+const select=$(id);
+if(!select)return;
+const oldValue=select.value;
+select.innerHTML='<option value="">Choose a course</option>'+
+courses.map(c=>`<option value="${txt(c.id)}">${txt(courseTitle(c))}</option>`).join("");
+select.value=oldValue;
 });
 
-$("menuToggle").addEventListener("click", () => {
-  document.querySelector(".sidebar").classList.toggle("open");
-  $("menuOverlay").classList.toggle("show");
-});
-
-$("menuOverlay").addEventListener("click", closeMenu);
-
-/* HELPERS */
-
-function safeLink(url) {
-  if (!url) return "";
-  try {
-    const parsed = new URL(url);
-    if (!["http:", "https:"].includes(parsed.protocol)) return "";
-    return parsed.href;
-  } catch {
-    return "";
-  }
+const announcementCourse=$("announcementCourse");
+const oldAnnouncement=announcementCourse.value;
+announcementCourse.innerHTML='<option value="all">All Students</option>'+
+courses.map(c=>`<option value="${txt(c.id)}">${txt(courseTitle(c))}</option>`).join("");
+announcementCourse.value=oldAnnouncement||"all";
 }
 
-function addAction(label, action, id) {
-  return `<button type="button" class="secondary" data-action="${txt(action)}" data-id="${txt(id)}">${txt(label)}</button>`;
+$("duration").addEventListener("input",()=>{
+if(!editingCourse)$("temporaryAccessDays").value=suggestion($("duration").value);
+});
+
+$("courseForm").addEventListener("submit",async event=>{
+event.preventDefault();
+const durationDays=Number($("duration").value);
+const temporaryAccessDays=Number($("temporaryAccessDays").value);
+const feeUGX=Number($("fee").value);
+if(!Number.isInteger(durationDays)||durationDays<1||durationDays>365)return notice($("message"),"Enter a valid course duration.",true);
+if(!Number.isInteger(temporaryAccessDays)||temporaryAccessDays<1||temporaryAccessDays>365)return notice($("message"),"Temporary access must be between 1 and 365 days.",true);
+if(!Number.isFinite(feeUGX)||feeUGX<0)return notice($("message"),"Enter a valid course fee.",true);
+
+const data={
+title:$("courseName").value.trim(),
+description:$("description").value.trim(),
+category:$("category").value.trim(),
+durationDays,feeUGX,temporaryAccessDays,
+published:$("published").checked,updatedAt:serverTimestamp()
+};
+try{
+if(editingCourse){
+await updateDoc(doc(db,"courses",editingCourse),data);
+notice($("message"),"Course updated successfully.");
+}else{
+data.createdAt=serverTimestamp();
+await addDoc(collection(db,"courses"),data);
+notice($("message"),"Course created successfully.");
 }
+$("courseForm").reset();
+editingCourse=null;
+$("formTitle").textContent="Add New Course";
+$("saveBtn").textContent="Save Course";
+await loadCourses();
+}catch(error){notice($("message"),error.message,true);}
+});
 
-/* COURSE MANAGEMENT */
+$("cancelBtn").addEventListener("click",()=>{
+$("courseForm").reset();editingCourse=null;
+$("formTitle").textContent="Add New Course";
+$("saveBtn").textContent="Save Course";
+notice($("message"),"");
+});
 
-async function loadCourses() {
-  try {
-    const snapshot = await getDocs(collection(db, "courses"));
+$("courseList").addEventListener("click",async event=>{
+const button=event.target.closest("[data-action]");
+if(!button)return;
+const course=courses.find(c=>c.id===button.dataset.id);
+if(!course)return;
 
-    courses = snapshot.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    console.log("Courses loaded:", courses.map(c => ({
-      documentId: c.id,
-      title: c.title,
-      name: c.name,
-      courseName: c.courseName
-    })));
-
-    $("courseList").innerHTML = courses.length
-      ? courses.map(c => `
-        <div class="record">
-          <h3>${txt(c.title || c.name || c.courseName || c.courseTitle || "Course title missing")}</h3>
-          <p>${txt(c.description)}</p>
-          <p>Category: ${txt(c.category || "Not specified")}</p>
-          <p>Fee: ${fmt(c.feeUGX)}</p>
-          <p>Duration: ${txt(c.durationDays)} days</p>
-          <p>Temporary access: ${txt(c.temporaryAccessDays || suggestion(c.durationDays))} days</p>
-          <p>${c.published ? "Published" : "Unpublished"}</p>
-          ${addAction("Edit", "edit-course", c.id)}
-          ${addAction("Delete", "delete-course", c.id)}
-        </div>
-      `).join("")
-      : "<p>No courses have been created yet.</p>";
-
-    $("totalCourses").textContent = courses.length;
-    $("publishedCourses").textContent = courses.filter(c => c.published).length;
-    $("draftCourses").textContent = courses.filter(c => !c.published).length;
-
-    ["lessonCourse", "liveCourse", "assignmentCourse"].forEach(id => {
-      const select = $(id);
-      if (!select) return;
-
-      const oldValue = select.value;
-
-      select.innerHTML =
-        '<option value="">Choose a course</option>' +
-        courses.map(c => {
-          const title = c.title || c.name || c.courseName || c.courseTitle || "Course title missing";
-          return `<option value="${txt(c.id)}">${txt(title)}</option>`;
-        }).join("");
-
-      select.value = oldValue;
-    });
-
-    const announcementCourse = $("announcementCourse");
-
-    if (announcementCourse) {
-      const oldValue = announcementCourse.value;
-
-      announcementCourse.innerHTML =
-        '<option value="all">All Students</option>' +
-        courses.map(c => {
-          const title = c.title || c.name || c.courseName || c.courseTitle || "Course title missing";
-          return `<option value="${txt(c.id)}">${txt(title)}</option>`;
-        }).join("");
-
-      announcementCourse.value = oldValue || "all";
-    }
-
-    return courses;
-  } catch (error) {
-    console.error("Course loading error:", error);
-    notice($("message"), "Could not load courses: " + error.message, true);
-    throw error;
-  }
+if(button.dataset.action==="edit-course"){
+editingCourse=course.id;
+$("courseName").value=courseTitle(course);
+$("description").value=course.description||"";
+$("category").value=course.category||"";
+$("duration").value=course.durationDays||1;
+$("fee").value=course.feeUGX??0;
+$("temporaryAccessDays").value=course.temporaryAccessDays||suggestion(course.durationDays);
+$("published").checked=!!course.published;
+$("formTitle").textContent="Edit Course";
+$("saveBtn").textContent="Update Course";
+showSection("courses");
+$("courseForm").scrollIntoView({behavior:"smooth"});
 }
-
-$("duration").addEventListener("input", () => {
-  if (!editingCourse) {
-    $("temporaryAccessDays").value = suggestion($("duration").value);
-  }
-});
-
-$("courseForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const durationDays = Number($("duration").value);
-  const temporaryAccessDays = Number($("temporaryAccessDays").value);
-  const feeUGX = Number($("fee").value);
-
-  if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365) {
-    return notice($("message"), "Enter a valid course duration.", true);
-  }
-
-  if (!Number.isInteger(temporaryAccessDays) || temporaryAccessDays < 1 || temporaryAccessDays > 365) {
-    return notice($("message"), "Temporary access must be between 1 and 365 days.", true);
-  }
-
-  if (!Number.isFinite(feeUGX) || feeUGX < 0) {
-    return notice($("message"), "Enter a valid course fee.", true);
-  }
-
-  const data = {
-    title: $("courseName").value.trim(),
-    description: $("description").value.trim(),
-    category: $("category").value.trim(),
-    durationDays,
-    feeUGX,
-    temporaryAccessDays,
-    published: $("published").checked,
-    updatedAt: serverTimestamp()
-  };
-
-  try {
-    if (editingCourse) {
-      await updateDoc(doc(db, "courses", editingCourse), data);
-      notice($("message"), "Course updated successfully.");
-    } else {
-      data.createdAt = serverTimestamp();
-      await addDoc(collection(db, "courses"), data);
-      notice($("message"), "Course created successfully.");
-    }
-
-    $("courseForm").reset();
-    editingCourse = null;
-    $("formTitle").textContent = "Add New Course";
-    $("saveBtn").textContent = "Save Course";
-
-    await loadCourses();
-  } catch (error) {
-    console.error(error);
-    notice($("message"), error.message, true);
-  }
-});
-
-$("cancelBtn").addEventListener("click", () => {
-  $("courseForm").reset();
-  editingCourse = null;
-  $("formTitle").textContent = "Add New Course";
-  $("saveBtn").textContent = "Save Course";
-  notice($("message"), "");
-});
-
-$("courseList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
-
-  const id = button.dataset.id;
-  const action = button.dataset.action;
-  const course = courses.find(c => c.id === id);
-
-  if (!course) return;
-
-  if (action === "edit-course") {
-    editingCourse = id;
-    $("courseName").value = course.title || course.name || course.courseName || course.courseTitle || "";
-    $("description").value = course.description || "";
-    $("category").value = course.category || "";
-    $("duration").value = course.durationDays || 1;
-    $("fee").value = course.feeUGX ?? 0;
-    $("temporaryAccessDays").value = course.temporaryAccessDays || suggestion(course.durationDays);
-    $("published").checked = !!course.published;
-    $("formTitle").textContent = "Edit Course";
-    $("saveBtn").textContent = "Update Course";
-    showSection("courses");
-    $("courseForm").scrollIntoView({ behavior: "smooth" });
-  }
-
-  if (action === "delete-course") {
-    if (!confirm("Delete this course? This will not automatically delete its students or payment records.")) return;
-
-    try {
-      await deleteDoc(doc(db, "courses", id));
-      await loadCourses();
-      notice($("message"), "Course deleted.");
-    } catch (error) {
-      notice($("message"), error.message, true);
-    }
-  }
+if(button.dataset.action==="delete-course"){
+if(!confirm("Delete this course? This will not automatically delete its students or payment records."))return;
+try{await deleteDoc(doc(db,"courses",course.id));await loadCourses();notice($("message"),"Course deleted.");}
+catch(error){notice($("message"),error.message,true);}
+}
 });
 
 /* STUDENTS */
 
-async function loadStudents() {
-  try {
-    const snapshot = await getDocs(collection(db, "students"));
-
-    students = snapshot.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    $("studentCount").textContent = students.length;
-    $("totalStudents").textContent = students.length;
-
-    $("studentList").innerHTML = students.map(s => `
-      <tr>
-        <td>${txt(s.name)}</td>
-        <td>${txt(s.email)}</td>
-        <td>${txt(courseName(s))}</td>
-        <td>${dateFmt(s.createdAt || s.registeredAt)}</td>
-      </tr>
-    `).join("");
-
-    notice($("studentMessage"), students.length + " student records loaded.");
-  } catch (error) {
-    console.error(error);
-    notice($("studentMessage"), error.message, true);
-  }
+async function loadStudents(){
+const snapshot=await getDocs(collection(db,"students"));
+students=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+$("studentCount").textContent=students.length;
+$("totalStudents").textContent=students.length;
+$("studentList").innerHTML=students.map(s=>`
+<tr><td>${txt(s.name)}</td><td>${txt(s.email)}</td>
+<td>${txt(courseName(s))}</td><td>${dateFmt(s.createdAt||s.registeredAt)}</td></tr>
+`).join("");
+notice($("studentMessage"),students.length+" student records loaded.");
 }
-
-$("refreshStudents").addEventListener("click", loadStudents);
 
 /* ENROLMENTS */
 
-async function loadEnrolments() {
-  try {
-    const snapshot = await getDocs(collection(db, "students"));
-
-    students = snapshot.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    enrolments = students.filter(s => getCourseReference(s));
-
-    const pending = enrolments.filter(s => (s.enrolmentStatus || "pending") === "pending");
-    const approved = enrolments.filter(s => s.enrolmentStatus === "approved");
-    const rejected = enrolments.filter(s => s.enrolmentStatus === "rejected");
-
-    $("enrolmentPending").textContent = pending.length;
-    $("enrolmentApproved").textContent = approved.length;
-    $("enrolmentRejected").textContent = rejected.length;
-    $("pendingCount").textContent = pending.length;
-
-    $("enrolmentList").innerHTML = enrolments.map(s => `
-      <tr>
-        <td>${txt(s.name)}<br><small>${txt(s.email)}</small></td>
-        <td>${txt(courseName(s))}</td>
-        <td>${statusSpan(s.enrolmentStatus || "pending")}</td>
-        <td>
-          ${addAction("Approve", "approve-enrolment", s.id)}
-          ${addAction("Reject", "reject-enrolment", s.id)}
-        </td>
-      </tr>
-    `).join("");
-
-    notice($("enrolmentMessage"), enrolments.length + " enrolments loaded.");
-  } catch (error) {
-    console.error(error);
-    notice($("enrolmentMessage"), error.message, true);
-  }
+async function loadEnrolments(){
+const snapshot=await getDocs(collection(db,"students"));
+students=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+enrolments=students.filter(s=>getCourseReference(s));
+const pending=enrolments.filter(s=>(s.enrolmentStatus||"pending")==="pending");
+const approved=enrolments.filter(s=>s.enrolmentStatus==="approved");
+const rejected=enrolments.filter(s=>s.enrolmentStatus==="rejected");
+$("enrolmentPending").textContent=pending.length;
+$("enrolmentApproved").textContent=approved.length;
+$("enrolmentRejected").textContent=rejected.length;
+$("pendingCount").textContent=pending.length;
+$("enrolmentList").innerHTML=enrolments.map(s=>`
+<tr><td>${txt(s.name)}<br><small>${txt(s.email)}</small></td>
+<td>${txt(courseName(s))}</td><td>${statusSpan(s.enrolmentStatus||"pending")}</td>
+<td>${addAction("Approve","approve-enrolment",s.id)}${addAction("Reject","reject-enrolment",s.id)}</td></tr>
+`).join("");
+notice($("enrolmentMessage"),enrolments.length+" enrolments loaded.");
 }
 
-$("refreshEnrolments").addEventListener("click", loadEnrolments);
-
-$("enrolmentList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
-
-  const id = button.dataset.id;
-  const action = button.dataset.action;
-  const status = action === "approve-enrolment" ? "approved" : "rejected";
-
-  if (!confirm("Are you sure you want to " + status + " this enrolment?")) return;
-
-  try {
-    await updateDoc(doc(db, "students", id), {
-      enrolmentStatus: status,
-      updatedAt: serverTimestamp()
-    });
-
-    await loadEnrolments();
-    notice($("enrolmentMessage"), "Enrolment " + status + ".");
-  } catch (error) {
-    notice($("enrolmentMessage"), error.message, true);
-  }
+$("enrolmentList").addEventListener("click",async event=>{
+const button=event.target.closest("[data-action]");
+if(!button)return;
+const status=button.dataset.action==="approve-enrolment"?"approved":"rejected";
+if(!confirm("Are you sure you want to "+status+" this enrolment?"))return;
+try{
+await updateDoc(doc(db,"students",button.dataset.id),{enrolmentStatus:status,updatedAt:serverTimestamp()});
+await loadEnrolments();
+notice($("enrolmentMessage"),"Enrolment "+status+".");
+}catch(error){notice($("enrolmentMessage"),error.message,true);}
 });
 
-/* PAYMENT MANAGEMENT AND INSTALMENTS */
+/* PAYMENTS */
 
-async function loadPayments() {
-  try {
-    const snapshot = await getDocs(collection(db, "payments"));
-
-    payments = snapshot.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    const verified = payments.filter(p => p.status === "verified");
-    const pending = payments.filter(p => p.status !== "verified" && p.status !== "rejected");
-
-    $("paymentsVerified").textContent = verified.length;
-    $("paymentsUnverified").textContent = pending.length;
-    $("unverifiedCount").textContent = pending.length;
-
-    $("paymentList").innerHTML = payments.map(p => {
-      const student = students.find(s => s.id === p.studentId);
-
-      return `
-        <tr>
-          <td>${txt(p.studentName || student?.name || p.studentEmail)}</td>
-          <td>${txt(courseName(p))}</td>
-          <td>${fmt(p.amount)}</td>
-          <td>${txt(p.network)}</td>
-          <td>${txt(p.transactionReference)}</td>
-          <td>${dateFmt(p.submittedAt)}</td>
-          <td>${statusSpan(p.status)}</td>
-          <td>
-            Paid: ${fmt(student?.verifiedPaidAmount)}
-            <br>
-            Balance: ${fmt(student?.balanceUGX)}
-            <br>
-            Access: ${txt(student?.accessStatus || "Not started")}
-            <br>
-            Until: ${dateFmt(student?.temporaryAccessUntil)}
-          </td>
-          <td>
-            ${
-              p.status === "verified"
-                ? "Verified"
-                : p.status === "rejected"
-                ? "Rejected"
-                : addAction("Verify", "verify-payment", p.id) +
-                  addAction("Reject", "reject-payment", p.id)
-            }
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    notice($("paymentMessage"), payments.length + " payment records loaded.");
-  } catch (error) {
-    console.error(error);
-    notice($("paymentMessage"), error.message, true);
-  }
+async function loadPayments(){
+const snapshot=await getDocs(collection(db,"payments"));
+payments=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+const verified=payments.filter(p=>p.status==="verified");
+const pending=payments.filter(p=>p.status!=="verified"&&p.status!=="rejected");
+$("paymentsVerified").textContent=verified.length;
+$("paymentsUnverified").textContent=pending.length;
+$("unverifiedCount").textContent=pending.length;
+$("paymentList").innerHTML=payments.map(p=>{
+const student=students.find(s=>s.id===p.studentId);
+return `<tr>
+<td>${txt(p.studentName||student?.name||p.studentEmail)}</td>
+<td>${txt(courseName(p))}</td><td>${fmt(p.amount)}</td>
+<td>${txt(p.network)}</td><td>${txt(p.transactionReference)}</td>
+<td>${dateFmt(p.submittedAt)}</td><td>${statusSpan(p.status)}</td>
+<td>Paid: ${fmt(student?.verifiedPaidAmount)}<br>Balance: ${fmt(student?.balanceUGX)}
+<br>Access: ${txt(student?.accessStatus||"Not started")}
+<br>Until: ${dateFmt(student?.temporaryAccessUntil)}</td>
+<td>${p.status==="verified"?"Verified":p.status==="rejected"?"Rejected":addAction("Verify","verify-payment",p.id)+addAction("Reject","reject-payment",p.id)}</td>
+</tr>`;
+}).join("");
+notice($("paymentMessage"),payments.length+" payment records loaded.");
 }
 
-$("refreshPayments").addEventListener("click", async () => {
-  await loadStudents();
-  await loadPayments();
+$("paymentList").addEventListener("click",async event=>{
+const button=event.target.closest("[data-action]");
+if(!button)return;
+const id=button.dataset.id;
+if(button.dataset.action==="reject-payment"){
+if(!confirm("Reject this payment submission?"))return;
+try{
+await updateDoc(doc(db,"payments",id),{status:"rejected",reviewedAt:serverTimestamp()});
+await loadPayments();
+notice($("paymentMessage"),"Payment rejected.");
+}catch(error){notice($("paymentMessage"),error.message,true);}
+return;
+}
+if(button.dataset.action!=="verify-payment")return;
+if(!confirm("Have you checked the transaction against the actual Mobile Money receipt or statement?"))return;
+
+try{
+await runTransaction(db,async tx=>{
+const paymentRef=doc(db,"payments",id);
+const paymentSnap=await tx.get(paymentRef);
+if(!paymentSnap.exists())throw new Error("Payment record not found.");
+const payment=paymentSnap.data();
+if(payment.status==="verified")throw new Error("This payment has already been verified.");
+if(payment.status==="rejected")throw new Error("This payment has already been rejected.");
+
+const matchedPaymentCourse=findCourse(payment);
+if(!payment.studentId||!getCourseReference(payment))throw new Error("Payment is missing its student or course information.");
+if(!matchedPaymentCourse)throw new Error("The course saved in this payment could not be matched to a course title. Check the saved course reference.");
+const paymentCourseId=matchedPaymentCourse.id;
+const studentRef=doc(db,"students",payment.studentId);
+const courseRef=doc(db,"courses",paymentCourseId);
+const studentSnap=await tx.get(studentRef);
+const courseSnap=await tx.get(courseRef);
+if(!studentSnap.exists())throw new Error("Student record not found.");
+if(!courseSnap.exists())throw new Error("Course record not found.");
+const student=studentSnap.data();
+const course=courseSnap.data();
+if(student.enrolmentStatus!=="approved")throw new Error("Approve the student's enrolment before verifying payment.");
+const matchedStudentCourse=findCourse(student);
+if(!matchedStudentCourse||matchedStudentCourse.id!==paymentCourseId)throw new Error("This payment does not match the student's enrolled course.");
+
+const amount=Number(payment.amount);
+const fee=Number(course.feeUGX||0);
+if(!Number.isFinite(amount)||amount<=0)throw new Error("The payment amount is invalid.");
+if(fee<=0)throw new Error("This course has no fee configured.");
+
+const paymentQuery=query(collection(db,"payments"),
+where("studentId","==",payment.studentId),
+where("status","==","verified"));
+const previousPayments=await tx.get(paymentQuery);
+let previousTotal=0;
+previousPayments.forEach(record=>{
+if(findCourse(record.data())?.id===paymentCourseId)previousTotal+=Number(record.data().amount||0);
 });
 
-$("paymentList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
+const newTotal=previousTotal+amount;
+const balance=Math.max(0,fee-newTotal);
+const now=Timestamp.now();
+const accessDays=Number(course.temporaryAccessDays||suggestion(course.durationDays));
+const existingExpiry=student.temporaryAccessUntil;
+const expiryDate=existingExpiry?.toDate?existingExpiry.toDate():existingExpiry?new Date(existingExpiry):null;
+let accessStatus;
+let temporaryAccessUntil=existingExpiry||null;
+let temporaryAccessStartedAt=student.temporaryAccessStartedAt||null;
 
-  const id = button.dataset.id;
-  const action = button.dataset.action;
-
-  if (action === "reject-payment") {
-    if (!confirm("Reject this payment submission?")) return;
-
-    try {
-      await updateDoc(doc(db, "payments", id), {
-        status: "rejected",
-        reviewedAt: serverTimestamp()
-      });
-
-      await loadPayments();
-      notice($("paymentMessage"), "Payment rejected.");
-    } catch (error) {
-      notice($("paymentMessage"), error.message, true);
-    }
-    return;
-  }
-
-  if (action !== "verify-payment") return;
-
-  if (!confirm("Have you checked the transaction against the actual Mobile Money receipt or statement?")) return;
-
-  try {
-    await runTransaction(db, async tx => {
-      const paymentRef = doc(db, "payments", id);
-      const paymentSnap = await tx.get(paymentRef);
-
-      if (!paymentSnap.exists()) throw new Error("Payment record not found.");
-
-      const payment = paymentSnap.data();
-
-      if (payment.status === "verified") throw new Error("This payment has already been verified.");
-      if (payment.status === "rejected") throw new Error("This payment has already been rejected.");
-
-      const paymentReference = getCourseReference(payment);
-      const matchedPaymentCourse = findCourse(payment);
-
-      if (!payment.studentId || !paymentReference) {
-        throw new Error("Payment is missing its student or course information.");
-      }
-
-      if (!matchedPaymentCourse) {
-        throw new Error("The course saved in this payment does not match any course in the Courses collection. Check the student's and payment's course references.");
-      }
-
-      const paymentCourseId = matchedPaymentCourse.id;
-
-      const studentRef = doc(db, "students", payment.studentId);
-      const courseRef = doc(db, "courses", paymentCourseId);
-
-      const studentSnap = await tx.get(studentRef);
-      const courseSnap = await tx.get(courseRef);
-
-      if (!studentSnap.exists()) throw new Error("Student record not found.");
-      if (!courseSnap.exists()) throw new Error("Course record not found.");
-
-      const student = studentSnap.data();
-      const course = courseSnap.data();
-
-      if (student.enrolmentStatus !== "approved") {
-        throw new Error("Approve the student's enrolment before verifying payment.");
-      }
-
-      const matchedStudentCourse = findCourse(student);
-
-      if (!matchedStudentCourse || matchedStudentCourse.id !== paymentCourseId) {
-        throw new Error("This payment does not match the student's enrolled course.");
-      }
-
-      const amount = Number(payment.amount);
-      const fee = Number(course.feeUGX || 0);
-
-      if (!Number.isFinite(amount) || amount <= 0) {
-        throw new Error("The payment amount is invalid.");
-      }
-
-      if (fee <= 0) {
-        throw new Error("This course has no fee configured. Check the course fee before verifying payment.");
-      }
-
-      const paymentQuery = query(
-        collection(db, "payments"),
-        where("studentId", "==", payment.studentId),
-        where("courseId", "==", paymentCourseId),
-        where("status", "==", "verified")
-      );
-
-      const previousPayments = await tx.get(paymentQuery);
-      let previousTotal = 0;
-
-      previousPayments.forEach(record => {
-        previousTotal += Number(record.data().amount || 0);
-      });
-
-      const newTotal = previousTotal + amount;
-      const balance = Math.max(0, fee - newTotal);
-      const now = Timestamp.now();
-
-      const accessDays = Number(
-        course.temporaryAccessDays || suggestion(course.durationDays)
-      );
-
-      const existingExpiry = student.temporaryAccessUntil;
-
-      const expiryDate = existingExpiry?.toDate
-        ? existingExpiry.toDate()
-        : existingExpiry
-        ? new Date(existingExpiry)
-        : null;
-
-      let accessStatus;
-      let temporaryAccessUntil = existingExpiry || null;
-      let temporaryAccessStartedAt = student.temporaryAccessStartedAt || null;
-
-      if (newTotal >= fee) {
-        accessStatus = "permanent";
-        temporaryAccessUntil = null;
-      } else if (temporaryAccessStartedAt && expiryDate) {
-        accessStatus = expiryDate.getTime() > Date.now() ? "temporary" : "locked";
-      } else {
-        accessStatus = "temporary";
-        temporaryAccessStartedAt = now;
-        temporaryAccessUntil = Timestamp.fromDate(
-          new Date(Date.now() + accessDays * 24 * 60 * 60 * 1000)
-        );
-      }
-
-      tx.update(paymentRef, {
-        status: "verified",
-        verifiedAt: serverTimestamp(),
-        reviewedAt: serverTimestamp()
-      });
-
-      tx.update(studentRef, {
-        paymentStatus: newTotal >= fee ? "verified" : "partial",
-        verifiedPaidAmount: newTotal,
-        balanceUGX: balance,
-        accessStatus,
-        temporaryAccessDays: accessDays,
-        temporaryAccessStartedAt,
-        temporaryAccessUntil,
-        accessGrantedAt: newTotal >= fee ? serverTimestamp() : student.accessGrantedAt || null,
-        paymentVerifiedAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      });
-    });
-
-    await loadStudents();
-    await loadPayments();
-    await loadEnrolments();
-
-    notice($("paymentMessage"), "Payment verified and student payment totals updated.");
-  } catch (error) {
-    console.error(error);
-    notice($("paymentMessage"), error.message, true);
-  }
-});
-
-/* LESSON MANAGEMENT */
-
-async function loadLessons() {
-  try {
-    const snapshot = await getDocs(collection(db, "lessons"));
-
-    lessons = snapshot.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    $("totalLessons").textContent = lessons.length;
-    $("publishedLessons").textContent = lessons.filter(l => l.published).length;
-    $("draftLessons").textContent = lessons.filter(l => !l.published).length;
-
-    $("lessonList").innerHTML = lessons.map(l => `
-      <div class="record">
-        <h3>${txt(l.title)}</h3>
-        <p>Course: ${txt(courseName(l))}</p>
-        <p>${txt(l.description)}</p>
-        <p>Order: ${txt(l.order || 1)}</p>
-        <p>${l.published ? "Published" : "Unpublished"}</p>
-        ${addAction("Edit", "edit-lesson", l.id)}
-        ${addAction("Delete", "delete-lesson", l.id)}
-      </div>
-    `).join("") || "<p>No lessons available.</p>";
-  } catch (error) {
-    console.error(error);
-    notice($("lessonMessage"), error.message, true);
-  }
+if(newTotal>=fee){
+accessStatus="permanent";
+temporaryAccessUntil=null;
+}else if(temporaryAccessStartedAt&&expiryDate){
+accessStatus=expiryDate.getTime()>Date.now()?"temporary":"locked";
+}else{
+accessStatus="temporary";
+temporaryAccessStartedAt=now;
+temporaryAccessUntil=Timestamp.fromDate(new Date(Date.now()+accessDays*86400000));
 }
 
-$("lessonForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const data = {
-    courseId: $("lessonCourse").value,
-    title: $("lessonTitle").value.trim(),
-    description: $("lessonDescription").value.trim(),
-    videoUrl: safeLink($("lessonVideo").value),
-    notesUrl: safeLink($("lessonNotes").value),
-    order: Number($("lessonOrder").value),
-    published: $("lessonPublished").checked,
-    updatedAt: serverTimestamp()
-  };
-
-  if (!data.courseId) return notice($("lessonMessage"), "Select a course.", true);
-
-  try {
-    if (editingLesson) {
-      await updateDoc(doc(db, "lessons", editingLesson), data);
-    } else {
-      data.createdAt = serverTimestamp();
-      await addDoc(collection(db, "lessons"), data);
-    }
-
-    $("lessonForm").reset();
-    editingLesson = null;
-    $("lessonFormTitle").textContent = "Create New Lesson";
-    notice($("lessonMessage"), "Lesson saved successfully.");
-    await loadLessons();
-  } catch (error) {
-    notice($("lessonMessage"), error.message, true);
-  }
+tx.update(paymentRef,{status:"verified",verifiedAt:serverTimestamp(),reviewedAt:serverTimestamp()});
+tx.update(studentRef,{
+paymentStatus:newTotal>=fee?"verified":"partial",
+verifiedPaidAmount:newTotal,balanceUGX:balance,accessStatus,
+temporaryAccessDays:accessDays,temporaryAccessStartedAt,
+temporaryAccessUntil,
+accessGrantedAt:newTotal>=fee?serverTimestamp():student.accessGrantedAt||null,
+paymentVerifiedAt:serverTimestamp(),updatedAt:serverTimestamp()
+});
+});
+await Promise.all([loadStudents(),loadPayments(),loadEnrolments()]);
+notice($("paymentMessage"),"Payment verified and student payment totals updated.");
+}catch(error){console.error(error);notice($("paymentMessage"),error.message,true);}
 });
 
-$("clearLessonBtn").addEventListener("click", () => {
-  $("lessonForm").reset();
-  editingLesson = null;
-  $("lessonFormTitle").textContent = "Create New Lesson";
+/* LESSONS */
+
+async function loadLessons(){
+const snapshot=await getDocs(collection(db,"lessons"));
+lessons=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+$("totalLessons").textContent=lessons.length;
+$("publishedLessons").textContent=lessons.filter(l=>l.published).length;
+$("draftLessons").textContent=lessons.filter(l=>!l.published).length;
+$("lessonList").innerHTML=lessons.map(l=>`
+<div class="record"><h3>${txt(l.title)}</h3>
+<p>Course: ${txt(courseName(l))}</p><p>${txt(l.description)}</p>
+<p>Order: ${txt(l.order||1)}</p><p>${l.published?"Published":"Unpublished"}</p>
+${addAction("Edit","edit-lesson",l.id)}${addAction("Delete","delete-lesson",l.id)}</div>
+`).join("")||"<p>No lessons available.</p>";
+}
+
+$("lessonForm").addEventListener("submit",async event=>{
+event.preventDefault();
+const data={
+courseId:$("lessonCourse").value,title:$("lessonTitle").value.trim(),
+description:$("lessonDescription").value.trim(),
+videoUrl:safeLink($("lessonVideo").value),notesUrl:safeLink($("lessonNotes").value),
+order:Number($("lessonOrder").value),published:$("lessonPublished").checked,
+updatedAt:serverTimestamp()
+};
+if(!data.courseId)return notice($("lessonMessage"),"Select a course.",true);
+try{
+if(editingLesson)await updateDoc(doc(db,"lessons",editingLesson),data);
+else{data.createdAt=serverTimestamp();await addDoc(collection(db,"lessons"),data);}
+$("lessonForm").reset();editingLesson=null;
+$("lessonFormTitle").textContent="Create New Lesson";
+notice($("lessonMessage"),"Lesson saved successfully.");await loadLessons();
+}catch(error){notice($("lessonMessage"),error.message,true);}
 });
-
-$("refreshLessons").addEventListener("click", loadLessons);
-
-$("lessonList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
-
-  const lesson = lessons.find(l => l.id === button.dataset.id);
-  if (!lesson) return;
-
-  if (button.dataset.action === "edit-lesson") {
-    editingLesson = lesson.id;
-    const matchedCourse = findCourse(lesson);
-    $("lessonCourse").value = matchedCourse?.id || "";
-    $("lessonTitle").value = lesson.title || "";
-    $("lessonDescription").value = lesson.description || "";
-    $("lessonVideo").value = lesson.videoUrl || "";
-    $("lessonNotes").value = lesson.notesUrl || "";
-    $("lessonOrder").value = lesson.order || 1;
-    $("lessonPublished").checked = !!lesson.published;
-    $("lessonFormTitle").textContent = "Edit Lesson";
-    showSection("lessons");
-  }
-
-  if (button.dataset.action === "delete-lesson" && confirm("Delete this lesson?")) {
-    try {
-      await deleteDoc(doc(db, "lessons", lesson.id));
-      await loadLessons();
-    } catch (error) {
-      notice($("lessonMessage"), error.message, true);
-    }
-  }
+$("clearLessonBtn").addEventListener("click",()=>{
+$("lessonForm").reset();editingLesson=null;$("lessonFormTitle").textContent="Create New Lesson";
+});
+$("lessonList").addEventListener("click",async event=>{
+const button=event.target.closest("[data-action]");if(!button)return;
+const lesson=lessons.find(l=>l.id===button.dataset.id);if(!lesson)return;
+if(button.dataset.action==="edit-lesson"){
+editingLesson=lesson.id;
+$("lessonCourse").value=findCourse(lesson)?.id||"";
+$("lessonTitle").value=lesson.title||"";
+$("lessonDescription").value=lesson.description||"";
+$("lessonVideo").value=lesson.videoUrl||"";
+$("lessonNotes").value=lesson.notesUrl||"";
+$("lessonOrder").value=lesson.order||1;
+$("lessonPublished").checked=!!lesson.published;
+$("lessonFormTitle").textContent="Edit Lesson";showSection("lessons");
+}
+if(button.dataset.action==="delete-lesson"&&confirm("Delete this lesson?")){
+try{await deleteDoc(doc(db,"lessons",lesson.id));await loadLessons();}
+catch(error){notice($("lessonMessage"),error.message,true);}
+}
 });
 
 /* LIVE CLASSES */
 
-async function loadLiveClasses() {
-  try {
-    const snapshot = await getDocs(collection(db, "liveClasses"));
-
-    liveClasses = snapshot.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    $("liveClassList").innerHTML = liveClasses.map(c => `
-      <div class="record">
-        <h3>${txt(c.title)}</h3>
-        <p>Course: ${txt(courseName(c))}</p>
-        <p>${txt(c.description)}</p>
-        <p>Date: ${txt(c.date)} at ${txt(c.time)}</p>
-        <p><a href="${txt(safeLink(c.meetingLink))}" target="_blank" rel="noopener">Open meeting link</a></p>
-        ${addAction("Edit", "edit-live", c.id)}
-        ${addAction("Delete", "delete-live", c.id)}
-      </div>
-    `).join("") || "<p>No live classes scheduled.</p>";
-  } catch (error) {
-    console.error(error);
-    notice($("liveClassMessage"), error.message, true);
-  }
+async function loadLiveClasses(){
+const snapshot=await getDocs(collection(db,"liveClasses"));
+liveClasses=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+$("liveClassList").innerHTML=liveClasses.map(c=>`
+<div class="record"><h3>${txt(c.title)}</h3><p>Course: ${txt(courseName(c))}</p>
+<p>${txt(c.description)}</p><p>Date: ${txt(c.date)} at ${txt(c.time)}</p>
+<p><a href="${txt(safeLink(c.meetingLink))}" target="_blank" rel="noopener">Open meeting link</a></p>
+${addAction("Edit","edit-live",c.id)}${addAction("Delete","delete-live",c.id)}</div>
+`).join("")||"<p>No live classes scheduled.</p>";
 }
-
-$("liveClassForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const meetingLink = safeLink($("liveMeetingLink").value);
-  if (!meetingLink) return notice($("liveClassMessage"), "Enter a valid meeting link.", true);
-
-  const data = {
-    courseId: $("liveCourse").value,
-    title: $("liveTitle").value.trim(),
-    description: $("liveDescription").value.trim(),
-    date: $("liveDate").value,
-    time: $("liveTime").value,
-    meetingLink,
-    updatedAt: serverTimestamp()
-  };
-
-  try {
-    if (editingLiveClass) {
-      await updateDoc(doc(db, "liveClasses", editingLiveClass), data);
-    } else {
-      data.createdAt = serverTimestamp();
-      await addDoc(collection(db, "liveClasses"), data);
-    }
-
-    $("liveClassForm").reset();
-    editingLiveClass = null;
-    $("liveFormTitle").textContent = "Schedule a Live Class";
-    notice($("liveClassMessage"), "Live class saved.");
-    await loadLiveClasses();
-  } catch (error) {
-    notice($("liveClassMessage"), error.message, true);
-  }
+$("liveClassForm").addEventListener("submit",async event=>{
+event.preventDefault();
+const meetingLink=safeLink($("liveMeetingLink").value);
+if(!meetingLink)return notice($("liveClassMessage"),"Enter a valid meeting link.",true);
+const data={
+courseId:$("liveCourse").value,title:$("liveTitle").value.trim(),
+description:$("liveDescription").value.trim(),date:$("liveDate").value,
+time:$("liveTime").value,meetingLink,updatedAt:serverTimestamp()
+};
+try{
+if(editingLiveClass)await updateDoc(doc(db,"liveClasses",editingLiveClass),data);
+else{data.createdAt=serverTimestamp();await addDoc(collection(db,"liveClasses"),data);}
+$("liveClassForm").reset();editingLiveClass=null;
+$("liveFormTitle").textContent="Schedule a Live Class";
+notice($("liveClassMessage"),"Live class saved.");await loadLiveClasses();
+}catch(error){notice($("liveClassMessage"),error.message,true);}
 });
-
-$("clearLiveClassBtn").addEventListener("click", () => {
-  $("liveClassForm").reset();
-  editingLiveClass = null;
-  $("liveFormTitle").textContent = "Schedule a Live Class";
+$("clearLiveClassBtn").addEventListener("click",()=>{
+$("liveClassForm").reset();editingLiveClass=null;$("liveFormTitle").textContent="Schedule a Live Class";
 });
-
-$("refreshLiveClasses").addEventListener("click", loadLiveClasses);
-
-$("liveClassList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
-
-  const item = liveClasses.find(c => c.id === button.dataset.id);
-  if (!item) return;
-
-  if (button.dataset.action === "edit-live") {
-    editingLiveClass = item.id;
-    const matchedCourse = findCourse(item);
-    $("liveCourse").value = matchedCourse?.id || "";
-    $("liveTitle").value = item.title || "";
-    $("liveDescription").value = item.description || "";
-    $("liveDate").value = item.date || "";
-    $("liveTime").value = item.time || "";
-    $("liveMeetingLink").value = item.meetingLink || "";
-    $("liveFormTitle").textContent = "Edit Live Class";
-    showSection("liveClasses");
-  }
-
-  if (button.dataset.action === "delete-live" && confirm("Delete this live class?")) {
-    try {
-      await deleteDoc(doc(db, "liveClasses", item.id));
-      await loadLiveClasses();
-    } catch (error) {
-      notice($("liveClassMessage"), error.message, true);
-    }
-  }
+$("liveClassList").addEventListener("click",async event=>{
+const button=event.target.closest("[data-action]");if(!button)return;
+const item=liveClasses.find(c=>c.id===button.dataset.id);if(!item)return;
+if(button.dataset.action==="edit-live"){
+editingLiveClass=item.id;$("liveCourse").value=findCourse(item)?.id||"";
+$("liveTitle").value=item.title||"";$("liveDescription").value=item.description||"";
+$("liveDate").value=item.date||"";$("liveTime").value=item.time||"";
+$("liveMeetingLink").value=item.meetingLink||"";
+$("liveFormTitle").textContent="Edit Live Class";showSection("liveClasses");
+}
+if(button.dataset.action==="delete-live"&&confirm("Delete this live class?")){
+try{await deleteDoc(doc(db,"liveClasses",item.id));await loadLiveClasses();}
+catch(error){notice($("liveClassMessage"),error.message,true);}
+}
 });
 
 /* ASSIGNMENTS */
 
-async function loadAssignments() {
-  try {
-    const snapshot = await getDocs(collection(db, "assignments"));
-
-    assignments = snapshot.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    $("assignmentList").innerHTML = assignments.map(a => `
-      <div class="record">
-        <h3>${txt(a.title)}</h3>
-        <p>Course: ${txt(courseName(a))}</p>
-        <p>${txt(a.description)}</p>
-        <p>Due: ${txt(a.dueDate)}</p>
-        <p>${a.published ? "Published" : "Unpublished"}</p>
-        ${addAction("View Submissions", "view-submissions", a.id)}
-        ${addAction("Edit", "edit-assignment", a.id)}
-        ${addAction("Delete", "delete-assignment", a.id)}
-      </div>
-    `).join("") || "<p>No assignments created.</p>";
-  } catch (error) {
-    console.error(error);
-    notice($("assignmentMessage"), error.message, true);
-  }
+async function loadAssignments(){
+const snapshot=await getDocs(collection(db,"assignments"));
+assignments=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+$("assignmentList").innerHTML=assignments.map(a=>`
+<div class="record"><h3>${txt(a.title)}</h3><p>Course: ${txt(courseName(a))}</p>
+<p>${txt(a.description)}</p><p>Due: ${txt(a.dueDate)}</p>
+<p>${a.published?"Published":"Unpublished"}</p>
+${addAction("View Submissions","view-submissions",a.id)}
+${addAction("Edit","edit-assignment",a.id)}
+${addAction("Delete","delete-assignment",a.id)}</div>
+`).join("")||"<p>No assignments created.</p>";
 }
-
-$("assignmentForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const data = {
-    courseId: $("assignmentCourse").value,
-    title: $("assignmentTitle").value.trim(),
-    description: $("assignmentDescription").value.trim(),
-    dueDate: $("assignmentDueDate").value,
-    published: $("assignmentPublished").checked,
-    updatedAt: serverTimestamp()
-  };
-
-  if (!data.courseId) {
-    return notice($("assignmentMessage"), "Select a course.", true);
-  }
-
-  try {
-    if (editingAssignment) {
-      await updateDoc(doc(db, "assignments", editingAssignment), data);
-    } else {
-      data.createdAt = serverTimestamp();
-      await addDoc(collection(db, "assignments"), data);
-    }
-
-    $("assignmentForm").reset();
-    editingAssignment = null;
-    $("assignmentFormTitle").textContent = "Create New Assignment";
-    notice($("assignmentMessage"), "Assignment saved.");
-    await loadAssignments();
-  } catch (error) {
-    notice($("assignmentMessage"), error.message, true);
-  }
+$("assignmentForm").addEventListener("submit",async event=>{
+event.preventDefault();
+const data={
+courseId:$("assignmentCourse").value,title:$("assignmentTitle").value.trim(),
+description:$("assignmentDescription").value.trim(),dueDate:$("assignmentDueDate").value,
+published:$("assignmentPublished").checked,updatedAt:serverTimestamp()
+};
+if(!data.courseId)return notice($("assignmentMessage"),"Select a course.",true);
+try{
+if(editingAssignment)await updateDoc(doc(db,"assignments",editingAssignment),data);
+else{data.createdAt=serverTimestamp();await addDoc(collection(db,"assignments"),data);}
+$("assignmentForm").reset();editingAssignment=null;
+$("assignmentFormTitle").textContent="Create New Assignment";
+notice($("assignmentMessage"),"Assignment saved.");await loadAssignments();
+}catch(error){notice($("assignmentMessage"),error.message,true);}
 });
-
-$("clearAssignmentBtn").addEventListener("click", () => {
-  $("assignmentForm").reset();
-  editingAssignment = null;
-  $("assignmentFormTitle").textContent = "Create New Assignment";
+$("clearAssignmentBtn").addEventListener("click",()=>{
+$("assignmentForm").reset();editingAssignment=null;$("assignmentFormTitle").textContent="Create New Assignment";
 });
-
-$("refreshAssignments").addEventListener("click", loadAssignments);
-
-$("assignmentList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
-
-  const assignment = assignments.find(a => a.id === button.dataset.id);
-  if (!assignment) return;
-
-  if (button.dataset.action === "view-submissions") {
-    await loadSubmissions(assignment.id);
-  }
-
-  if (button.dataset.action === "edit-assignment") {
-    editingAssignment = assignment.id;
-    const matchedCourse = findCourse(assignment);
-    $("assignmentCourse").value = matchedCourse?.id || "";
-    $("assignmentTitle").value = assignment.title || "";
-    $("assignmentDescription").value = assignment.description || "";
-    $("assignmentDueDate").value = assignment.dueDate || "";
-    $("assignmentPublished").checked = !!assignment.published;
-    $("assignmentFormTitle").textContent = "Edit Assignment";
-    showSection("assignments");
-  }
-
-  if (button.dataset.action === "delete-assignment" && confirm("Delete this assignment?")) {
-    try {
-      await deleteDoc(doc(db, "assignments", assignment.id));
-      await loadAssignments();
-    } catch (error) {
-      notice($("assignmentMessage"), error.message, true);
-    }
-  }
-});
-
-async function loadSubmissions(assignmentId) {
-  try {
-    const q = query(
-      collection(db, "assignmentSubmissions"),
-      where("assignmentId", "==", assignmentId)
-    );
-
-    const snapshot = await getDocs(q);
-
-    const records = snapshot.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    $("submissionList").innerHTML = records.map(s => `
-      <div class="record">
-        <h3>${txt(s.studentName || s.studentEmail || s.studentId)}</h3>
-        <p>Submitted: ${dateFmt(s.submittedAt)}</p>
-        <p>Answer: ${txt(s.answer || s.text || "")}</p>
-        ${s.fileUrl ? `<p><a href="${txt(safeLink(s.fileUrl))}" target="_blank" rel="noopener">Open attachment</a></p>` : ""}
-        <p>Current mark: ${txt(s.mark ?? "Not graded")}</p>
-        <label>Mark out of 100</label>
-        <input type="number" min="0" max="100" id="mark-${txt(s.id)}" value="${txt(s.mark ?? "")}">
-        <label>Feedback</label>
-        <textarea id="feedback-${txt(s.id)}">${txt(s.feedback || "")}</textarea>
-        <button class="primary" data-grade="${txt(s.id)}">Save Grade</button>
-      </div>
-    `).join("") || "<p>No submissions found for this assignment.</p>";
-
-    $("submissionMessage").textContent = records.length + " submissions found.";
-  } catch (error) {
-    notice($("submissionMessage"), error.message, true);
-  }
+$("assignmentList").addEventListener("click",async event=>{
+const button=event.target.closest("[data-action]");if(!button)return;
+const assignment=assignments.find(a=>a.id===button.dataset.id);if(!assignment)return;
+if(button.dataset.action==="view-submissions")await loadSubmissions(assignment.id);
+if(button.dataset.action==="edit-assignment"){
+editingAssignment=assignment.id;$("assignmentCourse").value=findCourse(assignment)?.id||"";
+$("assignmentTitle").value=assignment.title||"";
+$("assignmentDescription").value=assignment.description||"";
+$("assignmentDueDate").value=assignment.dueDate||"";
+$("assignmentPublished").checked=!!assignment.published;
+$("assignmentFormTitle").textContent="Edit Assignment";showSection("assignments");
 }
+if(button.dataset.action==="delete-assignment"&&confirm("Delete this assignment?")){
+try{await deleteDoc(doc(db,"assignments",assignment.id));await loadAssignments();}
+catch(error){notice($("assignmentMessage"),error.message,true);}
+}
+});
 
-$("submissionList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-grade]");
-  if (!button) return;
-
-  const id = button.dataset.grade;
-  const mark = Number($("mark-" + id).value);
-  const feedback = $("feedback-" + id).value.trim();
-
-  if (!Number.isInteger(mark) || mark < 0 || mark > 100) {
-    return notice($("submissionMessage"), "Enter a mark between 0 and 100.", true);
-  }
-
-  try {
-    await updateDoc(doc(db, "assignmentSubmissions", id), {
-      mark,
-      feedback,
-      gradedAt: serverTimestamp(),
-      gradedBy: auth.currentUser.uid
-    });
-
-    notice($("submissionMessage"), "Grade saved.");
-  } catch (error) {
-    notice($("submissionMessage"), error.message, true);
-  }
+async function loadSubmissions(assignmentId){
+try{
+const q=query(collection(db,"assignmentSubmissions"),where("assignmentId","==",assignmentId));
+const snapshot=await getDocs(q);
+const records=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+$("submissionList").innerHTML=records.map(s=>`
+<div class="record"><h3>${txt(s.studentName||s.studentEmail||s.studentId)}</h3>
+<p>Submitted: ${dateFmt(s.submittedAt)}</p><p>Answer: ${txt(s.answer||s.text||"")}</p>
+${s.fileUrl?`<p><a href="${txt(safeLink(s.fileUrl))}" target="_blank" rel="noopener">Open attachment</a></p>`:""}
+<p>Current mark: ${txt(s.mark??"Not graded")}</p>
+<label>Mark out of 100</label><input type="number" min="0" max="100" id="mark-${txt(s.id)}" value="${txt(s.mark??"")}">
+<label>Feedback</label><textarea id="feedback-${txt(s.id)}">${txt(s.feedback||"")}</textarea>
+<button class="primary" data-grade="${txt(s.id)}">Save Grade</button></div>
+`).join("")||"<p>No submissions found for this assignment.</p>";
+$("submissionMessage").textContent=records.length+" submissions found.";
+}catch(error){notice($("submissionMessage"),error.message,true);}
+}
+$("submissionList").addEventListener("click",async event=>{
+const button=event.target.closest("[data-grade]");if(!button)return;
+const id=button.dataset.grade,mark=Number($("mark-"+id).value);
+const feedback=$("feedback-"+id).value.trim();
+if(!Number.isInteger(mark)||mark<0||mark>100)return notice($("submissionMessage"),"Enter a mark between 0 and 100.",true);
+try{
+await updateDoc(doc(db,"assignmentSubmissions",id),{
+mark,feedback,gradedAt:serverTimestamp(),gradedBy:auth.currentUser.uid
+});
+notice($("submissionMessage"),"Grade saved.");
+}catch(error){notice($("submissionMessage"),error.message,true);}
 });
 
 /* REPORTS */
 
-async function loadReports() {
-  try {
-    await Promise.all([
-      loadCourses(),
-      loadStudents(),
-      loadPayments()
-    ]);
+async function loadReports(){
+try{
+await loadCourses();
+await loadStudents();
+await loadPayments();
+const approved=students.filter(s=>s.enrolmentStatus==="approved");
+const pending=students.filter(s=>(s.enrolmentStatus||"pending")==="pending");
+const rejected=students.filter(s=>s.enrolmentStatus==="rejected");
+$("reportTotalStudents").textContent=students.length;
+$("reportApprovedStudents").textContent=approved.length;
+$("reportPendingStudents").textContent=pending.length;
+$("reportRejectedStudents").textContent=rejected.length;
 
-    const approved = students.filter(s => s.enrolmentStatus === "approved");
-    const pending = students.filter(s => (s.enrolmentStatus || "pending") === "pending");
-    const rejected = students.filter(s => s.enrolmentStatus === "rejected");
+const verified=payments.filter(p=>p.status==="verified");
+const unverified=payments.filter(p=>p.status!=="verified"&&p.status!=="rejected");
+$("reportVerifiedValue").textContent=fmt(verified.reduce((sum,p)=>sum+Number(p.amount||0),0));
+$("reportPendingValue").textContent=fmt(unverified.reduce((sum,p)=>sum+Number(p.amount||0),0));
+$("reportVerifiedCount").textContent=verified.length;
+$("reportUnverifiedCount").textContent=unverified.length;
 
-    $("reportTotalStudents").textContent = students.length;
-    $("reportApprovedStudents").textContent = approved.length;
-    $("reportPendingStudents").textContent = pending.length;
-    $("reportRejectedStudents").textContent = rejected.length;
+const [assignmentSnapshot,submissionSnapshot]=await Promise.all([
+getDocs(collection(db,"assignments")),
+getDocs(collection(db,"assignmentSubmissions"))
+]);
+const assignmentRecords=assignmentSnapshot.docs.map(d=>({id:d.id,...d.data()}));
+const submissionRecords=submissionSnapshot.docs.map(d=>({id:d.id,...d.data()}));
 
-    const verified = payments.filter(p => p.status === "verified");
-    const unverified = payments.filter(p => p.status !== "verified" && p.status !== "rejected");
-
-    $("reportVerifiedValue").textContent = fmt(verified.reduce((sum, p) => sum + Number(p.amount || 0), 0));
-    $("reportPendingValue").textContent = fmt(unverified.reduce((sum, p) => sum + Number(p.amount || 0), 0));
-    $("reportVerifiedCount").textContent = verified.length;
-    $("reportUnverifiedCount").textContent = unverified.length;
-
-    const assignmentSnapshot = await getDocs(collection(db, "assignments"));
-    const assignmentRecords = assignmentSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-
-    const submissionSnapshot = await getDocs(collection(db, "assignmentSubmissions"));
-    const submissionRecords = submissionSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-
-    $("courseReportList").innerHTML = courses.map(c => {
-      const courseStudents = students.filter(s => courseMatches(s, c));
-      const paidStudents = courseStudents.filter(s => Number(s.verifiedPaidAmount || 0) > 0);
-
-      const courseAssignments = assignmentRecords.filter(a => courseMatches(a, c));
-      const assignmentIds = courseAssignments.map(a => a.id);
-
-      const courseSubmissions = submissionRecords.filter(s =>
-        assignmentIds.includes(s.assignmentId) &&
-        s.mark !== null &&
-        s.mark !== undefined &&
-        s.mark !== ""
-      );
-
-      const average = courseSubmissions.length
-        ? (
-            courseSubmissions.reduce((sum, s) => sum + Number(s.mark), 0) /
-            courseSubmissions.length
-          ).toFixed(1)
-        : "—";
-
-      return `
-        <tr>
-          <td>${txt(c.title || c.name || c.courseName || c.courseTitle || "Course title missing")}</td>
-          <td>${courseStudents.length}</td>
-          <td>${paidStudents.length}</td>
-          <td>${courseAssignments.length}</td>
-          <td>${average}</td>
-        </tr>
-      `;
-    }).join("");
-
-    notice($("reportMessage"), "Reports updated successfully.");
-  } catch (error) {
-    console.error(error);
-    notice($("reportMessage"), error.message, true);
-  }
+$("courseReportList").innerHTML=courses.map(c=>{
+const courseStudents=students.filter(s=>courseMatches(s,c));
+const paidStudents=courseStudents.filter(s=>Number(s.verifiedPaidAmount||0)>0);
+const courseAssignments=assignmentRecords.filter(a=>courseMatches(a,c));
+const assignmentIds=courseAssignments.map(a=>a.id);
+const courseSubmissions=submissionRecords.filter(s=>
+assignmentIds.includes(s.assignmentId)&&s.mark!==null&&s.mark!==undefined&&s.mark!==""
+);
+const average=courseSubmissions.length?
+(courseSubmissions.reduce((sum,s)=>sum+Number(s.mark),0)/courseSubmissions.length).toFixed(1):"—";
+return `<tr><td>${txt(courseTitle(c))}</td><td>${courseStudents.length}</td>
+<td>${paidStudents.length}</td><td>${courseAssignments.length}</td><td>${average}</td></tr>`;
+}).join("");
+notice($("reportMessage"),"Reports updated successfully.");
+}catch(error){console.error(error);notice($("reportMessage"),error.message,true);}
 }
-
-$("refreshReports").addEventListener("click", loadReports);
 
 /* ANNOUNCEMENTS */
 
-async function loadAnnouncements() {
-  try {
-    const snapshot = await getDocs(collection(db, "announcements"));
-
-    const records = snapshot.docs.map(d => ({
-      id: d.id,
-      ...d.data()
-    }));
-
-    $("announcementList").innerHTML = records.map(a => `
-      <div class="record">
-        <h3>${txt(a.title)}</h3>
-        <p>${txt(a.message)}</p>
-        <p>Audience: ${a.courseId === "all" ? "All students" : txt(courseName(a))}</p>
-        <p>${a.published ? "Published" : "Unpublished"}</p>
-        ${addAction("Edit", "edit-announcement", a.id)}
-        ${addAction("Delete", "delete-announcement", a.id)}
-      </div>
-    `).join("") || "<p>No announcements yet.</p>";
-  } catch (error) {
-    console.error(error);
-    notice($("announcementStatus"), error.message, true);
-  }
+async function loadAnnouncements(){
+const snapshot=await getDocs(collection(db,"announcements"));
+const records=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+$("announcementList").innerHTML=records.map(a=>`
+<div class="record"><h3>${txt(a.title)}</h3><p>${txt(a.message)}</p>
+<p>Audience: ${a.courseId==="all"?"All students":txt(courseName(a))}</p>
+<p>${a.published?"Published":"Unpublished"}</p>
+${addAction("Edit","edit-announcement",a.id)}${addAction("Delete","delete-announcement",a.id)}</div>
+`).join("")||"<p>No announcements yet.</p>";
 }
-
-$("announcementForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const data = {
-    title: $("announcementTitle").value.trim(),
-    message: $("announcementMessage").value.trim(),
-    courseId: $("announcementCourse").value,
-    published: $("announcementPublished").checked,
-    updatedAt: serverTimestamp()
-  };
-
-  try {
-    if (editingAnnouncement) {
-      await updateDoc(doc(db, "announcements", editingAnnouncement), data);
-    } else {
-      data.createdAt = serverTimestamp();
-      await addDoc(collection(db, "announcements"), data);
-    }
-
-    $("announcementForm").reset();
-    editingAnnouncement = null;
-    $("announcementFormTitle").textContent = "Create Announcement";
-    notice($("announcementStatus"), "Announcement saved.");
-    await loadAnnouncements();
-  } catch (error) {
-    notice($("announcementStatus"), error.message, true);
-  }
+$("announcementForm").addEventListener("submit",async event=>{
+event.preventDefault();
+const data={
+title:$("announcementTitle").value.trim(),
+message:$("announcementMessage").value.trim(),
+courseId:$("announcementCourse").value,
+published:$("announcementPublished").checked,updatedAt:serverTimestamp()
+};
+try{
+if(editingAnnouncement)await updateDoc(doc(db,"announcements",editingAnnouncement),data);
+else{data.createdAt=serverTimestamp();await addDoc(collection(db,"announcements"),data);}
+$("announcementForm").reset();editingAnnouncement=null;
+$("announcementFormTitle").textContent="Create Announcement";
+notice($("announcementStatus"),"Announcement saved.");await loadAnnouncements();
+}catch(error){notice($("announcementStatus"),error.message,true);}
+});
+$("clearAnnouncementBtn").addEventListener("click",()=>{
+$("announcementForm").reset();editingAnnouncement=null;
+$("announcementFormTitle").textContent="Create Announcement";
+});
+$("announcementList").addEventListener("click",async event=>{
+const button=event.target.closest("[data-action]");if(!button)return;
+try{
+const snapshot=await getDoc(doc(db,"announcements",button.dataset.id));
+if(!snapshot.exists())return;
+const announcement=snapshot.data();
+if(button.dataset.action==="edit-announcement"){
+editingAnnouncement=button.dataset.id;
+$("announcementTitle").value=announcement.title||"";
+$("announcementMessage").value=announcement.message||"";
+const matched=findCourse(announcement);
+$("announcementCourse").value=announcement.courseId==="all"?"all":matched?.id||"";
+$("announcementPublished").checked=!!announcement.published;
+$("announcementFormTitle").textContent="Edit Announcement";
+showSection("announcements");
+}
+if(button.dataset.action==="delete-announcement"&&confirm("Delete this announcement?")){
+await deleteDoc(doc(db,"announcements",button.dataset.id));
+await loadAnnouncements();
+}
+}catch(error){notice($("announcementStatus"),error.message,true);}
 });
 
-$("clearAnnouncementBtn").addEventListener("click", () => {
-  $("announcementForm").reset();
-  editingAnnouncement = null;
-  $("announcementFormTitle").textContent = "Create Announcement";
-});
+/* REFRESH BUTTONS */
 
-$("refreshAnnouncements").addEventListener("click", loadAnnouncements);
+$("refreshOverview").addEventListener("click",()=>refreshButton($("refreshOverview"),async()=>{
+await loadCourses();await loadStudents();await loadEnrolments();await loadPayments();
+}));
 
-$("announcementList").addEventListener("click", async event => {
-  const button = event.target.closest("[data-action]");
-  if (!button) return;
-
-  try {
-    const snapshot = await getDoc(doc(db, "announcements", button.dataset.id));
-    if (!snapshot.exists()) return;
-
-    const announcement = snapshot.data();
-
-    if (button.dataset.action === "edit-announcement") {
-      editingAnnouncement = button.dataset.id;
-      $("announcementTitle").value = announcement.title || "";
-      $("announcementMessage").value = announcement.message || "";
-
-      const matchedCourse = findCourse(announcement);
-      $("announcementCourse").value =
-        announcement.courseId === "all" ? "all" : matchedCourse?.id || "";
-
-      $("announcementPublished").checked = !!announcement.published;
-      $("announcementFormTitle").textContent = "Edit Announcement";
-      showSection("announcements");
-    }
-
-    if (button.dataset.action === "delete-announcement" && confirm("Delete this announcement?")) {
-      await deleteDoc(doc(db, "announcements", button.dataset.id));
-      await loadAnnouncements();
-    }
-  } catch (error) {
-    notice($("announcementStatus"), error.message, true);
-  }
-});
+$("refreshCourses").addEventListener("click",()=>refreshButton($("refreshCourses"),loadCourses));
+$("refreshStudents").addEventListener("click",()=>refreshButton($("refreshStudents"),loadStudents));
+$("refreshEnrolments").addEventListener("click",()=>refreshButton($("refreshEnrolments"),loadEnrolments));
+$("refreshPayments").addEventListener("click",()=>refreshButton($("refreshPayments"),async()=>{
+await loadStudents();await loadPayments();
+}));
+$("refreshLessons").addEventListener("click",()=>refreshButton($("refreshLessons"),async()=>{
+await loadCourses();await loadLessons();
+}));
+$("refreshLiveClasses").addEventListener("click",()=>refreshButton($("refreshLiveClasses"),async()=>{
+await loadCourses();await loadLiveClasses();
+}));
+$("refreshAssignments").addEventListener("click",()=>refreshButton($("refreshAssignments"),async()=>{
+await loadCourses();await loadAssignments();
+}));
+$("refreshReports").addEventListener("click",()=>refreshButton($("refreshReports"),loadReports));
+$("refreshAnnouncements").addEventListener("click",()=>refreshButton($("refreshAnnouncements"),async()=>{
+await loadCourses();await loadAnnouncements();
+}));
 
 /* ADMIN AUTHENTICATION */
 
-onAuthStateChanged(auth, async user => {
-  if (!user) {
-    window.location.href = "login.html";
-    return;
-  }
-
-  if (user.uid !== ADMIN_UID) {
-    $("accessMessage").textContent = "You are not authorised to access the admin portal.";
-    alert("You are not authorised to access the admin portal.");
-
-    try {
-      await signOut(auth);
-    } catch (error) {
-      console.error(error);
-    }
-
-    window.location.href = "login.html";
-    return;
-  }
-
-  $("accessMessage").style.display = "none";
-  $("adminContent").style.display = "flex";
-  $("pageTitle").textContent = "Overview";
-
-  try {
-    await loadCourses();
-
-    await loadStudents();
-    await loadEnrolments();
-    await loadPayments();
-    await loadLessons();
-    await loadLiveClasses();
-    await loadAssignments();
-  } catch (error) {
-    console.error("Admin loading error:", error);
-    $("accessMessage").style.display = "block";
-    $("accessMessage").textContent =
-      "The admin portal opened, but some records could not load. Error: " +
-      error.message;
-  }
+onAuthStateChanged(auth,async user=>{
+if(!user){window.location.href="login.html";return;}
+if(user.uid!==ADMIN_UID){
+$("accessMessage").textContent="You are not authorised to access the admin portal.";
+alert("You are not authorised to access the admin portal.");
+try{await signOut(auth);}catch(error){console.error(error);}
+window.location.href="login.html";return;
+}
+$("accessMessage").style.display="none";
+$("adminContent").style.display="flex";
+$("pageTitle").textContent="Overview";
+try{
+await loadCourses();
+await loadStudents();
+await loadEnrolments();
+await loadPayments();
+await loadLessons();
+await loadLiveClasses();
+await loadAssignments();
+}catch(error){
+console.error("Admin loading error:",error);
+$("accessMessage").style.display="block";
+$("accessMessage").textContent="The admin portal opened, but some records could not load. Error: "+error.message;
+}
 });
 
 /* LOGOUT */
 
-$("logoutBtn").addEventListener("click", async () => {
-  try {
-    await signOut(auth);
-    window.location.href = "login.html";
-  } catch (error) {
-    alert("Could not log out: " + error.message);
-  }
+$("logoutBtn").addEventListener("click",async()=>{
+try{await signOut(auth);window.location.href="login.html";}
+catch(error){alert("Could not log out: "+error.message);}
 });
 </script>
-
 </body>
-                                                                            </html>
+  </html>
