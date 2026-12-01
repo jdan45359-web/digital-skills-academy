@@ -237,7 +237,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 
 #message, #studentMessage, #enrolmentMessage,
 #paymentMessage, #lessonMessage, #liveClassMessage,
-#assignmentMessage, #submissionMessage, #reportMessage {
+#assignmentMessage, #submissionMessage, #reportMessage,
+#announcementStatus {
   font-weight: bold;
   margin-top: 12px;
   font-size: 14px;
@@ -726,12 +727,10 @@ button:disabled { opacity: .6; cursor: not-allowed; }
             </select>
 
             <label>Assignment Title</label>
-            <input id="assignmentTitle" maxlength="150" required
-              placeholder="e.g. Create a promotional poster">
+            <input id="assignmentTitle" maxlength="150" required placeholder="e.g. Create a promotional poster">
 
             <label>Assignment Instructions</label>
-            <textarea id="assignmentDescription" maxlength="4000" required
-              placeholder="Explain what students are expected to do..."></textarea>
+            <textarea id="assignmentDescription" maxlength="4000" required placeholder="Explain what students are expected to do..."></textarea>
 
             <label>Due Date</label>
             <input id="assignmentDueDate" type="date" required>
@@ -777,38 +776,19 @@ button:disabled { opacity: .6; cursor: not-allowed; }
             <button class="primary" id="refreshReports">Refresh Reports</button>
           </div>
 
-          <p id="reportMessage" class="notice">
-            Open Reports to load academy statistics.
-          </p>
+          <p id="reportMessage" class="notice">Open Reports to load academy statistics.</p>
 
           <div class="stats">
-            <div class="stat-card">
-              <p>Total Students</p>
-              <h2 id="reportTotalStudents">0</h2>
-            </div>
-
-            <div class="stat-card">
-              <p>Approved Enrolments</p>
-              <h2 id="reportApprovedStudents">0</h2>
-            </div>
-
-            <div class="stat-card">
-              <p>Pending Enrolments</p>
-              <h2 id="reportPendingStudents">0</h2>
-            </div>
-
-            <div class="stat-card">
-              <p>Rejected Enrolments</p>
-              <h2 id="reportRejectedStudents">0</h2>
-            </div>
+            <div class="stat-card"><p>Total Students</p><h2 id="reportTotalStudents">0</h2></div>
+            <div class="stat-card"><p>Approved Enrolments</p><h2 id="reportApprovedStudents">0</h2></div>
+            <div class="stat-card"><p>Pending Enrolments</p><h2 id="reportPendingStudents">0</h2></div>
+            <div class="stat-card"><p>Rejected Enrolments</p><h2 id="reportRejectedStudents">0</h2></div>
           </div>
         </div>
 
         <div class="panel">
           <h2>Course Performance</h2>
-          <p class="notice">
-            Assignment averages are calculated from submissions that have received a valid mark out of 100.
-          </p>
+          <p class="notice">Assignment averages are calculated from submissions that have received a valid mark out of 100.</p>
 
           <div class="table-wrap">
             <table class="student-table">
@@ -828,31 +808,13 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 
         <div class="panel">
           <h2>Financial Summary</h2>
-
-          <p class="notice">
-            These figures are estimates based on each course's listed fee and student payment status. They are not confirmed transaction totals or actual Mobile Money receipts.
-          </p>
+          <p class="notice">These figures are estimates based on each course's listed fee and student payment status. They are not confirmed transaction totals or actual Mobile Money receipts.</p>
 
           <div class="stats">
-            <div class="stat-card">
-              <p>Verified Course-fee Estimate</p>
-              <h2 id="reportVerifiedValue">UGX 0</h2>
-            </div>
-
-            <div class="stat-card">
-              <p>Unverified Course-fee Estimate</p>
-              <h2 id="reportPendingValue">UGX 0</h2>
-            </div>
-
-            <div class="stat-card">
-              <p>Verified Students</p>
-              <h2 id="reportVerifiedCount">0</h2>
-            </div>
-
-            <div class="stat-card">
-              <p>Unverified Students</p>
-              <h2 id="reportUnverifiedCount">0</h2>
-            </div>
+            <div class="stat-card"><p>Verified Course-fee Estimate</p><h2 id="reportVerifiedValue">UGX 0</h2></div>
+            <div class="stat-card"><p>Unverified Course-fee Estimate</p><h2 id="reportPendingValue">UGX 0</h2></div>
+            <div class="stat-card"><p>Verified Students</p><h2 id="reportVerifiedCount">0</h2></div>
+            <div class="stat-card"><p>Unverified Students</p><h2 id="reportUnverifiedCount">0</h2></div>
           </div>
         </div>
       </section>
@@ -861,10 +823,56 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       <section class="section" id="announcements">
         <div class="heading">
           <h1>Announcements</h1>
-          <p>Communicate with students.</p>
+          <p>Create and manage important messages for your students.</p>
         </div>
+
         <div class="panel">
-          <p class="notice">Publish new course announcements, lesson updates and important academy notices.</p>
+          <h2 id="announcementFormTitle">Create Announcement</h2>
+
+          <form id="announcementForm">
+            <label>Announcement Title</label>
+            <input
+              id="announcementTitle"
+              maxlength="150"
+              required
+              placeholder="e.g. Important Academy Update">
+
+            <label>Announcement Message</label>
+            <textarea
+              id="announcementMessage"
+              maxlength="3000"
+              required
+              placeholder="Write your announcement here..."></textarea>
+
+            <label>Send To</label>
+            <select id="announcementCourse" required>
+              <option value="all">All Students</option>
+            </select>
+
+            <label class="publish-label">
+              <input id="announcementPublished" type="checkbox">
+              Publish this announcement
+            </label>
+
+            <button class="primary" id="saveAnnouncementBtn" type="submit">
+              Save Announcement
+            </button>
+
+            <button class="secondary" id="clearAnnouncementBtn" type="button">
+              Clear Form
+            </button>
+          </form>
+
+          <p id="announcementStatus"></p>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h2>All Announcements</h2>
+            <button class="primary" id="refreshAnnouncements">Refresh</button>
+          </div>
+
+          <div id="announcementList">Open this section to load announcements.</div>
         </div>
       </section>
 
@@ -924,6 +932,10 @@ const assignmentMessage = document.getElementById("assignmentMessage");
 const submissionList = document.getElementById("submissionList");
 const submissionMessage = document.getElementById("submissionMessage");
 
+const announcementForm = document.getElementById("announcementForm");
+const announcementList = document.getElementById("announcementList");
+const announcementStatus = document.getElementById("announcementStatus");
+
 const sidebar = document.querySelector(".sidebar");
 const menuToggle = document.getElementById("menuToggle");
 const menuOverlay = document.getElementById("menuOverlay");
@@ -932,6 +944,7 @@ let currentCourseId = null;
 let currentLessonId = null;
 let currentLiveClassId = null;
 let currentAssignmentId = null;
+let currentAnnouncementId = null;
 let selectedSubmissionAssignmentId = null;
 let adminReady = false;
 
@@ -983,6 +996,11 @@ function assignmentNotice(text, color = "green") {
   assignmentMessage.style.color = color;
 }
 
+function announcementNotice(text, color = "green") {
+  announcementStatus.textContent = text;
+  announcementStatus.style.color = color;
+}
+
 function clearForm() {
   form.reset();
   currentCourseId = null;
@@ -994,32 +1012,37 @@ function clearForm() {
 function clearLessonForm() {
   lessonForm.reset();
   currentLessonId = null;
-
   document.getElementById("lessonOrder").value = 1;
   document.getElementById("lessonFormTitle").textContent = "Create New Lesson";
   document.getElementById("saveLessonBtn").textContent = "Save Lesson";
-
   lessonNotice("");
 }
 
 function clearLiveClassForm() {
   liveClassForm.reset();
   currentLiveClassId = null;
-
   document.getElementById("liveFormTitle").textContent = "Schedule a Live Class";
   document.getElementById("saveLiveClassBtn").textContent = "Schedule Live Class";
-
   liveNotice("");
 }
 
 function clearAssignmentForm() {
   assignmentForm.reset();
   currentAssignmentId = null;
-
   document.getElementById("assignmentFormTitle").textContent = "Create New Assignment";
   document.getElementById("saveAssignmentBtn").textContent = "Save Assignment";
-
   assignmentNotice("");
+}
+
+function clearAnnouncementForm() {
+  announcementForm.reset();
+  currentAnnouncementId = null;
+
+  document.getElementById("announcementCourse").value = "all";
+  document.getElementById("announcementFormTitle").textContent = "Create Announcement";
+  document.getElementById("saveAnnouncementBtn").textContent = "Save Announcement";
+
+  announcementNotice("");
 }
 
 /* NAVIGATION */
@@ -1050,6 +1073,7 @@ function showSection(sectionId) {
   if (sectionId === "liveClasses") prepareLiveClasses();
   if (sectionId === "assignments") prepareAssignments();
   if (sectionId === "reports") loadReports();
+  if (sectionId === "announcements") prepareAnnouncements();
 }
 
 document.querySelectorAll(".nav-btn").forEach(button => {
@@ -1666,11 +1690,8 @@ lessonForm.addEventListener("submit", async event => {
   }
 });
 
-document.getElementById("clearLessonBtn")
-  .addEventListener("click", clearLessonForm);
-
-document.getElementById("refreshLessons")
-  .addEventListener("click", prepareLessons);
+document.getElementById("clearLessonBtn").addEventListener("click", clearLessonForm);
+document.getElementById("refreshLessons").addEventListener("click", prepareLessons);
 
 /* LIVE CLASS MANAGEMENT */
 
@@ -1719,8 +1740,7 @@ async function loadLiveClasses() {
     const courseMap = {};
 
     courseSnapshot.forEach(courseDoc => {
-      courseMap[courseDoc.id] =
-        courseDoc.data().title || "Unknown course";
+      courseMap[courseDoc.id] = courseDoc.data().title || "Unknown course";
     });
 
     const classes = classSnapshot.docs.map(classDoc => ({
@@ -1744,22 +1764,13 @@ async function loadLiveClasses() {
       card.className = "course-item";
 
       addText(card, "h3", item.title || "Untitled class");
-
-      addText(
-        card,
-        "p",
-        "Course: " + (courseMap[item.courseId] || "Unknown course")
-      );
-
+      addText(card, "p", "Course: " + (courseMap[item.courseId] || "Unknown course"));
       addText(card, "p", item.description || "");
 
-      const date = item.scheduledAt?.toDate
-        ? item.scheduledAt.toDate()
-        : null;
+      const date = item.scheduledAt?.toDate ? item.scheduledAt.toDate() : null;
 
       if (date) {
         addText(card, "p", "Date: " + date.toLocaleDateString("en-UG"));
-
         addText(card, "p", "Time: " + date.toLocaleTimeString("en-UG", {
           hour: "2-digit",
           minute: "2-digit"
@@ -1925,11 +1936,8 @@ liveClassForm.addEventListener("submit", async event => {
   }
 });
 
-document.getElementById("clearLiveClassBtn")
-  .addEventListener("click", clearLiveClassForm);
-
-document.getElementById("refreshLiveClasses")
-  .addEventListener("click", prepareLiveClasses);
+document.getElementById("clearLiveClassBtn").addEventListener("click", clearLiveClassForm);
+document.getElementById("refreshLiveClasses").addEventListener("click", prepareLiveClasses);
 
 /* ASSIGNMENT MANAGEMENT */
 
@@ -1964,8 +1972,7 @@ async function prepareAssignments() {
     await loadAssignments();
   } catch (error) {
     console.error(error);
-    assignmentList.textContent =
-      "Unable to load assignments. Check Firestore permissions.";
+    assignmentList.textContent = "Unable to load assignments. Check Firestore permissions.";
   }
 }
 
@@ -2030,13 +2037,7 @@ async function loadAssignments() {
       card.className = "course-item";
 
       addText(card, "h3", assignment.title || "Untitled assignment");
-
-      addText(
-        card,
-        "p",
-        "Course: " + (courseMap[assignment.courseId] || "Unknown course")
-      );
-
+      addText(card, "p", "Course: " + (courseMap[assignment.courseId] || "Unknown course"));
       addText(card, "p", assignment.description || "");
       addText(card, "p", "Due date: " + formatDate(assignment.dueAt));
 
@@ -2069,17 +2070,12 @@ async function loadAssignments() {
 
         document.getElementById("assignmentCourse").value = assignment.courseId || "";
         document.getElementById("assignmentTitle").value = assignment.title || "";
-        document.getElementById("assignmentDescription").value =
-          assignment.description || "";
-        document.getElementById("assignmentDueDate").value =
-          dateInputValue(assignment.dueAt);
-        document.getElementById("assignmentPublished").checked =
-          assignment.published === true;
+        document.getElementById("assignmentDescription").value = assignment.description || "";
+        document.getElementById("assignmentDueDate").value = dateInputValue(assignment.dueAt);
+        document.getElementById("assignmentPublished").checked = assignment.published === true;
 
-        document.getElementById("assignmentFormTitle").textContent =
-          "Edit Assignment";
-        document.getElementById("saveAssignmentBtn").textContent =
-          "Update Assignment";
+        document.getElementById("assignmentFormTitle").textContent = "Edit Assignment";
+        document.getElementById("saveAssignmentBtn").textContent = "Update Assignment";
 
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -2089,9 +2085,7 @@ async function loadAssignments() {
       deleteButton.textContent = "Delete";
 
       deleteButton.addEventListener("click", async () => {
-        if (!confirm("Delete this assignment? Existing student submissions will not be deleted.")) {
-          return;
-        }
+        if (!confirm("Delete this assignment? Existing student submissions will not be deleted.")) return;
 
         try {
           await deleteDoc(doc(db, "assignments", assignment.id));
@@ -2099,8 +2093,7 @@ async function loadAssignments() {
           if (selectedSubmissionAssignmentId === assignment.id) {
             selectedSubmissionAssignmentId = null;
             submissionList.replaceChildren();
-            submissionMessage.textContent =
-              "The selected assignment has been deleted.";
+            submissionMessage.textContent = "The selected assignment has been deleted.";
           }
 
           await loadAssignments();
@@ -2118,8 +2111,7 @@ async function loadAssignments() {
 
   } catch (error) {
     console.error(error);
-    assignmentList.textContent =
-      "Unable to load assignments. Check Firestore permissions.";
+    assignmentList.textContent = "Unable to load assignments. Check Firestore permissions.";
   }
 }
 
@@ -2160,19 +2152,13 @@ assignmentForm.addEventListener("submit", async event => {
 
   try {
     if (currentAssignmentId) {
-      await updateDoc(
-        doc(db, "assignments", currentAssignmentId),
-        assignmentData
-      );
-
+      await updateDoc(doc(db, "assignments", currentAssignmentId), assignmentData);
       assignmentNotice("Assignment updated successfully.");
-
     } else {
       await addDoc(collection(db, "assignments"), {
         ...assignmentData,
         createdAt: serverTimestamp()
       });
-
       assignmentNotice("Assignment created successfully.");
     }
 
@@ -2181,10 +2167,7 @@ assignmentForm.addEventListener("submit", async event => {
 
   } catch (error) {
     console.error(error);
-    assignmentNotice(
-      "Unable to save assignment. Check Firestore security rules.",
-      "red"
-    );
+    assignmentNotice("Unable to save assignment. Check Firestore security rules.", "red");
   } finally {
     saveButton.disabled = false;
   }
@@ -2195,9 +2178,7 @@ async function loadSubmissions(assignmentId) {
   submissionMessage.textContent = "Loading student submissions...";
 
   try {
-    const snapshot = await getDocs(
-      collection(db, "assignmentSubmissions")
-    );
+    const snapshot = await getDocs(collection(db, "assignmentSubmissions"));
 
     const submissions = snapshot.docs
       .map(submissionDoc => ({
@@ -2213,13 +2194,11 @@ async function loadSubmissions(assignmentId) {
     });
 
     if (!submissions.length) {
-      submissionMessage.textContent =
-        "No students have submitted this assignment yet.";
+      submissionMessage.textContent = "No students have submitted this assignment yet.";
       return;
     }
 
-    submissionMessage.textContent =
-      submissions.length + " submission(s) found.";
+    submissionMessage.textContent = submissions.length + " submission(s) found.";
 
     submissions.forEach(submission => {
       const card = document.createElement("div");
@@ -2228,7 +2207,6 @@ async function loadSubmissions(assignmentId) {
       addText(card, "h3", submission.studentName || "Student submission");
       addText(card, "p", "Email: " + (submission.studentEmail || "Not provided"));
       addText(card, "p", "Submitted: " + formatDate(submission.submittedAt));
-
       addText(card, "p", "Student's answer:");
 
       const answer = document.createElement("div");
@@ -2264,10 +2242,8 @@ async function loadSubmissions(assignmentId) {
       gradeInput.max = "100";
       gradeInput.step = "1";
       gradeInput.placeholder = "Enter mark out of 100";
-      gradeInput.value =
-        submission.grade !== undefined && submission.grade !== null
-          ? submission.grade
-          : "";
+      gradeInput.value = submission.grade !== undefined && submission.grade !== null
+        ? submission.grade : "";
       card.appendChild(gradeInput);
 
       const feedbackLabel = document.createElement("label");
@@ -2293,11 +2269,7 @@ async function loadSubmissions(assignmentId) {
         if (gradeText !== "") {
           grade = Number(gradeText);
 
-          if (
-            !Number.isInteger(grade) ||
-            grade < 0 ||
-            grade > 100
-          ) {
+          if (!Number.isInteger(grade) || grade < 0 || grade > 100) {
             alert("Enter a whole-number mark between 0 and 100.");
             return;
           }
@@ -2311,17 +2283,13 @@ async function loadSubmissions(assignmentId) {
         saveReviewButton.disabled = true;
 
         try {
-          await updateDoc(
-            doc(db, "assignmentSubmissions", submission.id),
-            {
-              grade,
-              feedback,
-              reviewedAt: serverTimestamp()
-            }
-          );
+          await updateDoc(doc(db, "assignmentSubmissions", submission.id), {
+            grade,
+            feedback,
+            reviewedAt: serverTimestamp()
+          });
 
-          submissionMessage.textContent =
-            "Mark and feedback saved successfully.";
+          submissionMessage.textContent = "Mark and feedback saved successfully.";
 
         } catch (error) {
           console.error(error);
@@ -2337,16 +2305,12 @@ async function loadSubmissions(assignmentId) {
 
   } catch (error) {
     console.error(error);
-    submissionMessage.textContent =
-      "Unable to load submissions. Firestore rules may need updating.";
+    submissionMessage.textContent = "Unable to load submissions. Firestore rules may need updating.";
   }
 }
 
-document.getElementById("clearAssignmentBtn")
-  .addEventListener("click", clearAssignmentForm);
-
-document.getElementById("refreshAssignments")
-  .addEventListener("click", prepareAssignments);
+document.getElementById("clearAssignmentBtn").addEventListener("click", clearAssignmentForm);
+document.getElementById("refreshAssignments").addEventListener("click", prepareAssignments);
 
 /* REPORTS AND ANALYTICS */
 
@@ -2362,9 +2326,7 @@ function normalizeCourseTitle(value) {
 function resolveReportCourse(courseId, courseById, courseByTitle) {
   const id = String(courseId || "");
 
-  if (courseById[id]) {
-    return courseById[id];
-  }
+  if (courseById[id]) return courseById[id];
 
   const title = courseNames[id] || id;
   return courseByTitle[normalizeCourseTitle(title)] || null;
@@ -2439,10 +2401,8 @@ async function loadReports() {
     let approved = 0;
     let pending = 0;
     let rejected = 0;
-
     let verifiedCount = 0;
     let unverifiedCount = 0;
-
     let verifiedValue = 0;
     let unverifiedValue = 0;
 
@@ -2506,36 +2466,20 @@ async function loadReports() {
       }
     });
 
-    document.getElementById("reportTotalStudents").textContent =
-      students.length;
-
-    document.getElementById("reportApprovedStudents").textContent =
-      approved;
-
-    document.getElementById("reportPendingStudents").textContent =
-      pending;
-
-    document.getElementById("reportRejectedStudents").textContent =
-      rejected;
-
-    document.getElementById("reportVerifiedValue").textContent =
-      formatUGX(verifiedValue);
-
-    document.getElementById("reportPendingValue").textContent =
-      formatUGX(unverifiedValue);
-
-    document.getElementById("reportVerifiedCount").textContent =
-      verifiedCount;
-
-    document.getElementById("reportUnverifiedCount").textContent =
-      unverifiedCount;
+    document.getElementById("reportTotalStudents").textContent = students.length;
+    document.getElementById("reportApprovedStudents").textContent = approved;
+    document.getElementById("reportPendingStudents").textContent = pending;
+    document.getElementById("reportRejectedStudents").textContent = rejected;
+    document.getElementById("reportVerifiedValue").textContent = formatUGX(verifiedValue);
+    document.getElementById("reportPendingValue").textContent = formatUGX(unverifiedValue);
+    document.getElementById("reportVerifiedCount").textContent = verifiedCount;
+    document.getElementById("reportUnverifiedCount").textContent = unverifiedCount;
 
     courseReportList.replaceChildren();
 
     if (!courses.length) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-
       cell.colSpan = 5;
       cell.textContent = "No courses found.";
       row.appendChild(cell);
@@ -2581,8 +2525,253 @@ async function loadReports() {
   }
 }
 
-document.getElementById("refreshReports")
-  .addEventListener("click", loadReports);
+document.getElementById("refreshReports").addEventListener("click", loadReports);
+
+/* ANNOUNCEMENT MANAGEMENT */
+
+async function loadAnnouncementCourses() {
+  const select = document.getElementById("announcementCourse");
+
+  select.replaceChildren();
+
+  const allOption = document.createElement("option");
+  allOption.value = "all";
+  allOption.textContent = "All Students";
+  select.appendChild(allOption);
+
+  const snapshot = await getDocs(collection(db, "courses"));
+
+  snapshot.forEach(courseDoc => {
+    const course = courseDoc.data();
+
+    const option = document.createElement("option");
+    option.value = courseDoc.id;
+    option.textContent = course.title || "Untitled course";
+
+    select.appendChild(option);
+  });
+}
+
+async function prepareAnnouncements() {
+  if (!adminReady) return;
+
+  announcementList.textContent = "Loading announcements...";
+
+  try {
+    await loadAnnouncementCourses();
+    await loadAnnouncements();
+  } catch (error) {
+    console.error("Announcement preparation error:", error);
+    announcementList.textContent =
+      "Unable to load announcements or course options. Check Firestore permissions.";
+  }
+}
+
+async function loadAnnouncements() {
+  announcementList.textContent = "Loading announcements...";
+  announcementList.replaceChildren();
+
+  try {
+    const [announcementSnapshot, courseSnapshot] = await Promise.all([
+      getDocs(collection(db, "announcements")),
+      getDocs(collection(db, "courses"))
+    ]);
+
+    const courseMap = {};
+
+    courseSnapshot.forEach(courseDoc => {
+      courseMap[courseDoc.id] =
+        courseDoc.data().title || "Untitled course";
+    });
+
+    const announcements = announcementSnapshot.docs.map(announcementDoc => ({
+      id: announcementDoc.id,
+      ...announcementDoc.data()
+    }));
+
+    announcements.sort((a, b) => {
+      const aTime = a.createdAt?.toMillis?.() || 0;
+      const bTime = b.createdAt?.toMillis?.() || 0;
+      return bTime - aTime;
+    });
+
+    if (!announcements.length) {
+      announcementList.textContent = "No announcements have been created yet.";
+      return;
+    }
+
+    announcements.forEach(announcement => {
+      const card = document.createElement("div");
+      card.className = "course-item";
+
+      addText(card, "h3", announcement.title || "Untitled announcement");
+      addText(card, "p", announcement.message || "");
+
+      const audience = announcement.courseId === "all"
+        ? "All Students"
+        : (courseMap[announcement.courseId] || "Course no longer available");
+
+      addText(card, "p", "Audience: " + audience);
+      addText(card, "p", "Created: " + formatDate(announcement.createdAt));
+
+      addText(
+        card,
+        "span",
+        announcement.published === true ? "Published" : "Unpublished",
+        announcement.published === true
+          ? "course-status"
+          : "course-status unpublished"
+      );
+
+      const editButton = document.createElement("button");
+      editButton.className = "secondary";
+      editButton.textContent = "Edit";
+
+      editButton.addEventListener("click", () => {
+        currentAnnouncementId = announcement.id;
+
+        document.getElementById("announcementTitle").value =
+          announcement.title || "";
+
+        document.getElementById("announcementMessage").value =
+          announcement.message || "";
+
+        document.getElementById("announcementCourse").value =
+          announcement.courseId || "all";
+
+        document.getElementById("announcementPublished").checked =
+          announcement.published === true;
+
+        document.getElementById("announcementFormTitle").textContent =
+          "Edit Announcement";
+
+        document.getElementById("saveAnnouncementBtn").textContent =
+          "Update Announcement";
+
+        announcementNotice("You are editing this announcement.");
+        document.getElementById("announcementForm").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "danger";
+      deleteButton.textContent = "Delete";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm("Are you sure you want to delete this announcement?")) {
+          return;
+        }
+
+        deleteButton.disabled = true;
+
+        try {
+          await deleteDoc(doc(db, "announcements", announcement.id));
+
+          if (currentAnnouncementId === announcement.id) {
+            clearAnnouncementForm();
+          }
+
+          announcementNotice("Announcement deleted successfully.");
+          await loadAnnouncements();
+
+        } catch (error) {
+          console.error(error);
+          announcementNotice(
+            "Unable to delete announcement. Check Firestore security rules.",
+            "red"
+          );
+          deleteButton.disabled = false;
+        }
+      });
+
+      card.append(editButton, deleteButton);
+      announcementList.appendChild(card);
+    });
+
+  } catch (error) {
+    console.error("Load announcements error:", error);
+    announcementList.textContent =
+      "Unable to load announcements. Check Firestore permissions and rules.";
+  }
+}
+
+announcementForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!adminReady) return;
+
+  const title = document.getElementById("announcementTitle").value.trim();
+  const announcementText =
+    document.getElementById("announcementMessage").value.trim();
+
+  const courseId =
+    document.getElementById("announcementCourse").value;
+
+  const published =
+    document.getElementById("announcementPublished").checked;
+
+  if (!title || !announcementText || !courseId) {
+    announcementNotice("Please complete all announcement fields.", "red");
+    return;
+  }
+
+  if (title.length > 150 || announcementText.length > 3000) {
+    announcementNotice("The title or message is too long.", "red");
+    return;
+  }
+
+  const announcementData = {
+    title,
+    message: announcementText,
+    courseId,
+    published,
+    updatedAt: serverTimestamp()
+  };
+
+  const saveButton = document.getElementById("saveAnnouncementBtn");
+  saveButton.disabled = true;
+
+  try {
+    if (currentAnnouncementId) {
+      await updateDoc(
+        doc(db, "announcements", currentAnnouncementId),
+        announcementData
+      );
+
+      announcementNotice("Announcement updated successfully.");
+
+    } else {
+      await addDoc(collection(db, "announcements"), {
+        ...announcementData,
+        createdAt: serverTimestamp()
+      });
+
+      announcementNotice("Announcement created successfully.");
+    }
+
+    clearAnnouncementForm();
+    announcementNotice("Announcement saved successfully.");
+    await loadAnnouncements();
+
+  } catch (error) {
+    console.error("Save announcement error:", error);
+
+    announcementNotice(
+      "Unable to save announcement. Check Firestore security rules.",
+      "red"
+    );
+  } finally {
+    saveButton.disabled = false;
+  }
+});
+
+document.getElementById("clearAnnouncementBtn")
+  .addEventListener("click", clearAnnouncementForm);
+
+document.getElementById("refreshAnnouncements")
+  .addEventListener("click", prepareAnnouncements);
 
 /* REFRESH BUTTONS */
 
