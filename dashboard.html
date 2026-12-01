@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard | Digital Skills Academy</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5fb;
+      color: #172b4d;
+    }
+
+    header {
+      background: #0b2454;
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h2 { margin: 0; }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #logoutBtn {
+      background: white;
+      color: #0b2454;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 0 18px;
+    }
+
+    .welcome, .card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+    }
+
+    .welcome h1 { color: #123d80; }
+
+    .course {
+      border-left: 5px solid #1559bd;
+      padding: 15px;
+      background: #f5f8fd;
+      border-radius: 7px;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 20px;
+      background: #fff2cc;
+      color: #805b00;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .muted { color: #667085; }
+
+    #message {
+      color: #b42318;
+      margin-top: 15px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #667085;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>Digital Skills Academy</h2>
+  <button id="logoutBtn">Logout</button>
+</header>
+
+<main>
+
+  <section class="welcome">
+    <h1 id="welcomeText">Welcome, Student!</h1>
+    <p class="muted">
+      Welcome to your personal learning dashboard.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>My Course</h2>
+    <div id="courseDetails" class="course">
+      Loading your course details...
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Enrolment Status</h2>
+    <span class="status">Awaiting approval</span>
+    <p class="muted">
+      Your learning access will be activated after your
+      enrolment and payment have been verified.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>My Lessons</h2>
+    <p class="muted">
+      Your lessons will appear here once your enrolment
+      has been approved.
+    </p>
+  </section>
+
+  <p id="message"></p>
+
+</main>
+
+<footer>
+  © 2026 Digital Skills Academy
+</footer>
+
+<script type="module">
+  import { auth, db } from "./firebase.js";
+
+  import {
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+  import {
+    doc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const welcomeText = document.getElementById("welcomeText");
+  const courseDetails = document.getElementById("courseDetails");
+  const message = document.getElementById("message");
+
+  const courses = {
+    "smartphone": {
+      name: "Smartphone & Internet Skills",
+      duration: "2 days",
+      fee: "UGX 15,000"
+    },
+    "ai": {
+      name: "ChatGPT & AI Basics",
+      duration: "2 days",
+      fee: "UGX 20,000"
+    },
+    "canva": {
+      name: "Canva Graphic Design",
+      duration: "3 days",
+      fee: "UGX 25,000"
+    },
+    "office": {
+      name: "Digital Office Skills",
+      duration: "3 days",
+      fee: "UGX 25,000"
+    },
+    "social-media": {
+      name: "Social Media Content",
+      duration: "3 days",
+      fee: "UGX 25,000"
+    },
+    "html-css": {
+      name: "HTML & CSS Basics",
+      duration: "3 days",
+      fee: "UGX 35,000"
+    }
+  };
+
+  onAuthStateChanged(auth, async (user) => {
+
+    if (!user) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    try {
+      const studentRef = doc(db, "students", user.uid);
+      const studentSnap = await getDoc(studentRef);
+
+      if (!studentSnap.exists()) {
+        message.textContent =
+          "Your student record could not be found. Please contact the academy administrator.";
+        courseDetails.textContent = "No course record available.";
+        return;
+      }
+
+      const student = studentSnap.data();
+
+      welcomeText.textContent =
+        "Welcome, " + student.name + "!";
+
+      const course = courses[student.courseId];
+
+      if (course) {
+        courseDetails.innerHTML = `
+          <h3>${course.name}</h3>
+          <p>Duration: ${course.duration}</p>
+          <p>Course Fee: ${course.fee}</p>
+        `;
+      } else {
+        courseDetails.textContent =
+          "Your selected course could not be identified.";
+      }
+
+    } catch (error) {
+      message.textContent =
+        "Unable to load your details. Please try again later.";
+    }
+
+  });
+
+  document.getElementById("logoutBtn")
+    .addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "login.html";
+    });
+</script>
+
+</body>
+</html>
