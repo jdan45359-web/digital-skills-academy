@@ -149,7 +149,7 @@ body {
 
 .panel h2 { margin-top: 0; }
 
-input, textarea {
+input, textarea, select {
   width: 100%;
   padding: 12px;
   border: 1px solid #d5deea;
@@ -157,6 +157,7 @@ input, textarea {
   margin: 7px 0 16px;
   font-size: 15px;
   font-family: inherit;
+  background: white;
 }
 
 textarea { min-height: 90px; resize: vertical; }
@@ -192,6 +193,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   padding: 17px;
   border-radius: 9px;
   margin: 12px 0;
+  overflow-wrap: anywhere;
 }
 
 .course-item h3 { margin: 0 0 9px; color: #123d80; }
@@ -207,7 +209,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   font-weight: bold;
 }
 
-.unpublished, .pending {
+.unpublished, .pending, .unverified {
   background: #fff2cc;
   color: #805b00;
 }
@@ -215,11 +217,6 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 .rejected {
   background: #fee4e2;
   color: #b42318;
-}
-
-.unverified {
-  background: #fff2cc;
-  color: #805b00;
 }
 
 .notice {
@@ -230,7 +227,8 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   line-height: 1.6;
 }
 
-#message, #studentMessage, #enrolmentMessage, #paymentMessage {
+#message, #studentMessage, #enrolmentMessage,
+#paymentMessage, #lessonMessage {
   font-weight: bold;
   margin-top: 12px;
   font-size: 14px;
@@ -272,8 +270,16 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 
 .menu-overlay { display: none; }
 
+.lesson-link {
+  display: inline-block;
+  color: #1559bd;
+  margin: 5px 10px 5px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 800px) {
-  .layout { display: flex; width: 100%; min-height: 100vh; overflow-x: hidden; }
+  .layout { width: 100%; min-height: 100vh; overflow-x: hidden; }
 
   .sidebar {
     position: fixed;
@@ -290,8 +296,6 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   }
 
   .sidebar.open { transform: translateX(0); }
-  .nav-title, .nav-list { display: block; }
-  .nav-btn { display: block; width: 100%; text-align: left; }
 
   .main { width: 100%; min-width: 0; }
 
@@ -392,11 +396,12 @@ button:disabled { opacity: .6; cursor: not-allowed; }
           <button class="secondary" data-go="students">View Students</button>
           <button class="secondary" data-go="enrolments">Review Enrolments</button>
           <button class="secondary" data-go="payments">Review Payments</button>
+          <button class="secondary" data-go="lessons">Manage Lessons</button>
         </div>
 
         <div class="panel">
           <h2>Academy Management</h2>
-          <p class="notice">Manage courses, student registrations, enrolment approvals and payment verification from this dashboard.</p>
+          <p class="notice">Manage courses, student registrations, enrolment approvals, payments and learning materials from this dashboard.</p>
         </div>
       </section>
 
@@ -498,8 +503,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
             <button class="primary" id="refreshEnrolments">Refresh</button>
           </div>
 
-          <p class="notice">New registrations are treated as pending. Approving an enrolment does not automatically grant course access. Payment must also be verified.</p>
-
+          <p class="notice">Approving an enrolment does not automatically grant course access. Payment must also be verified.</p>
           <p id="enrolmentMessage">Loading enrolments...</p>
 
           <div class="table-wrap">
@@ -536,8 +540,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
             <button class="primary" id="refreshPayments">Refresh</button>
           </div>
 
-          <p class="notice">Only mark a payment as verified after an authorised person has confirmed that the payment was actually received. Never ask students for passwords, mobile money PINs or card security details.</p>
-
+          <p class="notice">Only mark a payment as verified after an authorised person has confirmed that the payment was actually received.</p>
           <p id="paymentMessage">Loading payment records...</p>
 
           <div class="table-wrap">
@@ -557,12 +560,66 @@ button:disabled { opacity: .6; cursor: not-allowed; }
         </div>
       </section>
 
-      <!-- OTHER SECTIONS -->
+      <!-- LESSON MANAGEMENT -->
       <section class="section" id="lessons">
-        <div class="heading"><h1>Learning Materials</h1><p>Organise course lessons and resources.</p></div>
-        <div class="panel"><p class="notice">Add lessons, videos, downloadable notes and learning resources for each course.</p></div>
+        <div class="heading">
+          <h1>Lesson Management</h1>
+          <p>Create, organise and publish learning materials for your courses.</p>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card"><p>Total Lessons</p><h2 id="totalLessons">0</h2></div>
+          <div class="stat-card"><p>Published Lessons</p><h2 id="publishedLessons">0</h2></div>
+          <div class="stat-card"><p>Unpublished Lessons</p><h2 id="draftLessons">0</h2></div>
+        </div>
+
+        <div class="panel">
+          <h2 id="lessonFormTitle">Create New Lesson</h2>
+
+          <form id="lessonForm">
+
+            <label>Select Course</label>
+            <select id="lessonCourse" required>
+              <option value="">Loading courses...</option>
+            </select>
+
+            <label>Lesson Title</label>
+            <input id="lessonTitle" maxlength="120" required placeholder="e.g. Introduction to Canva">
+
+            <label>Lesson Description</label>
+            <textarea id="lessonDescription" maxlength="2000" required placeholder="Explain what students will learn in this lesson"></textarea>
+
+            <label>Video Lesson Link (Optional)</label>
+            <input id="lessonVideo" type="url" placeholder="https://www.youtube.com/...">
+
+            <label>Learning Notes Link (Optional)</label>
+            <input id="lessonNotes" type="url" placeholder="Link to PDF or learning notes">
+
+            <label>Lesson Order</label>
+            <input id="lessonOrder" type="number" min="1" step="1" value="1" required>
+
+            <label class="publish-label">
+              <input id="lessonPublished" type="checkbox">
+              Publish this lesson
+            </label>
+
+            <button class="primary" id="saveLessonBtn" type="submit">Save Lesson</button>
+            <button class="secondary" id="clearLessonBtn" type="button">Clear Form</button>
+          </form>
+
+          <p id="lessonMessage"></p>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h2>All Learning Materials</h2>
+            <button class="primary" id="refreshLessons">Refresh Lessons</button>
+          </div>
+          <div id="lessonList">Loading lessons...</div>
+        </div>
       </section>
 
+      <!-- OTHER SECTIONS -->
       <section class="section" id="assignments">
         <div class="heading"><h1>Assignments</h1><p>Create and manage student assignments.</p></div>
         <div class="panel"><p class="notice">Assignment instructions, submissions and feedback will be managed here.</p></div>
@@ -605,35 +662,33 @@ const ADMIN_UID = "m3pyvduUEVUvFvubDR9WhE6bSP02";
 
 const adminContent = document.getElementById("adminContent");
 const accessMessage = document.getElementById("accessMessage");
+
 const courseList = document.getElementById("courseList");
 const form = document.getElementById("courseForm");
 const message = document.getElementById("message");
 
 const studentList = document.getElementById("studentList");
 const studentMessage = document.getElementById("studentMessage");
+
 const enrolmentList = document.getElementById("enrolmentList");
 const enrolmentMessage = document.getElementById("enrolmentMessage");
+
 const paymentList = document.getElementById("paymentList");
 const paymentMessage = document.getElementById("paymentMessage");
+
+const lessonForm = document.getElementById("lessonForm");
+const lessonList = document.getElementById("lessonList");
+const lessonMessage = document.getElementById("lessonMessage");
 
 const sidebar = document.querySelector(".sidebar");
 const menuToggle = document.getElementById("menuToggle");
 const menuOverlay = document.getElementById("menuOverlay");
 
-function closeMenu() {
-  sidebar.classList.remove("open");
-  menuOverlay.classList.remove("show");
-}
-
-menuToggle.addEventListener("click", () => {
-  const isOpen = sidebar.classList.toggle("open");
-  menuOverlay.classList.toggle("show", isOpen);
-});
-
-menuOverlay.addEventListener("click", closeMenu);
-
 let currentCourseId = null;
+let currentLessonId = null;
 let adminReady = false;
+
+let courseTitleMap = {};
 
 const courseNames = {
   smartphone: "Smartphone & Internet Skills",
@@ -648,9 +703,26 @@ function courseName(id) {
   return courseNames[id] || id || "Unknown course";
 }
 
+function closeMenu() {
+  sidebar.classList.remove("open");
+  menuOverlay.classList.remove("show");
+}
+
+menuToggle.addEventListener("click", () => {
+  const isOpen = sidebar.classList.toggle("open");
+  menuOverlay.classList.toggle("show", isOpen);
+});
+
+menuOverlay.addEventListener("click", closeMenu);
+
 function showMessage(text, color = "green") {
   message.textContent = text;
   message.style.color = color;
+}
+
+function lessonNotice(text, color = "green") {
+  lessonMessage.textContent = text;
+  lessonMessage.style.color = color;
 }
 
 function clearForm() {
@@ -661,7 +733,19 @@ function clearForm() {
   showMessage("");
 }
 
+function clearLessonForm() {
+  lessonForm.reset();
+  currentLessonId = null;
+
+  document.getElementById("lessonOrder").value = 1;
+  document.getElementById("lessonFormTitle").textContent = "Create New Lesson";
+  document.getElementById("saveLessonBtn").textContent = "Save Lesson";
+
+  lessonNotice("");
+}
+
 /* NAVIGATION */
+
 function showSection(sectionId) {
   document.querySelectorAll(".section").forEach(section => {
     section.classList.toggle("active", section.id === sectionId);
@@ -678,10 +762,14 @@ function showSection(sectionId) {
   document.getElementById("pageTitle").textContent =
     activeButton ? activeButton.textContent.trim() : "Overview";
 
-  if (adminReady) {
-    if (sectionId === "students") loadStudents();
-    if (sectionId === "enrolments") loadEnrolments();
-    if (sectionId === "payments") loadPayments();
+  if (!adminReady) return;
+
+  if (sectionId === "students") loadStudents();
+  if (sectionId === "enrolments") loadEnrolments();
+  if (sectionId === "payments") loadPayments();
+
+  if (sectionId === "lessons") {
+    prepareLessons();
   }
 }
 
@@ -699,7 +787,8 @@ document.querySelectorAll("[data-go]").forEach(button => {
   });
 });
 
-/* SAFE TEXT CREATION */
+/* SAFE TEXT HELPERS */
+
 function addText(parent, tag, text, className = "") {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -718,6 +807,7 @@ function addCell(row, value) {
 function statusLabel(value, fallback) {
   const label = value || fallback;
   const span = document.createElement("span");
+
   span.className = "status";
 
   if (label === "pending") span.classList.add("pending");
@@ -728,7 +818,8 @@ function statusLabel(value, fallback) {
   return span;
 }
 
-/* LOAD COURSES */
+/* COURSE MANAGEMENT */
+
 async function loadCourses() {
   courseList.textContent = "Loading courses...";
 
@@ -817,16 +908,17 @@ async function loadCourses() {
   }
 }
 
-/* GET STUDENT RECORDS */
+/* STUDENT RECORDS */
+
 async function getStudentRecords() {
   const snapshot = await getDocs(collection(db, "students"));
+
   return snapshot.docs.map(studentDoc => ({
     id: studentDoc.id,
     ...studentDoc.data()
   }));
 }
 
-/* LOAD STUDENTS */
 async function loadStudents() {
   studentMessage.textContent = "Loading student records...";
   studentList.replaceChildren();
@@ -863,6 +955,7 @@ async function loadStudents() {
     });
 
     studentMessage.textContent = students.length + " student record(s) found.";
+
   } catch (error) {
     console.error(error);
     studentMessage.textContent = "Unable to load students. Check Firebase permissions.";
@@ -871,7 +964,8 @@ async function loadStudents() {
   }
 }
 
-/* LOAD ENROLMENTS */
+/* ENROLMENTS */
+
 async function loadEnrolments() {
   enrolmentMessage.textContent = "Loading enrolments...";
   enrolmentList.replaceChildren();
@@ -979,7 +1073,8 @@ async function loadEnrolments() {
   }
 }
 
-/* LOAD PAYMENTS */
+/* PAYMENTS */
+
 async function loadPayments() {
   paymentMessage.textContent = "Loading payment records...";
   paymentList.replaceChildren();
@@ -1023,9 +1118,7 @@ async function loadPayments() {
             return;
           }
 
-          if (!confirm("Have you confirmed that this payment was received?")) {
-            return;
-          }
+          if (!confirm("Have you confirmed that this payment was received?")) return;
 
           verifyButton.disabled = true;
 
@@ -1037,6 +1130,7 @@ async function loadPayments() {
             });
 
             await loadPayments();
+
           } catch (error) {
             console.error(error);
             alert("Could not update payment status. Check Firebase rules.");
@@ -1069,12 +1163,244 @@ async function loadPayments() {
   }
 }
 
+/* LESSON MANAGEMENT */
+
+async function loadLessonCourses() {
+  const select = document.getElementById("lessonCourse");
+
+  select.replaceChildren();
+
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent = "Choose a course";
+  select.appendChild(defaultOption);
+
+  courseTitleMap = {};
+
+  const snapshot = await getDocs(collection(db, "courses"));
+
+  snapshot.forEach(courseDoc => {
+    const course = courseDoc.data();
+
+    courseTitleMap[courseDoc.id] = course.title || "Untitled course";
+
+    const option = document.createElement("option");
+    option.value = courseDoc.id;
+    option.textContent = course.title || "Untitled course";
+
+    select.appendChild(option);
+  });
+}
+
+async function prepareLessons() {
+  try {
+    await loadLessonCourses();
+    await loadLessons();
+  } catch (error) {
+    console.error(error);
+    lessonList.textContent = "Unable to load course options. Check Firebase permissions.";
+  }
+}
+
+async function loadLessons() {
+  lessonList.textContent = "Loading lessons...";
+  lessonList.replaceChildren();
+
+  try {
+    const snapshot = await getDocs(collection(db, "lessons"));
+
+    let published = 0;
+    let drafts = 0;
+
+    const lessons = snapshot.docs.map(lessonDoc => ({
+      id: lessonDoc.id,
+      ...lessonDoc.data()
+    }));
+
+    lessons.sort((a, b) => (a.order || 1) - (b.order || 1));
+
+    if (!lessons.length) {
+      lessonList.textContent = "No lessons have been created yet.";
+    }
+
+    lessons.forEach(lesson => {
+      if (lesson.published === true) published++;
+      else drafts++;
+
+      const item = document.createElement("div");
+      item.className = "course-item";
+
+      addText(item, "h3", lesson.title || "Untitled lesson");
+
+      addText(
+        item,
+        "p",
+        "Course: " + (courseTitleMap[lesson.courseId] || "Unknown course")
+      );
+
+      addText(item, "p", lesson.description || "No description provided.");
+      addText(item, "p", "Lesson order: " + (lesson.order || 1));
+
+      if (lesson.videoUrl) {
+        const videoLink = document.createElement("a");
+        videoLink.className = "lesson-link";
+        videoLink.href = lesson.videoUrl;
+        videoLink.target = "_blank";
+        videoLink.rel = "noopener noreferrer";
+        videoLink.textContent = "Open Video";
+        item.appendChild(videoLink);
+      }
+
+      if (lesson.notesUrl) {
+        const notesLink = document.createElement("a");
+        notesLink.className = "lesson-link";
+        notesLink.href = lesson.notesUrl;
+        notesLink.target = "_blank";
+        notesLink.rel = "noopener noreferrer";
+        notesLink.textContent = "Open Learning Notes";
+        item.appendChild(notesLink);
+      }
+
+      addText(
+        item,
+        "span",
+        lesson.published ? "Published" : "Unpublished",
+        lesson.published ? "course-status" : "course-status unpublished"
+      );
+
+      const editButton = document.createElement("button");
+      editButton.className = "secondary";
+      editButton.textContent = "Edit";
+
+      editButton.addEventListener("click", () => {
+        currentLessonId = lesson.id;
+
+        document.getElementById("lessonCourse").value = lesson.courseId || "";
+        document.getElementById("lessonTitle").value = lesson.title || "";
+        document.getElementById("lessonDescription").value = lesson.description || "";
+        document.getElementById("lessonVideo").value = lesson.videoUrl || "";
+        document.getElementById("lessonNotes").value = lesson.notesUrl || "";
+        document.getElementById("lessonOrder").value = lesson.order || 1;
+        document.getElementById("lessonPublished").checked = lesson.published === true;
+
+        document.getElementById("lessonFormTitle").textContent = "Edit Lesson";
+        document.getElementById("saveLessonBtn").textContent = "Update Lesson";
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "danger";
+      deleteButton.textContent = "Delete";
+
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm("Are you sure you want to delete this lesson?")) return;
+
+        try {
+          await deleteDoc(doc(db, "lessons", lesson.id));
+          await loadLessons();
+          lessonNotice("Lesson deleted successfully.");
+        } catch (error) {
+          console.error(error);
+          lessonNotice("Could not delete lesson. Check Firebase rules.", "red");
+        }
+      });
+
+      item.append(editButton, deleteButton);
+      lessonList.appendChild(item);
+    });
+
+    document.getElementById("totalLessons").textContent = lessons.length;
+    document.getElementById("publishedLessons").textContent = published;
+    document.getElementById("draftLessons").textContent = drafts;
+
+  } catch (error) {
+    console.error(error);
+    lessonList.textContent = "Unable to load lessons. Check Firebase rules.";
+  }
+}
+
+lessonForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!adminReady) return;
+
+  const lessonData = {
+    courseId: document.getElementById("lessonCourse").value,
+    title: document.getElementById("lessonTitle").value.trim(),
+    description: document.getElementById("lessonDescription").value.trim(),
+    videoUrl: document.getElementById("lessonVideo").value.trim(),
+    notesUrl: document.getElementById("lessonNotes").value.trim(),
+    order: Number(document.getElementById("lessonOrder").value),
+    published: document.getElementById("lessonPublished").checked,
+    updatedAt: serverTimestamp()
+  };
+
+  if (
+    !lessonData.courseId ||
+    !lessonData.title ||
+    !lessonData.description ||
+    !Number.isInteger(lessonData.order) ||
+    lessonData.order < 1
+  ) {
+    lessonNotice("Complete the required fields correctly.", "red");
+    return;
+  }
+
+  for (const link of [lessonData.videoUrl, lessonData.notesUrl]) {
+    if (link) {
+      try {
+        const parsed = new URL(link);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+          throw new Error("Invalid link protocol");
+        }
+      } catch {
+        lessonNotice("Please enter valid web links beginning with https:// or http://.", "red");
+        return;
+      }
+    }
+  }
+
+  const saveButton = document.getElementById("saveLessonBtn");
+  saveButton.disabled = true;
+
+  try {
+    if (currentLessonId) {
+      await updateDoc(doc(db, "lessons", currentLessonId), lessonData);
+      lessonNotice("Lesson updated successfully.");
+    } else {
+      await addDoc(collection(db, "lessons"), {
+        ...lessonData,
+        createdAt: serverTimestamp()
+      });
+      lessonNotice("Lesson created successfully.");
+    }
+
+    clearLessonForm();
+    await loadLessons();
+
+  } catch (error) {
+    console.error(error);
+    lessonNotice("Unable to save lesson. Check Firebase rules.", "red");
+  } finally {
+    saveButton.disabled = false;
+  }
+});
+
+document.getElementById("clearLessonBtn")
+  .addEventListener("click", clearLessonForm);
+
+document.getElementById("refreshLessons")
+  .addEventListener("click", prepareLessons);
+
 /* REFRESH BUTTONS */
+
 document.getElementById("refreshStudents").addEventListener("click", loadStudents);
 document.getElementById("refreshEnrolments").addEventListener("click", loadEnrolments);
 document.getElementById("refreshPayments").addEventListener("click", loadPayments);
 
 /* SAVE AND UPDATE COURSES */
+
 form.addEventListener("submit", async event => {
   event.preventDefault();
   if (!adminReady) return;
@@ -1132,6 +1458,7 @@ form.addEventListener("submit", async event => {
 document.getElementById("cancelBtn").addEventListener("click", clearForm);
 
 /* ADMIN AUTHENTICATION */
+
 onAuthStateChanged(auth, async user => {
   if (!user) {
     window.location.href = "login.html";
@@ -1154,6 +1481,7 @@ onAuthStateChanged(auth, async user => {
 });
 
 /* LOGOUT */
+
 document.getElementById("logoutBtn").addEventListener("click", async () => {
   await signOut(auth);
   window.location.href = "login.html";
