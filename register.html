@@ -3,58 +3,37 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Registration | Digital Skills Academy</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Registration</title>
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
+* { box-sizing: border-box; }
 body {
   font-family: Arial, sans-serif;
   background: #f2f6fc;
   color: #172b4d;
-  padding: 25px 15px;
+  padding: 20px 12px;
 }
-
 header {
   background: #082653;
   color: white;
-  padding: 20px;
   text-align: center;
+  padding: 22px;
   border-radius: 10px;
-  max-width: 650px;
+  max-width: 600px;
   margin: auto;
 }
-
 .container {
+  max-width: 600px;
+  margin: 22px auto;
+  padding: 24px;
   background: white;
-  max-width: 650px;
-  margin: 25px auto;
-  padding: 25px;
   border-radius: 12px;
-  box-shadow: 0 5px 20px #0000000d;
 }
-
-h2 {
-  margin-bottom: 8px;
-}
-
-.intro {
-  color: #687995;
-  margin-bottom: 25px;
-  font-size: 14px;
-}
-
 label {
   display: block;
-  font-weight: bold;
   margin: 17px 0 7px;
+  font-weight: bold;
 }
-
 input, select {
   width: 100%;
   padding: 13px;
@@ -62,129 +41,185 @@ input, select {
   border-radius: 7px;
   font-size: 15px;
 }
-
 .summary {
   background: #eaf1fb;
-  padding: 18px;
-  border-radius: 8px;
-  margin-top: 22px;
-}
-
-.summary p {
-  margin: 8px 0;
-}
-
-.notice {
-  background: #fff4d9;
-  color: #765000;
-  padding: 13px;
-  border-radius: 7px;
-  font-size: 13px;
+  padding: 15px;
   margin-top: 20px;
+  border-radius: 8px;
 }
-
 button {
   width: 100%;
   padding: 14px;
   margin-top: 20px;
   background: #1559bd;
   color: white;
-  border: none;
+  border: 0;
   border-radius: 7px;
   font-size: 16px;
   font-weight: bold;
 }
-
-button:disabled {
-  opacity: 0.55;
+button:disabled { opacity: .6; }
+#message {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 7px;
+  display: none;
+  overflow-wrap: anywhere;
 }
-
-.back {
-  display: block;
-  text-align: center;
-  margin-top: 20px;
-  color: #1559bd;
-  text-decoration: none;
-}
-
+a { color: #1559bd; }
 </style>
 </head>
-
 <body>
 
 <header>
-  <h1>Digital Skills Academy</h1>
+  <h2>Digital Skills Academy</h2>
   <p>Student Registration</p>
 </header>
 
 <div class="container">
+  <h2>Create Your Student Account</h2>
+  <p>Register and select the course you want to learn.</p>
 
-  <h2>Join Our Academy</h2>
-  <p class="intro">
-    Select a course and prepare to begin your digital learning journey.
-  </p>
+  <form id="registrationForm">
 
-  <form>
+    <label for="name">Full Name</label>
+    <input id="name" required maxlength="80">
 
-    <label for="name">Student Name</label>
-    <input id="name" type="text" placeholder="Enter your full name">
+    <label for="email">Email Address</label>
+    <input id="email" type="email" required>
 
-    <label for="contact">Contact Information</label>
-    <input id="contact" type="text" placeholder="Enter your phone or email">
+    <label for="password">Create Password</label>
+    <input id="password" type="password"
+      minlength="8" required
+      autocomplete="new-password"
+      placeholder="At least 8 characters">
 
-    <label for="course">Choose Your Course</label>
-    <select id="course" onchange="updateCourse()">
-      <option value="">Select a course</option>
-      <option value="15000|2">Smartphone & Internet Skills</option>
-      <option value="20000|2">ChatGPT & AI Basics</option>
-      <option value="25000|3">Canva Graphic Design</option>
-      <option value="25000|3">Digital Office Skills</option>
-      <option value="25000|3">Social Media Content</option>
-      <option value="35000|3">HTML & CSS Basics</option>
+    <label for="course">Select Course</label>
+    <select id="course" required>
+      <option value="">Choose a course</option>
+      <option value="smartphone" data-fee="15000" data-days="2">
+        Smartphone & Internet Skills
+      </option>
+      <option value="ai" data-fee="20000" data-days="2">
+        ChatGPT & AI Basics
+      </option>
+      <option value="canva" data-fee="25000" data-days="3">
+        Canva Graphic Design
+      </option>
+      <option value="office" data-fee="25000" data-days="3">
+        Digital Office Skills
+      </option>
+      <option value="social-media" data-fee="25000" data-days="3">
+        Social Media Content
+      </option>
+      <option value="html-css" data-fee="35000" data-days="3">
+        HTML & CSS Basics
+      </option>
     </select>
 
     <div class="summary">
       <h3>Course Summary</h3>
       <p>Fee: <strong id="fee">Not selected</strong></p>
-      <p>Duration: <strong id="duration">Not selected</strong></p>
+      <p>Duration: <strong id="days">Not selected</strong></p>
     </div>
 
-    <div class="notice">
-      Registration is not yet active. We are setting up secure
-      student accounts and registration storage.
-      Please do not submit real personal information yet.
-    </div>
-
-    <button type="button" disabled>
-      Registration Coming Soon
+    <button id="submitButton" type="submit">
+      Create Account
     </button>
 
+    <div id="message" role="status"></div>
   </form>
 
-  <a class="back" href="index.html">← Back to Home</a>
-
+  <p style="margin-top:20px">
+    <a href="index.html">← Back to Home</a>
+  </p>
 </div>
 
-<script>
-function updateCourse() {
-  const course = document.getElementById("course").value;
-  const fee = document.getElementById("fee");
-  const duration = document.getElementById("duration");
+<script type="module">
+import { auth, db } from "./firebase.js";
 
-  if (!course) {
-    fee.textContent = "Not selected";
-    duration.textContent = "Not selected";
-    return;
+import {
+  createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  doc, setDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const form = document.getElementById("registrationForm");
+const course = document.getElementById("course");
+const message = document.getElementById("message");
+const button = document.getElementById("submitButton");
+
+course.addEventListener("change", () => {
+  const option = course.selectedOptions[0];
+
+  document.getElementById("fee").textContent =
+    option.dataset.fee
+      ? "UGX " + Number(option.dataset.fee).toLocaleString()
+      : "Not selected";
+
+  document.getElementById("days").textContent =
+    option.dataset.days
+      ? option.dataset.days + " days"
+      : "Not selected";
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  button.disabled = true;
+  button.textContent = "Creating account...";
+
+  message.style.display = "none";
+
+  try {
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+    const courseId = course.value;
+
+    if (!name || !courseId || password.length < 8) {
+      throw new Error("Please complete all fields correctly.");
+    }
+
+    const result = await createUserWithEmailAndPassword(
+      auth, email, password
+    );
+
+    await setDoc(doc(db, "students", result.user.uid), {
+      name,
+      email,
+      courseId,
+      createdAt: serverTimestamp()
+    });
+
+    message.textContent =
+      "Your account has been created successfully! Course access will be activated after enrolment and payment verification.";
+
+    message.style.display = "block";
+    message.style.background = "#e2f5eb";
+    message.style.color = "#12633c";
+
+    form.reset();
+    document.getElementById("fee").textContent = "Not selected";
+    document.getElementById("days").textContent = "Not selected";
+
+  } catch (error) {
+    message.textContent = error.code === "auth/email-already-in-use"
+      ? "This email already has an account. Please use another email."
+      : error.message;
+
+    message.style.display = "block";
+    message.style.background = "#fff0f0";
+    message.style.color = "#a32121";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create Account";
   }
-
-  const details = course.split("|");
-
-  fee.textContent = "UGX " +
-    Number(details[0]).toLocaleString("en-US");
-
-  duration.textContent = details[1] + " days";
-}
+});
 </script>
 
 </body>
 </html>
+
