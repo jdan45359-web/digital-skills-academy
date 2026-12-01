@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal | Digital Skills Academy</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5fb;
+      color: #172b4d;
+    }
+
+    header {
+      background: #0b2454;
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+    }
+
+    button {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 7px;
+      background: white;
+      color: #0b2454;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #accessMessage {
+      color: #b42318;
+      font-weight: bold;
+    }
+
+    .muted { color: #667085; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>Academy Admin Portal</h2>
+  <button id="logoutBtn">Logout</button>
+</header>
+
+<main>
+  <section class="card">
+    <h1>Administrator Dashboard</h1>
+    <p class="muted">
+      Manage students, courses, enrolments and learning materials.
+    </p>
+    <p id="accessMessage">Checking administrator access...</p>
+  </section>
+
+  <section class="card" id="adminArea" hidden>
+    <h2>Management Centre</h2>
+    <p>Student management will appear here.</p>
+    <p>Course management will appear here.</p>
+    <p>Payment verification will appear here.</p>
+    <p>Lesson management will appear here.</p>
+  </section>
+</main>
+
+<script type="module">
+  import { auth } from "./firebase.js";
+
+  import {
+    onAuthStateChanged,
+    signOut
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+  const message = document.getElementById("accessMessage");
+  const adminArea = document.getElementById("adminArea");
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      window.location.href = "login.html";
+      return;
+    }
+
+    try {
+      const token = await user.getIdTokenResult(true);
+
+      if (token.claims.admin === true) {
+        message.textContent = "Administrator access verified.";
+        message.style.color = "green";
+        adminArea.hidden = false;
+      } else {
+        message.textContent =
+          "Access denied. This account is not an authorised administrator.";
+        adminArea.hidden = true;
+      }
+    } catch (error) {
+      message.textContent = "Unable to verify administrator access.";
+      adminArea.hidden = true;
+    }
+  });
+
+  document.getElementById("logoutBtn")
+    .addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "login.html";
+    });
+</script>
+
+</body>
+</html>
