@@ -454,13 +454,15 @@ function notice(element, message, error = false) {
   element.style.color = error ? "#b42318" : "#167044";
 }
 
-/*
-  COURSE LOOKUP
+/* COURSE REFERENCE HANDLING */
 
-  Different records may store their course reference using different
-  field names. This function checks the common fields and matches either
-  the Firestore document ID or the course title.
-*/
+function normalizeCourseValue(value) {
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "")
+    .replace(/[^a-z0-9]/g, "");
+}
 
 function getCourseReference(record) {
   if (record === null || record === undefined) return "";
@@ -473,29 +475,42 @@ function getCourseReference(record) {
     "courseId",
     "courseID",
     "course_id",
+    "courseRef",
+    "courseDocumentId",
+    "courseDocumentID",
     "selectedCourseId",
+    "selectedCourseID",
     "selectedCourse",
     "enrolledCourseId",
+    "enrolledCourseID",
     "enrolledCourse",
     "course",
     "courseName",
-    "courseTitle"
+    "courseTitle",
+    "selectedCourseName",
+    "enrolledCourseName"
   ];
 
   for (const field of possibleFields) {
     const value = record[field];
 
-    if (value === null || value === undefined || value === "") continue;
+    if (value === null || value === undefined || value === "") {
+      continue;
+    }
 
     if (typeof value === "object") {
-      return String(
+      const nestedValue =
         value.id ||
         value.courseId ||
         value.courseID ||
+        value.course_id ||
         value.title ||
         value.name ||
-        ""
-      ).trim();
+        value.path ||
+        "";
+
+      if (nestedValue) return String(nestedValue).trim();
+      continue;
     }
 
     return String(value).trim();
@@ -509,7 +524,7 @@ function findCourse(reference) {
 
   if (!value) return null;
 
-  const normalValue = value.toLowerCase();
+  const normalizedValue = normalizeCourseValue(value);
 
   return courses.find(course => {
     const possibleValues = [
@@ -517,13 +532,14 @@ function findCourse(reference) {
       course.title,
       course.name,
       course.courseName,
-      course.courseTitle
+      course.courseTitle,
+      course.course
     ];
 
     return possibleValues.some(item =>
       item !== undefined &&
       item !== null &&
-      String(item).trim().toLowerCase() === normalValue
+      normalizeCourseValue(item) === normalizedValue
     );
   }) || null;
 }
@@ -540,16 +556,40 @@ function courseName(reference) {
       course.name ||
       course.courseName ||
       course.courseTitle ||
+      course.course ||
       "Course title missing";
   }
 
-  // If the saved value is already a readable course title, show it.
   const looksLikeDocumentId = /^[a-zA-Z0-9_-]{15,}$/.test(value);
 
-  if (!looksLikeDocumentId) return value;
+  if (looksLikeDocumentId) {
+    return "Course record not found (" + value + ")";
+  }
 
-  // Show a useful diagnostic instead of hiding the reference as Unknown.
-  return "Course record not found";
+  return value;
+}
+
+function courseMatches(record, course) {
+  const reference = getCourseReference(record);
+
+  if (!reference || !course) return false;
+
+  const normalizedReference = normalizeCourseValue(reference);
+
+  const possibleValues = [
+    course.id,
+    course.title,
+    course.name,
+    course.courseName,
+    course.courseTitle,
+    course.course
+  ];
+
+  return possibleValues.some(value =>
+    value !== undefined &&
+    value !== null &&
+    normalizeCourseValue(value) === normalizedReference
+  );
 }
 
 function suggestion(days) {
@@ -637,10 +677,17 @@ async function loadCourses() {
       ...d.data()
     }));
 
+    console.log("Courses loaded:", courses.map(c => ({
+      documentId: c.id,
+      title: c.title,
+      name: c.name,
+      courseName: c.courseName
+    })));
+
     $("courseList").innerHTML = courses.length
       ? courses.map(c => `
         <div class="record">
-          <h3>${txt(c.title || c.name || c.courseName || "Course title missing")}</h3>
+          <h3>${txt(c.title || c.name || c.courseName || c.courseTitle || "Course title missing")}</h3>
           <p>${txt(c.description)}</p>
           <p>Category: ${txt(c.category || "Not specified")}</p>
           <p>Fee: ${fmt(c.feeUGX)}</p>
@@ -666,7 +713,7 @@ async function loadCourses() {
       select.innerHTML =
         '<option value="">Choose a course</option>' +
         courses.map(c => {
-          const title = c.title || c.name || c.courseName || "Course title missing";
+          const title = c.title || c.name || c.courseName || c.courseTitle || "Course title missing";
           return `<option value="${txt(c.id)}">${txt(title)}</option>`;
         }).join("");
 
@@ -681,7 +728,7 @@ async function loadCourses() {
       announcementCourse.innerHTML =
         '<option value="all">All Students</option>' +
         courses.map(c => {
-          const title = c.title || c.name || c.courseName || "Course title missing";
+          const title = c.title || c.name || c.courseName || c.courseTitle || "Course title missing";
           return `<option value="${txt(c.id)}">${txt(title)}</option>`;
         }).join("");
 
@@ -692,6 +739,7 @@ async function loadCourses() {
   } catch (error) {
     console.error("Course loading error:", error);
     notice($("message"), "Could not load courses: " + error.message, true);
+    throw error;
   }
 }
 
@@ -773,7 +821,7 @@ $("courseList").addEventListener("click", async event => {
 
   if (action === "edit-course") {
     editingCourse = id;
-    $("courseName").value = course.title || course.name || course.courseName || "";
+    $("courseName").value = course.title || course.name || course.courseName || course.courseTitle || "";
     $("description").value = course.description || "";
     $("category").value = course.category || "";
     $("duration").value = course.durationDays || 1;
@@ -1002,11 +1050,18 @@ $("paymentList").addEventListener("click", async event => {
       if (payment.status === "verified") throw new Error("This payment has already been verified.");
       if (payment.status === "rejected") throw new Error("This payment has already been rejected.");
 
-      const paymentCourseId = getCourseReference(payment);
+      const paymentReference = getCourseReference(payment);
+      const matchedPaymentCourse = findCourse(payment);
 
-      if (!payment.studentId || !paymentCourseId) {
+      if (!payment.studentId || !paymentReference) {
         throw new Error("Payment is missing its student or course information.");
       }
+
+      if (!matchedPaymentCourse) {
+        throw new Error("The course saved in this payment does not match any course in the Courses collection. Check the student's and payment's course references.");
+      }
+
+      const paymentCourseId = matchedPaymentCourse.id;
 
       const studentRef = doc(db, "students", payment.studentId);
       const courseRef = doc(db, "courses", paymentCourseId);
@@ -1019,13 +1074,14 @@ $("paymentList").addEventListener("click", async event => {
 
       const student = studentSnap.data();
       const course = courseSnap.data();
-      const studentCourseId = getCourseReference(student);
 
       if (student.enrolmentStatus !== "approved") {
         throw new Error("Approve the student's enrolment before verifying payment.");
       }
 
-      if (studentCourseId !== paymentCourseId) {
+      const matchedStudentCourse = findCourse(student);
+
+      if (!matchedStudentCourse || matchedStudentCourse.id !== paymentCourseId) {
         throw new Error("This payment does not match the student's enrolled course.");
       }
 
@@ -1201,7 +1257,8 @@ $("lessonList").addEventListener("click", async event => {
 
   if (button.dataset.action === "edit-lesson") {
     editingLesson = lesson.id;
-    $("lessonCourse").value = getCourseReference(lesson);
+    const matchedCourse = findCourse(lesson);
+    $("lessonCourse").value = matchedCourse?.id || "";
     $("lessonTitle").value = lesson.title || "";
     $("lessonDescription").value = lesson.description || "";
     $("lessonVideo").value = lesson.videoUrl || "";
@@ -1301,7 +1358,8 @@ $("liveClassList").addEventListener("click", async event => {
 
   if (button.dataset.action === "edit-live") {
     editingLiveClass = item.id;
-    $("liveCourse").value = getCourseReference(item);
+    const matchedCourse = findCourse(item);
+    $("liveCourse").value = matchedCourse?.id || "";
     $("liveTitle").value = item.title || "";
     $("liveDescription").value = item.description || "";
     $("liveDate").value = item.date || "";
@@ -1362,6 +1420,10 @@ $("assignmentForm").addEventListener("submit", async event => {
     updatedAt: serverTimestamp()
   };
 
+  if (!data.courseId) {
+    return notice($("assignmentMessage"), "Select a course.", true);
+  }
+
   try {
     if (editingAssignment) {
       await updateDoc(doc(db, "assignments", editingAssignment), data);
@@ -1401,7 +1463,8 @@ $("assignmentList").addEventListener("click", async event => {
 
   if (button.dataset.action === "edit-assignment") {
     editingAssignment = assignment.id;
-    $("assignmentCourse").value = getCourseReference(assignment);
+    const matchedCourse = findCourse(assignment);
+    $("assignmentCourse").value = matchedCourse?.id || "";
     $("assignmentTitle").value = assignment.title || "";
     $("assignmentDescription").value = assignment.description || "";
     $("assignmentDueDate").value = assignment.dueDate || "";
@@ -1515,10 +1578,10 @@ async function loadReports() {
     const submissionRecords = submissionSnapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
     $("courseReportList").innerHTML = courses.map(c => {
-      const courseStudents = students.filter(s => getCourseReference(s) === c.id);
+      const courseStudents = students.filter(s => courseMatches(s, c));
       const paidStudents = courseStudents.filter(s => Number(s.verifiedPaidAmount || 0) > 0);
 
-      const courseAssignments = assignmentRecords.filter(a => getCourseReference(a) === c.id);
+      const courseAssignments = assignmentRecords.filter(a => courseMatches(a, c));
       const assignmentIds = courseAssignments.map(a => a.id);
 
       const courseSubmissions = submissionRecords.filter(s =>
@@ -1537,7 +1600,7 @@ async function loadReports() {
 
       return `
         <tr>
-          <td>${txt(c.title || c.name || c.courseName || "Course title missing")}</td>
+          <td>${txt(c.title || c.name || c.courseName || c.courseTitle || "Course title missing")}</td>
           <td>${courseStudents.length}</td>
           <td>${paidStudents.length}</td>
           <td>${courseAssignments.length}</td>
@@ -1633,7 +1696,11 @@ $("announcementList").addEventListener("click", async event => {
       editingAnnouncement = button.dataset.id;
       $("announcementTitle").value = announcement.title || "";
       $("announcementMessage").value = announcement.message || "";
-      $("announcementCourse").value = announcement.courseId || "all";
+
+      const matchedCourse = findCourse(announcement);
+      $("announcementCourse").value =
+        announcement.courseId === "all" ? "all" : matchedCourse?.id || "";
+
       $("announcementPublished").checked = !!announcement.published;
       $("announcementFormTitle").textContent = "Edit Announcement";
       showSection("announcements");
@@ -1675,7 +1742,6 @@ onAuthStateChanged(auth, async user => {
   $("pageTitle").textContent = "Overview";
 
   try {
-    // Load courses first so all other sections can translate course IDs.
     await loadCourses();
 
     await loadStudents();
@@ -1706,4 +1772,4 @@ $("logoutBtn").addEventListener("click", async () => {
 </script>
 
 </body>
-</html>
+                                                                            </html>
