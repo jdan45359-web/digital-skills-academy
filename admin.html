@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -323,6 +324,18 @@ element.style.color=error?"#b42318":"#167044";
 
 /* COURSE TITLE RESOLUTION */
 
+/* These names allow the admin panel to recognise the course codes
+   saved in student registration records, even before a course is
+   created in the admin panel. */
+const COURSE_CODE_NAMES={
+smartphone:"Smartphone & Internet Skills",
+ai:"ChatGPT & AI Basics",
+canva:"Canva Graphic Design",
+office:"Digital Office Skills",
+socialmedia:"Social Media Content",
+htmlcss:"HTML & CSS Basics"
+};
+
 function normalizeCourseValue(value){
 return String(value??"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
 }
@@ -384,8 +397,15 @@ return categoryMatches.length===1?categoryMatches[0]:null;
 function courseName(record){
 const reference=getCourseReference(record);
 if(!reference)return "No course selected";
+
+/* Prefer the actual course record when one exists. */
 const matched=findCourse(reference);
 if(matched)return courseTitle(matched);
+
+/* If no admin course record exists yet, use the known registration code. */
+const code=normalizeCourseValue(reference);
+if(COURSE_CODE_NAMES[code])return COURSE_CODE_NAMES[code];
+
 return "Course record not found ("+reference+")";
 }
 
@@ -1089,4 +1109,4 @@ catch(error){alert("Could not log out: "+error.message);}
 });
 </script>
 </body>
-  </html>
+</html>
