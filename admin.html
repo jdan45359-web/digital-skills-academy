@@ -7,9 +7,7 @@
 <title>Admin Portal | Digital Skills Academy</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -116,17 +114,10 @@ body {
   margin: auto;
 }
 
-.section {
-  display: none;
-}
+.section { display: none; }
+.section.active { display: block; }
 
-.section.active {
-  display: block;
-}
-
-.heading {
-  margin-bottom: 22px;
-}
+.heading { margin-bottom: 22px; }
 
 .heading h1 {
   margin: 0 0 8px;
@@ -174,13 +165,10 @@ body {
   border: 1px solid #e8edf5;
 }
 
-.panel h2 {
-  margin-top: 0;
-}
+.panel h2 { margin-top: 0; }
 
-/* COURSE FORM */
-input,
-textarea {
+/* FORMS */
+input, textarea {
   width: 100%;
   padding: 12px;
   border: 1px solid #d5deea;
@@ -212,9 +200,7 @@ label {
   margin: 0;
 }
 
-.primary,
-.secondary,
-.danger {
+.primary, .secondary, .danger {
   border: none;
   border-radius: 7px;
   padding: 11px 15px;
@@ -284,18 +270,42 @@ button:disabled {
   line-height: 1.6;
 }
 
-#message {
+#message, #studentMessage {
   font-weight: bold;
   margin-top: 12px;
   font-size: 14px;
 }
 
-#adminContent,
-#accessMessage {
+#adminContent, #accessMessage {
   display: none;
 }
 
-/* HAMBURGER BUTTON */
+/* STUDENT TABLE */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.student-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.student-table th,
+.student-table td {
+  padding: 13px;
+  border-bottom: 1px solid #e4eaf2;
+  font-size: 13px;
+}
+
+.student-table th {
+  background: #eaf1fb;
+  color: #123d80;
+}
+
+/* HAMBURGER */
 .menu-toggle {
   display: none;
   background: #0b2454;
@@ -307,14 +317,10 @@ button:disabled {
   cursor: pointer;
 }
 
-/* OVERLAY */
-.menu-overlay {
-  display: none;
-}
+.menu-overlay { display: none; }
 
 /* TABLET AND MOBILE */
 @media (max-width: 800px) {
-
   .layout {
     display: flex;
     width: 100%;
@@ -336,18 +342,10 @@ button:disabled {
     padding: 22px 15px;
   }
 
-  .sidebar.open {
-    transform: translateX(0);
-  }
+  .sidebar.open { transform: translateX(0); }
 
-  .nav-title {
-    display: block;
-  }
-
-  .nav-list {
-    display: block;
-    overflow: visible;
-  }
+  .nav-title { display: block; }
+  .nav-list { display: block; overflow: visible; }
 
   .nav-btn {
     display: block;
@@ -372,9 +370,7 @@ button:disabled {
     min-width: 0;
   }
 
-  .topbar h2 {
-    font-size: 17px;
-  }
+  .topbar h2 { font-size: 17px; }
 
   .menu-toggle {
     display: block;
@@ -395,9 +391,7 @@ button:disabled {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .panel {
-    padding: 17px;
-  }
+  .panel { padding: 17px; }
 
   .menu-overlay.show {
     display: block;
@@ -409,22 +403,10 @@ button:disabled {
 }
 
 @media (max-width: 400px) {
-
-  .stats {
-    grid-template-columns: 1fr;
-  }
-
-  .heading h1 {
-    font-size: 21px;
-  }
-
-  .topbar h2 {
-    font-size: 15px;
-  }
-
-  .logout {
-    font-size: 12px;
-  }
+  .stats { grid-template-columns: 1fr; }
+  .heading h1 { font-size: 21px; }
+  .topbar h2 { font-size: 15px; }
+  .logout { font-size: 12px; }
 }
 </style>
 </head>
@@ -485,10 +467,8 @@ button:disabled {
       </button>
 
     </div>
-
   </aside>
 
-  <!-- MOBILE MENU OVERLAY -->
   <div class="menu-overlay" id="menuOverlay"></div>
 
   <div class="main">
@@ -538,6 +518,11 @@ button:disabled {
             <h2 id="draftCourses">0</h2>
           </div>
 
+          <div class="stat-card">
+            <p>Total Students</p>
+            <h2 id="totalStudents">0</h2>
+          </div>
+
         </div>
 
         <div class="panel">
@@ -556,9 +541,8 @@ button:disabled {
           <h2>Academy Management</h2>
           <p>Welcome to your administration centre.</p>
           <p class="notice">
-            Start by creating and publishing courses.
-            Student management, payments and learning
-            materials will be connected in the next stages.
+            Manage courses and monitor student registrations
+            from this dashboard.
           </p>
         </div>
 
@@ -626,18 +610,57 @@ button:disabled {
 
       <!-- STUDENTS -->
       <section class="section" id="students">
+
         <div class="heading">
           <h1>Student Management</h1>
-          <p>Manage academy learners.</p>
+          <p>View registered academy students and their selected courses.</p>
         </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <p>Registered Students</p>
+            <h2 id="studentCount">0</h2>
+          </div>
+        </div>
+
         <div class="panel">
-          <h2>Student Records</h2>
-          <p class="notice">
-            This section will display registered students,
-            their selected courses and enrolment information.
-            Firebase connection is coming next.
+
+          <div style="display:flex;justify-content:space-between;
+          align-items:center;gap:12px;flex-wrap:wrap;">
+
+            <h2>Student Records</h2>
+
+            <button class="primary" id="refreshStudents">
+              Refresh Students
+            </button>
+
+          </div>
+
+          <p id="studentMessage" class="notice">
+            Student records will appear here.
           </p>
+
+          <div class="table-wrap">
+
+            <table class="student-table">
+
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Selected Course</th>
+                  <th>Registration Date</th>
+                </tr>
+              </thead>
+
+              <tbody id="studentList"></tbody>
+
+            </table>
+
+          </div>
+
         </div>
+
       </section>
 
       <!-- ENROLMENTS -->
@@ -756,6 +779,9 @@ const courseList = document.getElementById("courseList");
 const form = document.getElementById("courseForm");
 const message = document.getElementById("message");
 
+const studentList = document.getElementById("studentList");
+const studentMessage = document.getElementById("studentMessage");
+
 /* MOBILE MENU */
 const sidebar = document.querySelector(".sidebar");
 const menuToggle = document.getElementById("menuToggle");
@@ -776,6 +802,16 @@ menuOverlay.addEventListener("click", closeMenu);
 let currentCourseId = null;
 let adminReady = false;
 
+/* COURSE NAME LOOKUP */
+const courseNames = {
+  smartphone: "Smartphone & Internet Skills",
+  ai: "ChatGPT & AI Basics",
+  canva: "Canva Graphic Design",
+  office: "Digital Office Skills",
+  "social-media": "Social Media Content",
+  "html-css": "HTML & CSS Basics"
+};
+
 function showMessage(text, color = "green") {
   message.textContent = text;
   message.style.color = color;
@@ -794,7 +830,9 @@ function clearForm() {
   showMessage("");
 }
 
+/* NAVIGATION */
 function showSection(sectionId) {
+
   document.querySelectorAll(".section").forEach(section => {
     section.classList.toggle(
       "active",
@@ -815,6 +853,10 @@ function showSection(sectionId) {
 
   document.getElementById("pageTitle").textContent =
     activeButton ? activeButton.textContent.trim() : "Overview";
+
+  if (sectionId === "students" && adminReady) {
+    loadStudents();
+  }
 }
 
 document.querySelectorAll(".nav-btn").forEach(button => {
@@ -831,6 +873,7 @@ document.querySelectorAll("[data-go]").forEach(button => {
   });
 });
 
+/* SAFE TEXT CREATION */
 function addText(parent, tag, text, className = "") {
   const element = document.createElement(tag);
   element.textContent = text;
@@ -843,10 +886,13 @@ function addText(parent, tag, text, className = "") {
   return element;
 }
 
+/* LOAD COURSES */
 async function loadCourses() {
+
   courseList.textContent = "Loading courses...";
 
   try {
+
     const snapshot = await getDocs(collection(db, "courses"));
 
     courseList.replaceChildren();
@@ -855,6 +901,7 @@ async function loadCourses() {
     let drafts = 0;
 
     snapshot.forEach(courseDoc => {
+
       const course = courseDoc.data();
 
       if (course.published === true) published++;
@@ -887,6 +934,7 @@ async function loadCourses() {
       editButton.className = "secondary";
 
       editButton.addEventListener("click", () => {
+
         currentCourseId = courseDoc.id;
 
         document.getElementById("courseName").value =
@@ -924,21 +972,29 @@ async function loadCourses() {
       deleteButton.className = "danger";
 
       deleteButton.addEventListener("click", async () => {
+
         if (!confirm("Are you sure you want to delete this course?")) {
           return;
         }
 
         try {
+
           await deleteDoc(doc(db, "courses", courseDoc.id));
+
           await loadCourses();
+
           showMessage("Course deleted successfully.");
+
         } catch (error) {
+
           showMessage("Could not delete course.", "red");
+
         }
       });
 
       item.append(editButton, deleteButton);
       courseList.appendChild(item);
+
     });
 
     if (snapshot.empty) {
@@ -955,25 +1011,131 @@ async function loadCourses() {
       drafts;
 
   } catch (error) {
+
     console.error(error);
+
     courseList.textContent =
       "Unable to load courses. Check Firebase permissions.";
+
   }
 }
 
+/* LOAD STUDENTS FROM FIRESTORE */
+async function loadStudents() {
+
+  studentMessage.textContent = "Loading student records...";
+  studentList.replaceChildren();
+
+  const refreshButton = document.getElementById("refreshStudents");
+  refreshButton.disabled = true;
+
+  try {
+
+    const snapshot = await getDocs(
+      collection(db, "students")
+    );
+
+    document.getElementById("studentCount").textContent =
+      snapshot.size;
+
+    document.getElementById("totalStudents").textContent =
+      snapshot.size;
+
+    if (snapshot.empty) {
+
+      studentMessage.textContent =
+        "No students have registered yet.";
+
+      return;
+    }
+
+    snapshot.forEach(studentDoc => {
+
+      const student = studentDoc.data();
+
+      const row = document.createElement("tr");
+
+      function addCell(value) {
+
+        const cell = document.createElement("td");
+
+        cell.textContent = value;
+
+        row.appendChild(cell);
+      }
+
+      addCell(student.name || "Not provided");
+
+      addCell(student.email || "Not provided");
+
+      addCell(
+        courseNames[student.courseId] ||
+        student.courseId ||
+        "Unknown course"
+      );
+
+      let registrationDate = "Not available";
+
+      if (
+        student.createdAt &&
+        typeof student.createdAt.toDate === "function"
+      ) {
+
+        registrationDate =
+          student.createdAt.toDate().toLocaleDateString("en-UG");
+
+      }
+
+      addCell(registrationDate);
+
+      studentList.appendChild(row);
+
+    });
+
+    studentMessage.textContent =
+      snapshot.size + " student record(s) found.";
+
+  } catch (error) {
+
+    console.error("Student loading error:", error);
+
+    studentMessage.textContent =
+      "Unable to load students. Check Firebase permissions.";
+
+  } finally {
+
+    refreshButton.disabled = false;
+
+  }
+}
+
+/* REFRESH STUDENTS BUTTON */
+document.getElementById("refreshStudents")
+  .addEventListener("click", loadStudents);
+
+/* SAVE AND UPDATE COURSES */
 form.addEventListener("submit", async event => {
+
   event.preventDefault();
 
   if (!adminReady) return;
 
   const courseData = {
+
     title: document.getElementById("courseName").value.trim(),
+
     description: document.getElementById("description").value.trim(),
+
     category: document.getElementById("category").value.trim(),
+
     durationDays: Number(document.getElementById("duration").value),
+
     feeUGX: Number(document.getElementById("fee").value),
+
     published: document.getElementById("published").checked,
+
     updatedAt: serverTimestamp()
+
   };
 
   if (
@@ -986,15 +1148,20 @@ form.addEventListener("submit", async event => {
     !Number.isSafeInteger(courseData.feeUGX) ||
     courseData.feeUGX < 0
   ) {
+
     showMessage("Please enter valid course details.", "red");
     return;
+
   }
 
   const saveButton = document.getElementById("saveBtn");
+
   saveButton.disabled = true;
 
   try {
+
     if (currentCourseId) {
+
       await updateDoc(
         doc(db, "courses", currentCourseId),
         courseData
@@ -1003,26 +1170,35 @@ form.addEventListener("submit", async event => {
       showMessage("Course updated successfully.");
 
     } else {
+
       await addDoc(collection(db, "courses"), {
         ...courseData,
         createdAt: serverTimestamp()
       });
 
       showMessage("Course added successfully.");
+
     }
 
     clearForm();
+
     await loadCourses();
 
   } catch (error) {
+
     console.error(error);
+
     showMessage(
       "Unable to save course. Check Firebase permissions.",
       "red"
     );
+
+  } finally {
+
+    saveButton.disabled = false;
+
   }
 
-  saveButton.disabled = false;
 });
 
 document.getElementById("cancelBtn").addEventListener(
@@ -1030,31 +1206,46 @@ document.getElementById("cancelBtn").addEventListener(
   clearForm
 );
 
+/* ADMIN AUTHENTICATION */
 onAuthStateChanged(auth, async user => {
 
   if (!user) {
+
     window.location.href = "login.html";
     return;
+
   }
 
   if (user.uid !== ADMIN_UID) {
+
     accessMessage.textContent =
       "Access denied. Administrator account required.";
+
     accessMessage.style.display = "block";
+
     return;
+
   }
+
+  adminReady = true;
+
+  adminContent.style.display = "flex";
 
   await loadCourses();
 
-  adminReady = true;
-  adminContent.style.display = "flex";
+  await loadStudents();
+
 });
 
+/* LOGOUT */
 document.getElementById("logoutBtn").addEventListener(
   "click",
   async () => {
+
     await signOut(auth);
+
     window.location.href = "login.html";
+
   }
 );
 
