@@ -144,6 +144,34 @@ main {
   color: #1559bd;
 }
 
+/* ANNOUNCEMENTS */
+
+.announcement-card {
+  background: #f8faff;
+  border: 1px solid #dce6f3;
+  border-left: 5px solid #1559bd;
+  border-radius: 9px;
+  padding: 18px;
+  margin: 15px 0;
+}
+
+.announcement-card h3 {
+  color: #123d80;
+  margin: 8px 0;
+}
+
+.announcement-message {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.announcement-date {
+  color: #667085;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
 /* ASSIGNMENTS */
 
 .assignment-card {
@@ -248,6 +276,20 @@ footer {
   <p class="muted">Welcome to your personal learning dashboard.</p>
 </section>
 
+<!-- ANNOUNCEMENTS -->
+
+<section class="card">
+  <h2>My Announcements</h2>
+
+  <p class="muted">
+    Important updates and messages from Digital Skills Academy.
+  </p>
+
+  <div id="announcementArea" class="lesson-area">
+    <p class="muted">Loading announcements...</p>
+  </div>
+</section>
+
 <section class="card">
   <h2>My Course</h2>
   <div id="courseDetails" class="course">
@@ -330,6 +372,7 @@ const paymentStatus = document.getElementById("paymentStatus");
 const accessMessage = document.getElementById("accessMessage");
 const lessonArea = document.getElementById("lessonArea");
 const assignmentArea = document.getElementById("assignmentArea");
+const announcementArea = document.getElementById("announcementArea");
 
 let currentStudent = null;
 let currentCourseDocumentId = null;
@@ -417,6 +460,178 @@ async function findCourseDocument(courseName) {
   }
 
   return result.docs[0].id;
+}
+
+/* FORMAT ANNOUNCEMENT DATE */
+
+function formatAnnouncementDate(value) {
+  if (!value) return "Date not available";
+
+  try {
+    const date = typeof value.toDate === "function"
+      ? value.toDate()
+      : new Date(value);
+
+    if (isNaN(date.getTime())) {
+      return "Date not available";
+    }
+
+    return date.toLocaleString();
+  } catch {
+    return "Date not available";
+  }
+}
+
+/* LOAD STUDENT ANNOUNCEMENTS */
+
+async function loadAnnouncements(courseCode, courseDocumentId) {
+
+  announcementArea.replaceChildren();
+
+  const loading = document.createElement("p");
+  loading.className = "muted";
+  loading.textContent = "Loading announcements...";
+  announcementArea.appendChild(loading);
+
+  try {
+
+    const announcementsCollection = collection(db, "announcements");
+
+    // Announcements sent to every student.
+    const allStudentsQuery = query(
+      announcementsCollection,
+      where("published", "==", true),
+      where("courseId", "==", "all")
+    );
+
+    const allStudentsSnapshot = await getDocs(allStudentsQuery);
+
+    // Announcements sent specifically to this course.
+    let courseAnnouncementsSnapshot = null;
+
+    if (courseDocumentId) {
+      const courseAnnouncementsQuery = query(
+        announcementsCollection,
+        where("published", "==", true),
+        where("courseId", "==", courseDocumentId)
+      );
+
+      courseAnnouncementsSnapshot =
+        await getDocs(courseAnnouncementsQuery);
+    }
+
+    const announcementMap = new Map();
+
+    allStudentsSnapshot.docs.forEach(item => {
+      announcementMap.set(item.id, {
+        id: item.id,
+        ...item.data()
+      });
+    });
+
+    if (courseAnnouncementsSnapshot) {
+      courseAnnouncementsSnapshot.docs.forEach(item => {
+        announcementMap.set(item.id, {
+          id: item.id,
+          ...item.data()
+        });
+      });
+    }
+
+    // Also support announcements stored using the student's course code.
+    if (courseCode) {
+      const courseCodeQuery = query(
+        announcementsCollection,
+        where("published", "==", true),
+        where("courseId", "==", courseCode)
+      );
+
+      const courseCodeSnapshot = await getDocs(courseCodeQuery);
+
+      courseCodeSnapshot.docs.forEach(item => {
+        announcementMap.set(item.id, {
+          id: item.id,
+          ...item.data()
+        });
+      });
+    }
+
+    const announcements = Array.from(announcementMap.values());
+
+    announcements.sort((a, b) => {
+      const first =
+        a.createdAt?.toMillis?.() ||
+        a.updatedAt?.toMillis?.() || 0;
+
+      const second =
+        b.createdAt?.toMillis?.() ||
+        b.updatedAt?.toMillis?.() || 0;
+
+      return second - first;
+    });
+
+    announcementArea.replaceChildren();
+
+    if (announcements.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent =
+        "There are currently no announcements. Please check again later.";
+
+      announcementArea.appendChild(empty);
+      return;
+    }
+
+    const count = document.createElement("p");
+    count.className = "muted";
+    count.textContent =
+      announcements.length + " announcement(s) available.";
+
+    announcementArea.appendChild(count);
+
+    announcements.forEach(announcement => {
+
+      const card = document.createElement("div");
+      card.className = "announcement-card";
+
+      const badge = document.createElement("span");
+      badge.className = "status unlocked";
+      badge.textContent = "Announcement";
+
+      const title = document.createElement("h3");
+      title.textContent =
+        announcement.title || "Important Announcement";
+
+      const content = document.createElement("p");
+      content.className = "announcement-message";
+      content.textContent =
+        announcement.message || "No message provided.";
+
+      const date = document.createElement("p");
+      date.className = "announcement-date";
+      date.textContent =
+        "Posted: " + formatAnnouncementDate(
+          announcement.createdAt || announcement.updatedAt
+        );
+
+      card.append(badge, title, content, date);
+
+      announcementArea.appendChild(card);
+    });
+
+  } catch (error) {
+
+    console.error("Announcement loading error:", error);
+
+    announcementArea.replaceChildren();
+
+    const errorText = document.createElement("p");
+    errorText.className = "muted";
+    errorText.textContent =
+      "Unable to load announcements. Please refresh the page or contact the administrator.";
+
+    announcementArea.appendChild(errorText);
+  }
 }
 
 /* LOAD LESSONS */
@@ -708,8 +923,8 @@ async function loadStudentSubmission(assignment, resultArea) {
           submission.grade !== null) {
 
         const grade = document.createElement("p");
-        grade.innerHTML = "<strong>Your mark:</strong> " +
-          Number(submission.grade) + " / 100";
+        grade.textContent =
+          "Your mark: " + Number(submission.grade) + " / 100";
 
         resultArea.appendChild(grade);
 
@@ -859,6 +1074,8 @@ onAuthStateChanged(auth, async (user) => {
       message.textContent =
         "Your student record could not be found. Please contact the administrator.";
       courseDetails.textContent = "No course record available.";
+      announcementArea.textContent =
+        "Your student record could not be found.";
       return;
     }
 
@@ -873,6 +1090,8 @@ onAuthStateChanged(auth, async (user) => {
     if (!course) {
       courseDetails.textContent =
         "Your selected course could not be identified.";
+      announcementArea.textContent =
+        "Your course could not be identified.";
       return;
     }
 
@@ -886,6 +1105,24 @@ onAuthStateChanged(auth, async (user) => {
     fee.textContent = "Course Fee: " + course.fee;
 
     courseDetails.replaceChildren(heading, duration, fee);
+
+    // Load announcements for this student.
+    // This works whether or not course access is approved.
+    try {
+
+      currentCourseDocumentId =
+        await findCourseDocument(course.name);
+
+    } catch (error) {
+
+      console.error("Course lookup for announcements failed:", error);
+
+    }
+
+    await loadAnnouncements(
+      student.courseId,
+      currentCourseDocumentId
+    );
 
     const enrolment = student.enrolmentStatus || "pending";
     const payment = student.paymentStatus || "unverified";
@@ -927,13 +1164,6 @@ onAuthStateChanged(auth, async (user) => {
 
       accessMessage.textContent =
         "Your enrolment and payment have been confirmed. Your course access is approved.";
-
-      try {
-        currentCourseDocumentId =
-          await findCourseDocument(course.name);
-      } catch (error) {
-        console.error(error);
-      }
 
       await loadLessons(course.name);
 
