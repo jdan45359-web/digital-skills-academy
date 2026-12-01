@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Login | Digital Skills Academy</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5fb;
+      color: #172b4d;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-box {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      padding: 32px;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      text-align: center;
+      color: #123d80;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #667085;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      margin: 16px 0 7px;
+      font-weight: bold;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ccd5e2;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      background: #1559bd;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+    }
+
+    #message {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .links {
+      text-align: center;
+      margin-top: 22px;
+      line-height: 2;
+    }
+
+    a {
+      color: #1559bd;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-box">
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Digital Skills Academy Student Portal</p>
+
+    <form id="loginForm">
+
+      <label for="email">Email Address</label>
+      <input type="email" id="email" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password"
+             autocomplete="current-password" required>
+
+      <button type="submit" id="loginBtn">
+        Login to My Account
+      </button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <div class="links">
+      <a href="register.html">Create an account</a><br>
+      <a href="index.html">Back to Home</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth } from "./firebase.js";
+    import {
+      signInWithEmailAndPassword
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+    const button = document.getElementById("loginBtn");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      button.disabled = true;
+      button.textContent = "Signing in...";
+      message.textContent = "";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+
+        message.style.color = "green";
+        message.textContent = "Login successful!";
+
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+        message.style.color = "red";
+
+        if (error.code === "auth/invalid-credential") {
+          message.textContent = "Incorrect email or password.";
+        } else if (error.code === "auth/too-many-requests") {
+          message.textContent = "Too many attempts. Try again later.";
+        } else {
+          message.textContent = "Login failed. Please try again.";
+        }
+
+        button.disabled = false;
+        button.textContent = "Login to My Account";
+      }
+    });
+  </script>
+
+</body>
+</html>
