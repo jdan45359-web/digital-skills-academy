@@ -2,154 +2,154 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Dashboard | Digital Skills Academy</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard | Digital Skills Academy</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f5fb;
-      color: #172b4d;
-    }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5fb;
+  color: #172b4d;
+}
 
-    header {
-      background: #0b2454;
-      color: white;
-      padding: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+header {
+  background: #0b2454;
+  color: white;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 
-    header h2 { margin: 0; }
+header h2 { margin: 0; }
 
-    button {
-      border: 0;
-      border-radius: 7px;
-      padding: 11px 16px;
-      cursor: pointer;
-      font-weight: bold;
-    }
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: bold;
+}
 
-    #logoutBtn {
-      background: white;
-      color: #0b2454;
-    }
+#logoutBtn {
+  background: white;
+  color: #0b2454;
+}
 
-    main {
-      max-width: 1000px;
-      margin: 30px auto;
-      padding: 0 18px;
-    }
+main {
+  max-width: 1000px;
+  margin: 30px auto;
+  padding: 0 18px;
+}
 
-    .welcome, .card {
-      background: white;
-      padding: 24px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.05);
-    }
+.welcome, .card {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+}
 
-    .welcome h1 { color: #123d80; }
+.welcome h1 { color: #123d80; }
 
-    .course {
-      border-left: 5px solid #1559bd;
-      padding: 15px;
-      background: #f5f8fd;
-      border-radius: 7px;
-    }
+.course {
+  border-left: 5px solid #1559bd;
+  padding: 15px;
+  background: #f5f8fd;
+  border-radius: 7px;
+}
 
-    .status {
-      display: inline-block;
-      padding: 7px 12px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: bold;
-      margin: 5px 5px 5px 0;
-    }
+.status {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  margin: 5px 5px 5px 0;
+}
 
-    .pending, .unverified {
-      background: #fff2cc;
-      color: #805b00;
-    }
+.pending, .unverified {
+  background: #fff2cc;
+  color: #805b00;
+}
 
-    .approved, .verified, .unlocked {
-      background: #dcfce7;
-      color: #166534;
-    }
+.approved, .verified, .unlocked {
+  background: #dcfce7;
+  color: #166534;
+}
 
-    .rejected, .locked {
-      background: #fee2e2;
-      color: #991b1b;
-    }
+.rejected, .locked {
+  background: #fee2e2;
+  color: #991b1b;
+}
 
-    .muted { color: #667085; }
+.muted { color: #667085; }
 
-    #message {
-      color: #b42318;
-      margin-top: 15px;
-    }
+#message {
+  color: #b42318;
+  margin-top: 15px;
+}
 
-    .lesson-area {
-      background: #f5f8fd;
-      padding: 18px;
-      border-radius: 8px;
-      margin-top: 15px;
-    }
+.lesson-area {
+  background: #f5f8fd;
+  padding: 18px;
+  border-radius: 8px;
+  margin-top: 15px;
+}
 
-    .lesson-card {
-      background: white;
-      border: 1px solid #e0e8f3;
-      border-radius: 9px;
-      padding: 18px;
-      margin: 15px 0;
-    }
+.lesson-card {
+  background: white;
+  border: 1px solid #e0e8f3;
+  border-radius: 9px;
+  padding: 18px;
+  margin: 15px 0;
+}
 
-    .lesson-card h3 {
-      color: #123d80;
-      margin-top: 0;
-    }
+.lesson-card h3 {
+  color: #123d80;
+  margin-top: 0;
+}
 
-    .lesson-order {
-      color: #667085;
-      font-size: 12px;
-      font-weight: bold;
-    }
+.lesson-order {
+  color: #667085;
+  font-size: 12px;
+  font-weight: bold;
+}
 
-    .lesson-link {
-      display: inline-block;
-      background: #1559bd;
-      color: white;
-      text-decoration: none;
-      padding: 10px 14px;
-      border-radius: 7px;
-      margin: 7px 7px 0 0;
-      font-size: 13px;
-      font-weight: bold;
-    }
+.lesson-link {
+  display: inline-block;
+  background: #1559bd;
+  color: white;
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 7px;
+  margin: 7px 7px 0 0;
+  font-size: 13px;
+  font-weight: bold;
+}
 
-    .lesson-link.notes {
-      background: #eaf1fb;
-      color: #1559bd;
-    }
+.lesson-link.notes {
+  background: #eaf1fb;
+  color: #1559bd;
+}
 
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #667085;
-    }
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #667085;
+}
 
-    @media(max-width: 500px) {
-      .welcome, .card { padding: 18px; }
-      header h2 { font-size: 18px; }
-    }
-  </style>
+@media(max-width: 500px) {
+  .welcome, .card { padding: 18px; }
+  header h2 { font-size: 18px; }
+}
+</style>
 </head>
 
 <body>
@@ -161,53 +161,49 @@
 
 <main>
 
-  <section class="welcome">
-    <h1 id="welcomeText">Welcome, Student!</h1>
+<section class="welcome">
+  <h1 id="welcomeText">Welcome, Student!</h1>
+  <p class="muted">Welcome to your personal learning dashboard.</p>
+</section>
+
+<section class="card">
+  <h2>My Course</h2>
+  <div id="courseDetails" class="course">
+    Loading your course details...
+  </div>
+</section>
+
+<section class="card">
+  <h2>My Enrolment</h2>
+
+  <p>Enrolment status:</p>
+  <span id="enrolmentStatus" class="status pending">Loading...</span>
+
+  <p>Payment status:</p>
+  <span id="paymentStatus" class="status unverified">Loading...</span>
+
+  <p id="accessMessage" class="muted">
+    Checking your learning access...
+  </p>
+</section>
+
+<section class="card">
+  <h2>My Lessons</h2>
+
+  <div id="lessonArea" class="lesson-area">
+    <span class="status locked">Locked</span>
     <p class="muted">
-      Welcome to your personal learning dashboard.
+      Lessons will become available after enrolment approval
+      and payment verification.
     </p>
-  </section>
+  </div>
+</section>
 
-  <section class="card">
-    <h2>My Course</h2>
-    <div id="courseDetails" class="course">
-      Loading your course details...
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>My Enrolment</h2>
-
-    <p>Enrolment status:</p>
-    <span id="enrolmentStatus" class="status pending">Loading...</span>
-
-    <p>Payment status:</p>
-    <span id="paymentStatus" class="status unverified">Loading...</span>
-
-    <p id="accessMessage" class="muted">
-      Checking your learning access...
-    </p>
-  </section>
-
-  <section class="card">
-    <h2>My Lessons</h2>
-
-    <div id="lessonArea" class="lesson-area">
-      <span class="status locked">Locked</span>
-      <p class="muted">
-        Your lessons will become available after your enrolment
-        is approved and your payment is verified.
-      </p>
-    </div>
-  </section>
-
-  <p id="message"></p>
+<p id="message"></p>
 
 </main>
 
-<footer>
-  © 2026 Digital Skills Academy
-</footer>
+<footer>© 2026 Digital Skills Academy</footer>
 
 <script type="module">
 
@@ -236,22 +232,22 @@ const accessMessage = document.getElementById("accessMessage");
 const lessonArea = document.getElementById("lessonArea");
 
 const courses = {
-  "smartphone": {
+  smartphone: {
     name: "Smartphone & Internet Skills",
     duration: "2 days",
     fee: "UGX 15,000"
   },
-  "ai": {
+  ai: {
     name: "ChatGPT & AI Basics",
     duration: "2 days",
     fee: "UGX 20,000"
   },
-  "canva": {
+  canva: {
     name: "Canva Graphic Design",
     duration: "3 days",
     fee: "UGX 25,000"
   },
-  "office": {
+  office: {
     name: "Digital Office Skills",
     duration: "3 days",
     fee: "UGX 25,000"
@@ -273,8 +269,6 @@ function setStatus(element, value, className) {
   element.className = "status " + className;
 }
 
-/* SAFE LINK VALIDATION */
-
 function validWebLink(value) {
   if (!value) return false;
 
@@ -285,8 +279,6 @@ function validWebLink(value) {
     return false;
   }
 }
-
-/* CREATE LESSON LINKS */
 
 function createLessonLink(url, label, extraClass = "") {
   if (!validWebLink(url)) return null;
@@ -301,9 +293,32 @@ function createLessonLink(url, label, extraClass = "") {
   return link;
 }
 
-/* LOAD STUDENT LESSONS */
+/* FIND THE FIREBASE COURSE DOCUMENT */
 
-async function loadLessons(courseId) {
+async function findCourseDocument(courseName) {
+
+  const courseQuery = query(
+    collection(db, "courses"),
+    where("title", "==", courseName),
+    where("published", "==", true)
+  );
+
+  const result = await getDocs(courseQuery);
+
+  if (result.empty) {
+    throw new Error("Published course document not found.");
+  }
+
+  if (result.size > 1) {
+    throw new Error("Multiple courses have the same title.");
+  }
+
+  return result.docs[0].id;
+}
+
+/* LOAD LESSONS */
+
+async function loadLessons(courseName) {
 
   lessonArea.replaceChildren();
 
@@ -314,9 +329,13 @@ async function loadLessons(courseId) {
 
   try {
 
+    // Find the real Firebase course document ID
+    const actualCourseId = await findCourseDocument(courseName);
+
+    // Search lessons using that document ID
     const lessonsQuery = query(
       collection(db, "lessons"),
-      where("courseId", "==", courseId),
+      where("courseId", "==", actualCourseId),
       where("published", "==", true)
     );
 
@@ -332,16 +351,13 @@ async function loadLessons(courseId) {
       const info = document.createElement("p");
       info.className = "muted";
       info.textContent =
-        "Your course is approved, but the administrator has not published any lessons yet.";
+        "No published lessons are available for this course yet.";
 
       lessonArea.append(badge, info);
       return;
     }
 
-    const lessons = snapshot.docs.map(lessonDoc => ({
-      id: lessonDoc.id,
-      ...lessonDoc.data()
-    }));
+    const lessons = snapshot.docs.map(d => d.data());
 
     lessons.sort((a, b) => (a.order || 1) - (b.order || 1));
 
@@ -351,25 +367,27 @@ async function loadLessons(courseId) {
 
     const count = document.createElement("p");
     count.className = "muted";
-    count.textContent = lessons.length + " published lesson(s) available.";
+    count.textContent =
+      lessons.length + " published lesson(s) available.";
 
     lessonArea.append(badge, count);
 
-    lessons.forEach(lesson => {
+    lessons.forEach((lesson, index) => {
 
       const card = document.createElement("div");
       card.className = "lesson-card";
 
       const order = document.createElement("p");
       order.className = "lesson-order";
-      order.textContent = "LESSON " + (lesson.order || 1);
+      order.textContent = "LESSON " + (lesson.order || index + 1);
 
       const title = document.createElement("h3");
       title.textContent = lesson.title || "Untitled lesson";
 
       const description = document.createElement("p");
       description.className = "muted";
-      description.textContent = lesson.description || "No description provided.";
+      description.textContent =
+        lesson.description || "No description provided.";
 
       card.append(order, title, description);
 
@@ -391,7 +409,7 @@ async function loadLessons(courseId) {
         const unavailable = document.createElement("p");
         unavailable.className = "muted";
         unavailable.textContent =
-          "Learning resources for this lesson will be added soon.";
+          "Learning resources will be added soon.";
         card.appendChild(unavailable);
       }
 
@@ -399,6 +417,7 @@ async function loadLessons(courseId) {
     });
 
   } catch (error) {
+
     console.error("Lesson loading error:", error);
 
     lessonArea.replaceChildren();
@@ -406,7 +425,7 @@ async function loadLessons(courseId) {
     const errorText = document.createElement("p");
     errorText.className = "muted";
     errorText.textContent =
-      "Unable to load lessons. Please refresh the page or contact the administrator.";
+      "Unable to load lessons. Please contact the administrator.";
 
     lessonArea.appendChild(errorText);
   }
@@ -428,8 +447,7 @@ onAuthStateChanged(auth, async (user) => {
 
     if (!studentSnap.exists()) {
       message.textContent =
-        "Your student record could not be found. Please contact the academy administrator.";
-
+        "Your student record could not be found. Please contact the administrator.";
       courseDetails.textContent = "No course record available.";
       return;
     }
@@ -441,23 +459,22 @@ onAuthStateChanged(auth, async (user) => {
 
     const course = courses[student.courseId];
 
-    if (course) {
-
-      const heading = document.createElement("h3");
-      heading.textContent = course.name;
-
-      const duration = document.createElement("p");
-      duration.textContent = "Duration: " + course.duration;
-
-      const fee = document.createElement("p");
-      fee.textContent = "Course Fee: " + course.fee;
-
-      courseDetails.replaceChildren(heading, duration, fee);
-
-    } else {
+    if (!course) {
       courseDetails.textContent =
         "Your selected course could not be identified.";
+      return;
     }
+
+    const heading = document.createElement("h3");
+    heading.textContent = course.name;
+
+    const duration = document.createElement("p");
+    duration.textContent = "Duration: " + course.duration;
+
+    const fee = document.createElement("p");
+    fee.textContent = "Course Fee: " + course.fee;
+
+    courseDetails.replaceChildren(heading, duration, fee);
 
     const enrolment = student.enrolmentStatus || "pending";
     const payment = student.paymentStatus || "unverified";
@@ -493,15 +510,14 @@ onAuthStateChanged(auth, async (user) => {
 
     const hasAccess =
       enrolment === "approved" &&
-      payment === "verified" &&
-      Boolean(student.courseId);
+      payment === "verified";
 
     if (hasAccess) {
 
       accessMessage.textContent =
         "Your enrolment and payment have been confirmed. Your course access is approved.";
 
-      await loadLessons(student.courseId);
+      await loadLessons(course.name);
 
     } else {
 
@@ -517,7 +533,7 @@ onAuthStateChanged(auth, async (user) => {
 
       if (enrolment === "rejected") {
         info.textContent =
-          "Your enrolment was rejected. Please contact the academy administrator.";
+          "Your enrolment was rejected. Please contact the administrator.";
       } else if (enrolment !== "approved") {
         info.textContent =
           "Your enrolment is awaiting approval.";
@@ -544,10 +560,12 @@ onAuthStateChanged(auth, async (user) => {
 
 document.getElementById("logoutBtn")
   .addEventListener("click", async () => {
-
-    await signOut(auth);
-    window.location.href = "login.html";
-
+    try {
+      await signOut(auth);
+      window.location.href = "login.html";
+    } catch (error) {
+      message.textContent = "Unable to log out. Please try again.";
+    }
   });
 
 </script>
