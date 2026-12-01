@@ -321,6 +321,11 @@ button:disabled { opacity: .6; cursor: not-allowed; }
   margin-bottom: 8px;
 }
 
+.payment-details {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 800px) {
   .layout { width: 100%; min-height: 100vh; overflow-x: hidden; }
 
@@ -548,7 +553,7 @@ button:disabled { opacity: .6; cursor: not-allowed; }
             <button class="primary" id="refreshEnrolments">Refresh</button>
           </div>
 
-          <p class="notice">Approving an enrolment does not automatically grant course access. Payment must also be verified.</p>
+          <p class="notice">Approving an enrolment does not automatically grant course access. A payment must also be verified. Once the first payment is verified, payment-based access is granted.</p>
           <p id="enrolmentMessage">Loading enrolments...</p>
 
           <div class="table-wrap">
@@ -571,21 +576,24 @@ button:disabled { opacity: .6; cursor: not-allowed; }
       <section class="section" id="payments">
         <div class="heading">
           <h1>Payment Management</h1>
-          <p>Review and record payment verification.</p>
+          <p>Review and verify each student transaction separately.</p>
         </div>
 
         <div class="stats">
-          <div class="stat-card"><p>Unverified Payments</p><h2 id="paymentsUnverified">0</h2></div>
-          <div class="stat-card"><p>Verified Payments</p><h2 id="paymentsVerified">0</h2></div>
+          <div class="stat-card"><p>Pending Transactions</p><h2 id="paymentsUnverified">0</h2></div>
+          <div class="stat-card"><p>Verified Transactions</p><h2 id="paymentsVerified">0</h2></div>
         </div>
 
         <div class="panel">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <h2>Student Payment Status</h2>
+            <h2>Submitted Payment Transactions</h2>
             <button class="primary" id="refreshPayments">Refresh</button>
           </div>
 
-          <p class="notice">Only mark a payment as verified after an authorised person has confirmed that the payment was actually received.</p>
+          <p class="notice">
+            Every submission is a separate transaction. Confirm the transaction reference and amount against the actual Mobile Money receipt or statement before verifying. The first verified payment grants payment-based course access; later payments can still be submitted and verified individually.
+          </p>
+
           <p id="paymentMessage">Loading payment records...</p>
 
           <div class="table-wrap">
@@ -594,8 +602,11 @@ button:disabled { opacity: .6; cursor: not-allowed; }
                 <tr>
                   <th>Student</th>
                   <th>Course</th>
-                  <th>Enrolment</th>
-                  <th>Payment</th>
+                  <th>Amount</th>
+                  <th>Network</th>
+                  <th>Transaction Reference</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -808,13 +819,15 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 
         <div class="panel">
           <h2>Financial Summary</h2>
-          <p class="notice">These figures are estimates based on each course's listed fee and student payment status. They are not confirmed transaction totals or actual Mobile Money receipts.</p>
+          <p class="notice">
+            These figures are calculated from individual payment submissions stored in Firestore. Verified revenue includes only transactions marked verified by the administrator. Pending value includes submitted transactions awaiting verification. These figures are not a direct Mobile Money provider confirmation.
+          </p>
 
           <div class="stats">
-            <div class="stat-card"><p>Verified Course-fee Estimate</p><h2 id="reportVerifiedValue">UGX 0</h2></div>
-            <div class="stat-card"><p>Unverified Course-fee Estimate</p><h2 id="reportPendingValue">UGX 0</h2></div>
-            <div class="stat-card"><p>Verified Students</p><h2 id="reportVerifiedCount">0</h2></div>
-            <div class="stat-card"><p>Unverified Students</p><h2 id="reportUnverifiedCount">0</h2></div>
+            <div class="stat-card"><p>Actual Verified Revenue</p><h2 id="reportVerifiedValue">UGX 0</h2></div>
+            <div class="stat-card"><p>Pending Payment Value</p><h2 id="reportPendingValue">UGX 0</h2></div>
+            <div class="stat-card"><p>Verified Transactions</p><h2 id="reportVerifiedCount">0</h2></div>
+            <div class="stat-card"><p>Pending Transactions</p><h2 id="reportUnverifiedCount">0</h2></div>
           </div>
         </div>
       </section>
@@ -897,7 +910,8 @@ import {
   updateDoc,
   deleteDoc,
   serverTimestamp,
-  Timestamp
+  Timestamp,
+  writeBatch
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const ADMIN_UID = "m3pyvduUEVUvFvubDR9WhE6bSP02";
@@ -961,7 +975,7 @@ const courseNames = {
 };
 
 function courseName(id) {
-  return courseNames[id] || id || "Unknown course";
+  return courseTitleMap[id] || courseNames[id] || id || "Unknown course";
 }
 
 function closeMenu() {
@@ -1121,6 +1135,18 @@ function statusLabel(value, fallback) {
   return span;
 }
 
+function formatDate(timestamp) {
+  if (!timestamp || typeof timestamp.toDate !== "function") {
+    return "Not available";
+  }
+
+  return timestamp.toDate().toLocaleDateString("en-UG");
+}
+
+function formatUGX(amount) {
+  return "UGX " + Math.round(Number(amount) || 0).toLocaleString("en-UG");
+}
+
 /* COURSE MANAGEMENT */
 
 async function loadCourses() {
@@ -1133,8 +1159,11 @@ async function loadCourses() {
     let published = 0;
     let drafts = 0;
 
+    courseTitleMap = {};
+
     snapshot.forEach(courseDoc => {
       const course = courseDoc.data();
+      courseTitleMap[courseDoc.id] = course.title || "Untitled course";
 
       if (course.published === true) published++;
       else drafts++;
@@ -1146,7 +1175,7 @@ async function loadCourses() {
       addText(item, "p", course.description || "");
       addText(item, "p", "Category: " + (course.category || ""));
       addText(item, "p", "Duration: " + course.durationDays + " days");
-      addText(item, "p", "Fee: UGX " + Number(course.feeUGX || 0).toLocaleString("en-UG"));
+      addText(item, "p", "Fee: " + formatUGX(course.feeUGX || 0));
 
       addText(
         item,
@@ -1376,74 +1405,193 @@ async function loadEnrolments() {
   }
 }
 
-/* PAYMENTS */
+/* PAYMENT MANAGEMENT: INDIVIDUAL TRANSACTIONS */
 
 async function loadPayments() {
-  paymentMessage.textContent = "Loading payment records...";
+  paymentMessage.textContent = "Loading submitted transactions...";
   paymentList.replaceChildren();
 
   const refreshButton = document.getElementById("refreshPayments");
   refreshButton.disabled = true;
 
   try {
-    const students = await getStudentRecords();
+    const [paymentSnapshot, students] = await Promise.all([
+      getDocs(collection(db, "payments")),
+      getStudentRecords()
+    ]);
 
-    let verified = 0;
-    let unverified = 0;
+    const studentById = {};
+    const studentByEmail = {};
 
     students.forEach(student => {
-      const paymentStatus = student.paymentStatus || "unverified";
-      const enrolmentStatus = student.enrolmentStatus || "pending";
+      studentById[student.id] = student;
 
-      if (paymentStatus === "verified") verified++;
-      else unverified++;
+      if (student.email) {
+        studentByEmail[String(student.email).toLowerCase()] = student;
+      }
+    });
+
+    let verified = 0;
+    let pending = 0;
+
+    const payments = paymentSnapshot.docs.map(paymentDoc => ({
+      id: paymentDoc.id,
+      ...paymentDoc.data()
+    }));
+
+    payments.sort((a, b) => {
+      const aTime = a.submittedAt?.toMillis?.() || 0;
+      const bTime = b.submittedAt?.toMillis?.() || 0;
+      return bTime - aTime;
+    });
+
+    if (!payments.length) {
+      paymentMessage.textContent =
+        "No payment submissions have been recorded yet.";
+    }
+
+    payments.forEach(payment => {
+      const status = payment.status || "pending";
+
+      if (status === "verified") verified++;
+      else if (status === "pending" || status === "unverified") pending++;
+
+      const student =
+        studentById[payment.studentId] ||
+        studentByEmail[String(payment.studentEmail || "").toLowerCase()] ||
+        null;
 
       const row = document.createElement("tr");
 
-      addCell(row, student.name || student.email || "Unnamed student");
-      addCell(row, courseName(student.courseId));
-      addCell(row, enrolmentStatus);
+      addCell(
+        row,
+        payment.studentName ||
+        student?.name ||
+        payment.studentEmail ||
+        student?.email ||
+        "Unknown student"
+      );
 
-      const paymentCell = document.createElement("td");
-      paymentCell.appendChild(statusLabel(paymentStatus, "unverified"));
-      row.appendChild(paymentCell);
+      addCell(row, courseName(payment.courseId));
+
+      addCell(row, formatUGX(payment.amount));
+
+      addCell(row, payment.network || "Not provided");
+
+      addCell(
+        row,
+        payment.transactionReference ||
+        payment.reference ||
+        "Not provided"
+      );
+
+      addCell(row, formatDate(payment.submittedAt));
+
+      const statusCell = document.createElement("td");
+      statusCell.appendChild(statusLabel(status, "pending"));
+      row.appendChild(statusCell);
 
       const actionCell = document.createElement("td");
 
-      if (paymentStatus !== "verified") {
+      if (status === "pending" || status === "unverified") {
         const verifyButton = document.createElement("button");
         verifyButton.className = "primary";
-        verifyButton.textContent = "Mark Verified";
+        verifyButton.textContent = "Verify Transaction";
 
         verifyButton.addEventListener("click", async () => {
-          if (enrolmentStatus !== "approved") {
-            alert("Approve the student's enrolment before verifying payment.");
+          if (!student) {
+            alert(
+              "The student record for this payment could not be found. " +
+              "The transaction has not been changed."
+            );
             return;
           }
 
-          if (!confirm("Have you confirmed that this payment was received?")) return;
+          if (student.enrolmentStatus !== "approved") {
+            alert(
+              "Approve this student's enrolment before verifying the payment."
+            );
+            return;
+          }
+
+          const amount = Number(payment.amount);
+
+          if (!Number.isFinite(amount) || amount <= 0) {
+            alert(
+              "This payment has an invalid amount. It cannot be verified."
+            );
+            return;
+          }
+
+          const reference =
+            payment.transactionReference ||
+            payment.reference ||
+            "Not provided";
+
+          const confirmation =
+            "Confirm that you have checked this transaction against the " +
+            "actual Mobile Money receipt or statement.\n\n" +
+            "Student: " + (student.name || student.email || "Unknown") + "\n" +
+            "Amount: " + formatUGX(amount) + "\n" +
+            "Reference: " + reference + "\n\n" +
+            "Verify this individual payment?";
+
+          if (!confirm(confirmation)) return;
 
           verifyButton.disabled = true;
 
           try {
-            await updateDoc(doc(db, "students", student.id), {
+            const batch = writeBatch(db);
+
+            const paymentRef = doc(db, "payments", payment.id);
+            const studentRef = doc(db, "students", student.id);
+
+            batch.update(paymentRef, {
+              status: "verified",
+              verifiedAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            });
+
+            /*
+              OPTION B:
+              The first verified payment grants payment-based access.
+              Later payments remain separate transaction records.
+            */
+
+            batch.update(studentRef, {
               paymentStatus: "verified",
               paymentVerifiedAt: serverTimestamp(),
               updatedAt: serverTimestamp()
             });
 
+            await batch.commit();
+
+            alert(
+              "Payment verified successfully. The student's payment status " +
+              "has been updated. Additional transactions can still be submitted."
+            );
+
             await loadPayments();
 
           } catch (error) {
-            console.error(error);
-            alert("Could not update payment status. Check Firebase rules.");
+            console.error("Payment verification error:", error);
+
+            alert(
+              "Could not verify this payment. Check Firestore permissions " +
+              "and confirm that the payment and student records exist."
+            );
+
             verifyButton.disabled = false;
           }
         });
 
         actionCell.appendChild(verifyButton);
-      } else {
+
+      } else if (status === "verified") {
         addText(actionCell, "span", "Verified", "course-status");
+
+      } else {
+        addText(actionCell, "span", "No action", "status rejected");
       }
 
       row.appendChild(actionCell);
@@ -1451,16 +1599,19 @@ async function loadPayments() {
     });
 
     document.getElementById("paymentsVerified").textContent = verified;
-    document.getElementById("paymentsUnverified").textContent = unverified;
-    document.getElementById("unverifiedCount").textContent = unverified;
+    document.getElementById("paymentsUnverified").textContent = pending;
+    document.getElementById("unverifiedCount").textContent = pending;
 
-    paymentMessage.textContent = students.length
-      ? students.length + " payment record(s) found."
-      : "No student payment records found.";
+    paymentMessage.textContent = payments.length
+      ? payments.length + " individual payment transaction(s) found."
+      : "No payment submissions have been recorded yet.";
 
   } catch (error) {
-    console.error(error);
-    paymentMessage.textContent = "Unable to load payment records. Check Firebase permissions.";
+    console.error("Payment loading error:", error);
+
+    paymentMessage.textContent =
+      "Unable to load payment transactions. Check that the administrator " +
+      "has permission to read the payments and students collections.";
   } finally {
     refreshButton.disabled = false;
   }
@@ -1859,7 +2010,7 @@ async function loadLiveClasses() {
 
   } catch (error) {
     console.error(error);
-    liveClassList.textContent = "Unable to load classes. Check Firestore permissions.";
+    liveClassList.textContent = "Unable to load classes. Check Firebase permissions.";
   }
 }
 
@@ -1974,14 +2125,6 @@ async function prepareAssignments() {
     console.error(error);
     assignmentList.textContent = "Unable to load assignments. Check Firestore permissions.";
   }
-}
-
-function formatDate(timestamp) {
-  if (!timestamp || typeof timestamp.toDate !== "function") {
-    return "Not available";
-  }
-
-  return timestamp.toDate().toLocaleDateString("en-UG");
 }
 
 function dateInputValue(timestamp) {
@@ -2332,10 +2475,6 @@ function resolveReportCourse(courseId, courseById, courseByTitle) {
   return courseByTitle[normalizeCourseTitle(title)] || null;
 }
 
-function formatUGX(amount) {
-  return "UGX " + Math.round(Number(amount) || 0).toLocaleString("en-UG");
-}
-
 async function loadReports() {
   if (!adminReady) return;
 
@@ -2351,12 +2490,14 @@ async function loadReports() {
       studentSnapshot,
       courseSnapshot,
       assignmentSnapshot,
-      submissionSnapshot
+      submissionSnapshot,
+      paymentSnapshot
     ] = await Promise.all([
       getDocs(collection(db, "students")),
       getDocs(collection(db, "courses")),
       getDocs(collection(db, "assignments")),
-      getDocs(collection(db, "assignmentSubmissions"))
+      getDocs(collection(db, "assignmentSubmissions")),
+      getDocs(collection(db, "payments"))
     ]);
 
     const students = studentSnapshot.docs.map(studentDoc => ({
@@ -2377,6 +2518,11 @@ async function loadReports() {
     const submissions = submissionSnapshot.docs.map(submissionDoc => ({
       id: submissionDoc.id,
       ...submissionDoc.data()
+    }));
+
+    const payments = paymentSnapshot.docs.map(paymentDoc => ({
+      id: paymentDoc.id,
+      ...paymentDoc.data()
     }));
 
     const courseById = {};
@@ -2401,10 +2547,8 @@ async function loadReports() {
     let approved = 0;
     let pending = 0;
     let rejected = 0;
-    let verifiedCount = 0;
-    let unverifiedCount = 0;
-    let verifiedValue = 0;
-    let unverifiedValue = 0;
+    let verifiedStudentCount = 0;
+    let unverifiedStudentCount = 0;
 
     students.forEach(student => {
       const enrolmentStatus = student.enrolmentStatus || "pending";
@@ -2414,21 +2558,14 @@ async function loadReports() {
       else if (enrolmentStatus === "rejected") rejected++;
       else pending++;
 
+      if (paymentStatus === "verified") verifiedStudentCount++;
+      else unverifiedStudentCount++;
+
       const matchedCourse = resolveReportCourse(
         student.courseId,
         courseById,
         courseByTitle
       );
-
-      const fee = Number(matchedCourse?.feeUGX) || 0;
-
-      if (paymentStatus === "verified") {
-        verifiedCount++;
-        verifiedValue += fee;
-      } else {
-        unverifiedCount++;
-        unverifiedValue += fee;
-      }
 
       if (matchedCourse && courseStats[matchedCourse.id]) {
         courseStats[matchedCourse.id].students++;
@@ -2466,14 +2603,57 @@ async function loadReports() {
       }
     });
 
+    /*
+      FINANCIAL REPORTS:
+      Count the actual payment documents.
+      Do not calculate revenue from course fees or student statuses.
+    */
+
+    const verifiedPayments = payments.filter(
+      payment => payment.status === "verified"
+    );
+
+    const pendingPayments = payments.filter(
+      payment =>
+        payment.status === "pending" ||
+        payment.status === "unverified" ||
+        !payment.status
+    );
+
+    const verifiedValue = verifiedPayments.reduce(
+      (total, payment) => total + (
+        Number.isFinite(Number(payment.amount)) && Number(payment.amount) > 0
+          ? Number(payment.amount)
+          : 0
+      ),
+      0
+    );
+
+    const pendingValue = pendingPayments.reduce(
+      (total, payment) => total + (
+        Number.isFinite(Number(payment.amount)) && Number(payment.amount) > 0
+          ? Number(payment.amount)
+          : 0
+      ),
+      0
+    );
+
     document.getElementById("reportTotalStudents").textContent = students.length;
     document.getElementById("reportApprovedStudents").textContent = approved;
     document.getElementById("reportPendingStudents").textContent = pending;
     document.getElementById("reportRejectedStudents").textContent = rejected;
-    document.getElementById("reportVerifiedValue").textContent = formatUGX(verifiedValue);
-    document.getElementById("reportPendingValue").textContent = formatUGX(unverifiedValue);
-    document.getElementById("reportVerifiedCount").textContent = verifiedCount;
-    document.getElementById("reportUnverifiedCount").textContent = unverifiedCount;
+
+    document.getElementById("reportVerifiedValue").textContent =
+      formatUGX(verifiedValue);
+
+    document.getElementById("reportPendingValue").textContent =
+      formatUGX(pendingValue);
+
+    document.getElementById("reportVerifiedCount").textContent =
+      verifiedPayments.length;
+
+    document.getElementById("reportUnverifiedCount").textContent =
+      pendingPayments.length;
 
     courseReportList.replaceChildren();
 
@@ -2511,14 +2691,16 @@ async function loadReports() {
       "Reports updated successfully. " +
       students.length + " student record(s), " +
       courses.length + " course(s), " +
-      assignments.length + " assignment(s) and " +
-      submissions.length + " submission(s) analysed.";
+      assignments.length + " assignment(s), " +
+      submissions.length + " submission(s), and " +
+      payments.length + " payment transaction(s) analysed.";
 
   } catch (error) {
     console.error("Reports error:", error);
 
     reportMessage.textContent =
-      "Unable to load reports. Check that the administrator has permission to read students, courses, assignments and assignment submissions.";
+      "Unable to load reports. Check that the administrator has permission " +
+      "to read students, courses, assignments, assignment submissions and payments.";
 
   } finally {
     refreshButton.disabled = false;
