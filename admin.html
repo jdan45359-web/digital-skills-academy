@@ -5,892 +5,371 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Portal | Digital Skills Academy</title>
-
 <style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f3f6fb;
-  color: #172b4d;
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172b4d}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#0b2454;color:#fff;padding:24px 15px;flex-shrink:0}
+.brand{font-size:19px;font-weight:bold;padding:8px 12px 28px}
+.brand span{display:block;font-size:11px;color:#a9bfdf;margin-top:7px;font-weight:normal}
+.nav-title{font-size:11px;color:#9eb3d5;padding:15px 12px 8px;text-transform:uppercase}
+.nav-btn{display:block;width:100%;text-align:left;padding:13px 12px;border:0;background:transparent;color:#dce7f8;border-radius:7px;margin:3px 0;cursor:pointer;font-size:14px}
+.nav-btn:hover,.nav-btn.active{background:#1d4785;color:#fff}
+.main{flex:1;min-width:0}
+.topbar{background:#fff;padding:18px 25px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #e4eaf2}
+.topbar h2{margin:0;font-size:19px}
+.topbar p{margin:5px 0 0;color:#75839a;font-size:12px}
+.logout{background:#fee4e2;color:#b42318;padding:10px 15px;border:0;border-radius:7px;font-weight:bold;cursor:pointer}
+.content{padding:25px;max-width:1250px;margin:auto}
+.section{display:none}
+.section.active{display:block}
+.heading{margin-bottom:22px}
+.heading h1{margin:0 0 8px;font-size:25px;color:#123d80}
+.heading p{color:#75839a;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.stat-card,.panel{background:#fff;border:1px solid #e8edf5;border-radius:11px}
+.stat-card{padding:21px}
+.stat-card p{color:#75839a;margin:0 0 12px;font-size:13px}
+.stat-card h2{margin:0;font-size:27px;color:#123d80;overflow-wrap:anywhere}
+.panel{padding:23px;margin-bottom:22px}
+.panel h2{margin-top:0}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d5deea;border-radius:7px;margin:7px 0 16px;font-size:15px;font-family:inherit;background:#fff}
+textarea{min-height:90px;resize:vertical}
+label{font-weight:bold;font-size:13px}
+.publish-label{display:flex;align-items:center;gap:9px;margin:10px 0 17px}
+.publish-label input{width:auto;margin:0}
+.primary,.secondary,.danger{border:0;border-radius:7px;padding:11px 15px;cursor:pointer;font-weight:bold;margin:3px}
+.primary{background:#1559bd;color:#fff}
+.secondary{background:#eaf1fb;color:#1559bd}
+.danger{background:#fee4e2;color:#b42318}
+button:disabled{opacity:.6;cursor:not-allowed}
+.course-item{border:1px solid #e2e8f0;padding:17px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
+.course-item h3{margin:0 0 9px;color:#123d80}
+.course-item p{color:#667085;font-size:14px;line-height:1.5}
+.course-status,.status{display:inline-block;padding:6px 10px;border-radius:20px;background:#e6f6ec;color:#16713a;font-size:12px;font-weight:bold}
+.unpublished,.pending,.unverified{background:#fff2cc;color:#805b00}
+.rejected,.locked{background:#fee4e2;color:#b42318}
+.notice{background:#eaf1fb;padding:16px;border-radius:8px;color:#254b80;line-height:1.6}
+#accessMessage{display:none;padding:20px;font-weight:bold}
+.table-wrap{width:100%;overflow-x:auto}
+.student-table{width:100%;min-width:680px;border-collapse:collapse;text-align:left}
+.student-table th,.student-table td{padding:13px;border-bottom:1px solid #e4eaf2;font-size:13px;vertical-align:middle}
+.student-table th{background:#eaf1fb;color:#123d80}
+.menu-toggle{display:none;background:#0b2454;color:#fff;border:0;border-radius:7px;padding:9px 13px;font-size:23px;cursor:pointer}
+.menu-overlay{display:none}
+.lesson-link{display:inline-block;color:#1559bd;margin:5px 10px 5px 0;font-size:13px;overflow-wrap:anywhere}
+.assignment-submission{border:1px solid #dce5f1;padding:17px;border-radius:9px;margin:13px 0;background:#fff}
+.assignment-submission h3{margin-top:0;color:#123d80}
+.assignment-answer{background:#f3f6fb;padding:13px;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
+.assignment-submission label{display:block;margin-top:12px}
+.assignment-submission input,.assignment-submission textarea{margin-bottom:8px}
+@media(max-width:800px){
+.layout{width:100%;min-height:100vh;overflow-x:hidden}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:260px;height:100vh;overflow-y:auto;z-index:1001;transform:translateX(-100%);transition:transform .3s ease;padding:22px 15px}
+.sidebar.open{transform:translateX(0)}
+.main{width:100%;min-width:0}
+.topbar{padding:14px;gap:12px;justify-content:flex-start}
+.topbar>div{flex:1;min-width:0}
+.topbar h2{font-size:17px}
+.menu-toggle{display:block;flex-shrink:0}
+.logout{padding:9px 11px;flex-shrink:0}
+.content{padding:15px;width:100%}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel{padding:17px}
+.menu-overlay.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000}
 }
-
-.layout { display: flex; min-height: 100vh; }
-
-.sidebar {
-  width: 245px;
-  background: #0b2454;
-  color: white;
-  padding: 24px 15px;
-  flex-shrink: 0;
-}
-
-.brand {
-  font-size: 19px;
-  font-weight: bold;
-  padding: 8px 12px 28px;
-}
-
-.brand span {
-  display: block;
-  font-size: 11px;
-  color: #a9bfdf;
-  margin-top: 7px;
-  font-weight: normal;
-}
-
-.nav-title {
-  font-size: 11px;
-  color: #9eb3d5;
-  padding: 15px 12px 8px;
-  text-transform: uppercase;
-}
-
-.nav-btn {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 13px 12px;
-  border: none;
-  background: transparent;
-  color: #dce7f8;
-  border-radius: 7px;
-  margin: 3px 0;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.nav-btn:hover, .nav-btn.active {
-  background: #1d4785;
-  color: white;
-}
-
-.main { flex: 1; min-width: 0; }
-
-.topbar {
-  background: white;
-  padding: 18px 25px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid #e4eaf2;
-}
-
-.topbar h2 { margin: 0; font-size: 19px; }
-
-.topbar p {
-  margin: 5px 0 0;
-  color: #75839a;
-  font-size: 12px;
-}
-
-.logout {
-  background: #fee4e2;
-  color: #b42318;
-  padding: 10px 15px;
-  border: none;
-  border-radius: 7px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.content {
-  padding: 25px;
-  max-width: 1250px;
-  margin: auto;
-}
-
-.section { display: none; }
-.section.active { display: block; }
-
-.heading { margin-bottom: 22px; }
-
-.heading h1 {
-  margin: 0 0 8px;
-  font-size: 25px;
-  color: #123d80;
-}
-
-.heading p { color: #75839a; margin: 0; }
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.stat-card {
-  background: white;
-  padding: 21px;
-  border-radius: 11px;
-  border: 1px solid #e8edf5;
-}
-
-.stat-card p {
-  color: #75839a;
-  margin: 0 0 12px;
-  font-size: 13px;
-}
-
-.stat-card h2 {
-  margin: 0;
-  font-size: 27px;
-  color: #123d80;
-  overflow-wrap: anywhere;
-}
-
-.panel {
-  background: white;
-  padding: 23px;
-  border-radius: 11px;
-  margin-bottom: 22px;
-  border: 1px solid #e8edf5;
-}
-
-.panel h2 { margin-top: 0; }
-
-input, textarea, select {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #d5deea;
-  border-radius: 7px;
-  margin: 7px 0 16px;
-  font-size: 15px;
-  font-family: inherit;
-  background: white;
-}
-
-textarea { min-height: 90px; resize: vertical; }
-
-label { font-weight: bold; font-size: 13px; }
-
-.publish-label {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 10px 0 17px;
-}
-
-.publish-label input { width: auto; margin: 0; }
-
-.primary, .secondary, .danger {
-  border: none;
-  border-radius: 7px;
-  padding: 11px 15px;
-  cursor: pointer;
-  font-weight: bold;
-  margin: 3px;
-}
-
-.primary { background: #1559bd; color: white; }
-.secondary { background: #eaf1fb; color: #1559bd; }
-.danger { background: #fee4e2; color: #b42318; }
-
-button:disabled { opacity: .6; cursor: not-allowed; }
-
-.course-item {
-  border: 1px solid #e2e8f0;
-  padding: 17px;
-  border-radius: 9px;
-  margin: 12px 0;
-  overflow-wrap: anywhere;
-}
-
-.course-item h3 { margin: 0 0 9px; color: #123d80; }
-
-.course-item p {
-  color: #667085;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.course-status, .status {
-  display: inline-block;
-  padding: 6px 10px;
-  border-radius: 20px;
-  background: #e6f6ec;
-  color: #16713a;
-  font-size: 12px;
-  font-weight: bold;
-}
-
-.unpublished, .pending, .unverified {
-  background: #fff2cc;
-  color: #805b00;
-}
-
-.rejected {
-  background: #fee4e2;
-  color: #b42318;
-}
-
-.notice {
-  background: #eaf1fb;
-  padding: 16px;
-  border-radius: 8px;
-  color: #254b80;
-  line-height: 1.6;
-}
-
-#message, #studentMessage, #enrolmentMessage,
-#paymentMessage, #lessonMessage, #liveClassMessage,
-#assignmentMessage, #submissionMessage, #reportMessage,
-#announcementStatus {
-  font-weight: bold;
-  margin-top: 12px;
-  font-size: 14px;
-}
-
-#adminContent, #accessMessage { display: none; }
-
-.table-wrap { width: 100%; overflow-x: auto; }
-
-.student-table {
-  width: 100%;
-  min-width: 650px;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.student-table th, .student-table td {
-  padding: 13px;
-  border-bottom: 1px solid #e4eaf2;
-  font-size: 13px;
-  vertical-align: middle;
-}
-
-.student-table th {
-  background: #eaf1fb;
-  color: #123d80;
-}
-
-.menu-toggle {
-  display: none;
-  background: #0b2454;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  padding: 9px 13px;
-  font-size: 23px;
-  cursor: pointer;
-}
-
-.menu-overlay { display: none; }
-
-.lesson-link {
-  display: inline-block;
-  color: #1559bd;
-  margin: 5px 10px 5px 0;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-
-.assignment-submission {
-  border: 1px solid #dce5f1;
-  padding: 17px;
-  border-radius: 9px;
-  margin: 13px 0;
-  background: #fff;
-}
-
-.assignment-submission h3 {
-  margin-top: 0;
-  color: #123d80;
-}
-
-.assignment-answer {
-  background: #f3f6fb;
-  padding: 13px;
-  border-radius: 7px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-  font-size: 14px;
-}
-
-.assignment-submission label {
-  display: block;
-  margin-top: 12px;
-}
-
-.assignment-submission input,
-.assignment-submission textarea {
-  margin-bottom: 8px;
-}
-
-.payment-details {
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 800px) {
-  .layout { width: 100%; min-height: 100vh; overflow-x: hidden; }
-
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 260px;
-    height: 100vh;
-    overflow-y: auto;
-    z-index: 1001;
-    transform: translateX(-100%);
-    transition: transform .3s ease;
-    padding: 22px 15px;
-  }
-
-  .sidebar.open { transform: translateX(0); }
-  .main { width: 100%; min-width: 0; }
-
-  .topbar {
-    padding: 14px;
-    gap: 12px;
-    justify-content: flex-start;
-  }
-
-  .topbar > div { flex: 1; min-width: 0; }
-  .topbar h2 { font-size: 17px; }
-
-  .menu-toggle { display: block; flex-shrink: 0; }
-  .logout { padding: 9px 11px; flex-shrink: 0; }
-
-  .content { padding: 15px; width: 100%; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .panel { padding: 17px; }
-
-  .menu-overlay.show {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.5);
-    z-index: 1000;
-  }
-}
-
-@media (max-width: 400px) {
-  .stats { grid-template-columns: 1fr; }
-  .heading h1 { font-size: 21px; }
-  .topbar h2 { font-size: 15px; }
-  .logout { font-size: 12px; }
+@media(max-width:400px){
+.stats{grid-template-columns:1fr}
+.heading h1{font-size:21px}
+.topbar h2{font-size:15px}
+.logout{font-size:12px}
 }
 </style>
 </head>
-
 <body>
-
 <div id="accessMessage">Checking administrator access...</div>
-
-<div class="layout" id="adminContent">
-
-  <aside class="sidebar">
-    <div class="brand">
-      DIGITAL SKILLS
-      <span>ACADEMY ADMINISTRATION</span>
-    </div>
-
-    <div class="nav-title">Main Menu</div>
-
-    <div class="nav-list">
-      <button class="nav-btn active" data-section="overview">Overview</button>
-      <button class="nav-btn" data-section="courses">Courses</button>
-      <button class="nav-btn" data-section="students">Students</button>
-      <button class="nav-btn" data-section="enrolments">Enrolments</button>
-      <button class="nav-btn" data-section="payments">Payments</button>
-      <button class="nav-btn" data-section="lessons">Lessons</button>
-      <button class="nav-btn" data-section="liveClasses">Live Classes</button>
-      <button class="nav-btn" data-section="assignments">Assignments</button>
-      <button class="nav-btn" data-section="reports">Reports</button>
-      <button class="nav-btn" data-section="announcements">Announcements</button>
-    </div>
-  </aside>
-
-  <div class="menu-overlay" id="menuOverlay"></div>
-
-  <div class="main">
-    <header class="topbar">
-      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation menu">☰</button>
-      <div>
-        <h2 id="pageTitle">Overview</h2>
-        <p>Academy Management Portal</p>
-      </div>
-      <button class="logout" id="logoutBtn">Logout</button>
-    </header>
-
-    <main class="content">
-
-      <!-- OVERVIEW -->
-      <section class="section active" id="overview">
-        <div class="heading">
-          <h1>Welcome, Administrator</h1>
-          <p>Manage your academy from one place.</p>
-        </div>
-
-        <div class="stats">
-          <div class="stat-card"><p>Total Courses</p><h2 id="totalCourses">0</h2></div>
-          <div class="stat-card"><p>Published Courses</p><h2 id="publishedCourses">0</h2></div>
-          <div class="stat-card"><p>Unpublished Courses</p><h2 id="draftCourses">0</h2></div>
-          <div class="stat-card"><p>Total Students</p><h2 id="totalStudents">0</h2></div>
-          <div class="stat-card"><p>Pending Enrolments</p><h2 id="pendingCount">0</h2></div>
-          <div class="stat-card"><p>Payments Unverified</p><h2 id="unverifiedCount">0</h2></div>
-        </div>
-
-        <div class="panel">
-          <h2>Quick Actions</h2>
-          <button class="primary" data-go="courses">Manage Courses</button>
-          <button class="secondary" data-go="students">View Students</button>
-          <button class="secondary" data-go="enrolments">Review Enrolments</button>
-          <button class="secondary" data-go="payments">Review Payments</button>
-          <button class="secondary" data-go="lessons">Manage Lessons</button>
-          <button class="secondary" data-go="liveClasses">Schedule Live Class</button>
-          <button class="secondary" data-go="assignments">Manage Assignments</button>
-        </div>
-
-        <div class="panel">
-          <h2>Academy Management</h2>
-          <p class="notice">Manage courses, student registrations, enrolment approvals, payments, learning materials, live classes and assignments from this dashboard.</p>
-        </div>
-      </section>
-
-      <!-- COURSES -->
-      <section class="section" id="courses">
-        <div class="heading">
-          <h1>Course Management</h1>
-          <p>Create, edit and manage academy courses.</p>
-        </div>
-
-        <div class="panel">
-          <h2 id="formTitle">Add New Course</h2>
-
-          <form id="courseForm">
-            <label>Course Name</label>
-            <input id="courseName" required maxlength="100" placeholder="e.g. Canva Graphic Design">
-
-            <label>Description</label>
-            <textarea id="description" required maxlength="1000" placeholder="Describe what students will learn"></textarea>
-
-            <label>Category</label>
-            <input id="category" required maxlength="60" placeholder="e.g. Graphic Design">
-
-            <label>Duration (Days)</label>
-            <input id="duration" type="number" min="1" max="365" required>
-
-            <label>Course Fee (UGX)</label>
-            <input id="fee" type="number" min="0" step="1" required>
-
-            <label class="publish-label">
-              <input id="published" type="checkbox">
-              Publish this course
-            </label>
-
-            <button class="primary" id="saveBtn" type="submit">Save Course</button>
-            <button class="secondary" id="cancelBtn" type="button">Clear Form</button>
-          </form>
-
-          <p id="message"></p>
-        </div>
-
-        <div class="panel">
-          <h2>All Courses</h2>
-          <div id="courseList">Loading courses...</div>
-        </div>
-      </section>
-
-      <!-- STUDENTS -->
-      <section class="section" id="students">
-        <div class="heading">
-          <h1>Student Management</h1>
-          <p>View registered academy students and their selected courses.</p>
-        </div>
-
-        <div class="stats">
-          <div class="stat-card"><p>Registered Students</p><h2 id="studentCount">0</h2></div>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <h2>Student Records</h2>
-            <button class="primary" id="refreshStudents">Refresh Students</button>
-          </div>
-
-          <p id="studentMessage" class="notice">Student records will appear here.</p>
-
-          <div class="table-wrap">
-            <table class="student-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Selected Course</th>
-                  <th>Registration Date</th>
-                </tr>
-              </thead>
-              <tbody id="studentList"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ENROLMENTS -->
-      <section class="section" id="enrolments">
-        <div class="heading">
-          <h1>Enrolment Management</h1>
-          <p>Approve or reject students who have registered for courses.</p>
-        </div>
-
-        <div class="stats">
-          <div class="stat-card"><p>Pending</p><h2 id="enrolmentPending">0</h2></div>
-          <div class="stat-card"><p>Approved</p><h2 id="enrolmentApproved">0</h2></div>
-          <div class="stat-card"><p>Rejected</p><h2 id="enrolmentRejected">0</h2></div>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <h2>Student Enrolments</h2>
-            <button class="primary" id="refreshEnrolments">Refresh</button>
-          </div>
-
-          <p class="notice">Approving an enrolment does not automatically grant course access. A payment must also be verified. Once the first payment is verified, payment-based access is granted.</p>
-          <p id="enrolmentMessage">Loading enrolments...</p>
-
-          <div class="table-wrap">
-            <table class="student-table">
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Course</th>
-                  <th>Enrolment Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="enrolmentList"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- PAYMENTS -->
-      <section class="section" id="payments">
-        <div class="heading">
-          <h1>Payment Management</h1>
-          <p>Review and verify each student transaction separately.</p>
-        </div>
-
-        <div class="stats">
-          <div class="stat-card"><p>Pending Transactions</p><h2 id="paymentsUnverified">0</h2></div>
-          <div class="stat-card"><p>Verified Transactions</p><h2 id="paymentsVerified">0</h2></div>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <h2>Submitted Payment Transactions</h2>
-            <button class="primary" id="refreshPayments">Refresh</button>
-          </div>
-
-          <p class="notice">
-            Every submission is a separate transaction. Confirm the transaction reference and amount against the actual Mobile Money receipt or statement before verifying. The first verified payment grants payment-based course access; later payments can still be submitted and verified individually.
-          </p>
-
-          <p id="paymentMessage">Loading payment records...</p>
-
-          <div class="table-wrap">
-            <table class="student-table">
-              <thead>
-                <tr>
-                  <th>Student</th>
-                  <th>Course</th>
-                  <th>Amount</th>
-                  <th>Network</th>
-                  <th>Transaction Reference</th>
-                  <th>Submitted</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="paymentList"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- LESSON MANAGEMENT -->
-      <section class="section" id="lessons">
-        <div class="heading">
-          <h1>Lesson Management</h1>
-          <p>Create, organise and publish learning materials for your courses.</p>
-        </div>
-
-        <div class="stats">
-          <div class="stat-card"><p>Total Lessons</p><h2 id="totalLessons">0</h2></div>
-          <div class="stat-card"><p>Published Lessons</p><h2 id="publishedLessons">0</h2></div>
-          <div class="stat-card"><p>Unpublished Lessons</p><h2 id="draftLessons">0</h2></div>
-        </div>
-
-        <div class="panel">
-          <h2 id="lessonFormTitle">Create New Lesson</h2>
-
-          <form id="lessonForm">
-            <label>Select Course</label>
-            <select id="lessonCourse" required>
-              <option value="">Loading courses...</option>
-            </select>
-
-            <label>Lesson Title</label>
-            <input id="lessonTitle" maxlength="120" required placeholder="e.g. Introduction to Canva">
-
-            <label>Lesson Description</label>
-            <textarea id="lessonDescription" maxlength="2000" required placeholder="Explain what students will learn in this lesson"></textarea>
-
-            <label>Video Lesson Link (Optional)</label>
-            <input id="lessonVideo" type="url" placeholder="https://www.youtube.com/...">
-
-            <label>Learning Notes Link (Optional)</label>
-            <input id="lessonNotes" type="url" placeholder="Link to PDF or learning notes">
-
-            <label>Lesson Order</label>
-            <input id="lessonOrder" type="number" min="1" step="1" value="1" required>
-
-            <label class="publish-label">
-              <input id="lessonPublished" type="checkbox">
-              Publish this lesson
-            </label>
-
-            <button class="primary" id="saveLessonBtn" type="submit">Save Lesson</button>
-            <button class="secondary" id="clearLessonBtn" type="button">Clear Form</button>
-          </form>
-
-          <p id="lessonMessage"></p>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <h2>All Learning Materials</h2>
-            <button class="primary" id="refreshLessons">Refresh Lessons</button>
-          </div>
-          <div id="lessonList">Loading lessons...</div>
-        </div>
-      </section>
-
-      <!-- LIVE CLASSES -->
-      <section class="section" id="liveClasses">
-        <div class="heading">
-          <h1>Live Online Classes</h1>
-          <p>Schedule and manage your online teaching sessions.</p>
-        </div>
-
-        <div class="panel">
-          <h2 id="liveFormTitle">Schedule a Live Class</h2>
-
-          <form id="liveClassForm">
-            <label>Select Course</label>
-            <select id="liveCourse" required>
-              <option value="">Loading courses...</option>
-            </select>
-
-            <label>Class Topic</label>
-            <input id="liveTitle" required maxlength="120" placeholder="e.g. Introduction to Artificial Intelligence">
-
-            <label>Class Description</label>
-            <textarea id="liveDescription" required maxlength="1500" placeholder="What will students learn during this class?"></textarea>
-
-            <label>Class Date</label>
-            <input id="liveDate" type="date" required>
-
-            <label>Starting Time</label>
-            <input id="liveTime" type="time" required>
-
-            <label>Google Meet Link</label>
-            <input id="liveMeetingLink" type="url" required placeholder="https://meet.google.com/...">
-
-            <button class="primary" id="saveLiveClassBtn" type="submit">Schedule Live Class</button>
-            <button class="secondary" id="clearLiveClassBtn" type="button">Clear Form</button>
-          </form>
-
-          <p id="liveClassMessage"></p>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <h2>Scheduled Classes</h2>
-            <button class="primary" id="refreshLiveClasses">Refresh Classes</button>
-          </div>
-          <div id="liveClassList">Loading classes...</div>
-        </div>
-      </section>
-
-      <!-- ASSIGNMENTS -->
-      <section class="section" id="assignments">
-        <div class="heading">
-          <h1>Assignment Management</h1>
-          <p>Create assignments, review student work and provide marks and feedback.</p>
-        </div>
-
-        <div class="panel">
-          <h2 id="assignmentFormTitle">Create New Assignment</h2>
-
-          <form id="assignmentForm">
-            <label>Select Course</label>
-            <select id="assignmentCourse" required>
-              <option value="">Loading courses...</option>
-            </select>
-
-            <label>Assignment Title</label>
-            <input id="assignmentTitle" maxlength="150" required placeholder="e.g. Create a promotional poster">
-
-            <label>Assignment Instructions</label>
-            <textarea id="assignmentDescription" maxlength="4000" required placeholder="Explain what students are expected to do..."></textarea>
-
-            <label>Due Date</label>
-            <input id="assignmentDueDate" type="date" required>
-
-            <label class="publish-label">
-              <input id="assignmentPublished" type="checkbox">
-              Publish this assignment
-            </label>
-
-            <button class="primary" id="saveAssignmentBtn" type="submit">Save Assignment</button>
-            <button class="secondary" id="clearAssignmentBtn" type="button">Clear Form</button>
-          </form>
-
-          <p id="assignmentMessage"></p>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <h2>All Assignments</h2>
-            <button class="primary" id="refreshAssignments">Refresh Assignments</button>
-          </div>
-          <div id="assignmentList">Loading assignments...</div>
-        </div>
-
-        <div class="panel">
-          <h2>Student Submissions</h2>
-          <p class="notice">Student submissions will appear here. You can review their answers, award marks out of 100 and provide feedback.</p>
-          <p id="submissionMessage">Select an assignment to view its submissions.</p>
-          <div id="submissionList"></div>
-        </div>
-      </section>
-
-      <!-- REPORTS AND ANALYTICS -->
-      <section class="section" id="reports">
-        <div class="heading">
-          <h1>Reports and Analytics</h1>
-          <p>Monitor academy performance using live Firestore records.</p>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <h2>Student Statistics</h2>
-            <button class="primary" id="refreshReports">Refresh Reports</button>
-          </div>
-
-          <p id="reportMessage" class="notice">Open Reports to load academy statistics.</p>
-
-          <div class="stats">
-            <div class="stat-card"><p>Total Students</p><h2 id="reportTotalStudents">0</h2></div>
-            <div class="stat-card"><p>Approved Enrolments</p><h2 id="reportApprovedStudents">0</h2></div>
-            <div class="stat-card"><p>Pending Enrolments</p><h2 id="reportPendingStudents">0</h2></div>
-            <div class="stat-card"><p>Rejected Enrolments</p><h2 id="reportRejectedStudents">0</h2></div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h2>Course Performance</h2>
-          <p class="notice">Assignment averages are calculated from submissions that have received a valid mark out of 100.</p>
-
-          <div class="table-wrap">
-            <table class="student-table">
-              <thead>
-                <tr>
-                  <th>Course</th>
-                  <th>Students</th>
-                  <th>Verified</th>
-                  <th>Assignments</th>
-                  <th>Average Mark</th>
-                </tr>
-              </thead>
-              <tbody id="courseReportList"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h2>Financial Summary</h2>
-          <p class="notice">
-            These figures are calculated from individual payment submissions stored in Firestore. Verified revenue includes only transactions marked verified by the administrator. Pending value includes submitted transactions awaiting verification. These figures are not a direct Mobile Money provider confirmation.
-          </p>
-
-          <div class="stats">
-            <div class="stat-card"><p>Actual Verified Revenue</p><h2 id="reportVerifiedValue">UGX 0</h2></div>
-            <div class="stat-card"><p>Pending Payment Value</p><h2 id="reportPendingValue">UGX 0</h2></div>
-            <div class="stat-card"><p>Verified Transactions</p><h2 id="reportVerifiedCount">0</h2></div>
-            <div class="stat-card"><p>Pending Transactions</p><h2 id="reportUnverifiedCount">0</h2></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ANNOUNCEMENTS -->
-      <section class="section" id="announcements">
-        <div class="heading">
-          <h1>Announcements</h1>
-          <p>Create and manage important messages for your students.</p>
-        </div>
-
-        <div class="panel">
-          <h2 id="announcementFormTitle">Create Announcement</h2>
-
-          <form id="announcementForm">
-            <label>Announcement Title</label>
-            <input
-              id="announcementTitle"
-              maxlength="150"
-              required
-              placeholder="e.g. Important Academy Update">
-
-            <label>Announcement Message</label>
-            <textarea
-              id="announcementMessage"
-              maxlength="3000"
-              required
-              placeholder="Write your announcement here..."></textarea>
-
-            <label>Send To</label>
-            <select id="announcementCourse" required>
-              <option value="all">All Students</option>
-            </select>
-
-            <label class="publish-label">
-              <input id="announcementPublished" type="checkbox">
-              Publish this announcement
-            </label>
-
-            <button class="primary" id="saveAnnouncementBtn" type="submit">
-              Save Announcement
-            </button>
-
-            <button class="secondary" id="clearAnnouncementBtn" type="button">
-              Clear Form
-            </button>
-          </form>
-
-          <p id="announcementStatus"></p>
-        </div>
-
-        <div class="panel">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <h2>All Announcements</h2>
-            <button class="primary" id="refreshAnnouncements">Refresh</button>
-          </div>
-
-          <div id="announcementList">Open this section to load announcements.</div>
-        </div>
-      </section>
-
-    </main>
-  </div>
+<div class="layout" id="adminContent" style="display:none">
+<aside class="sidebar">
+<div class="brand">DIGITAL SKILLS<span>ACADEMY ADMINISTRATION</span></div>
+<div class="nav-title">Main Menu</div>
+<div class="nav-list">
+<button class="nav-btn active" data-section="overview">Overview</button>
+<button class="nav-btn" data-section="courses">Courses</button>
+<button class="nav-btn" data-section="students">Students</button>
+<button class="nav-btn" data-section="enrolments">Enrolments</button>
+<button class="nav-btn" data-section="payments">Payments</button>
+<button class="nav-btn" data-section="lessons">Lessons</button>
+<button class="nav-btn" data-section="liveClasses">Live Classes</button>
+<button class="nav-btn" data-section="assignments">Assignments</button>
+<button class="nav-btn" data-section="reports">Reports</button>
+<button class="nav-btn" data-section="announcements">Announcements</button>
+</div>
+</aside>
+<div class="menu-overlay" id="menuOverlay"></div>
+<div class="main">
+<header class="topbar">
+<button class="menu-toggle" id="menuToggle">☰</button>
+<div><h2 id="pageTitle">Overview</h2><p>Academy Management Portal</p></div>
+<button class="logout" id="logoutBtn">Logout</button>
+</header>
+<main class="content">
+
+<section class="section active" id="overview">
+<div class="heading"><h1>Welcome, Administrator</h1><p>Manage your academy from one place.</p></div>
+<div class="stats">
+<div class="stat-card"><p>Total Courses</p><h2 id="totalCourses">0</h2></div>
+<div class="stat-card"><p>Published Courses</p><h2 id="publishedCourses">0</h2></div>
+<div class="stat-card"><p>Unpublished Courses</p><h2 id="draftCourses">0</h2></div>
+<div class="stat-card"><p>Total Students</p><h2 id="totalStudents">0</h2></div>
+<div class="stat-card"><p>Pending Enrolments</p><h2 id="pendingCount">0</h2></div>
+<div class="stat-card"><p>Payments Unverified</p><h2 id="unverifiedCount">0</h2></div>
+</div>
+<div class="panel">
+<h2>Quick Actions</h2>
+<button class="primary" data-go="courses">Manage Courses</button>
+<button class="secondary" data-go="students">View Students</button>
+<button class="secondary" data-go="enrolments">Review Enrolments</button>
+<button class="secondary" data-go="payments">Review Payments</button>
+<button class="secondary" data-go="lessons">Manage Lessons</button>
+<button class="secondary" data-go="liveClasses">Schedule Live Class</button>
+<button class="secondary" data-go="assignments">Manage Assignments</button>
+</div>
+<div class="panel"><h2>Academy Management</h2><p class="notice">Manage courses, student registrations, enrolments, instalment payments, learning materials, live classes and assignments.</p></div>
+</section>
+
+<section class="section" id="courses">
+<div class="heading"><h1>Course Management</h1><p>Create, edit and manage academy courses.</p></div>
+<div class="panel">
+<h2 id="formTitle">Add New Course</h2>
+<form id="courseForm">
+<label>Course Name</label>
+<input id="courseName" required maxlength="100" placeholder="e.g. Canva Graphic Design">
+<label>Description</label>
+<textarea id="description" required maxlength="1000"></textarea>
+<label>Category</label>
+<input id="category" required maxlength="60">
+<label>Duration (Days)</label>
+<input id="duration" type="number" min="1" max="365" required>
+<label>Course Fee (UGX)</label>
+<input id="fee" type="number" min="0" step="1" required>
+<label>Temporary Access After First Verified Instalment (Days)</label>
+<input id="temporaryAccessDays" type="number" min="1" max="365" required>
+<p class="notice">Suggested from the course duration. You can change this number for each course. The countdown starts after the first verified instalment.</p>
+<label class="publish-label"><input id="published" type="checkbox">Publish this course</label>
+<button class="primary" id="saveBtn" type="submit">Save Course</button>
+<button class="secondary" id="cancelBtn" type="button">Clear Form</button>
+</form>
+<p id="message"></p>
+</div>
+<div class="panel"><h2>All Courses</h2><div id="courseList">Loading courses...</div></div>
+</section>
+
+<section class="section" id="students">
+<div class="heading"><h1>Student Management</h1><p>View registered students and their selected courses.</p></div>
+<div class="stats"><div class="stat-card"><p>Registered Students</p><h2 id="studentCount">0</h2></div></div>
+<div class="panel">
+<button class="primary" id="refreshStudents">Refresh Students</button>
+<p id="studentMessage" class="notice">Student records will appear here.</p>
+<div class="table-wrap">
+<table class="student-table">
+<thead><tr><th>Name</th><th>Email</th><th>Course</th><th>Registration Date</th></tr></thead>
+<tbody id="studentList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="section" id="enrolments">
+<div class="heading"><h1>Enrolment Management</h1><p>Approve or reject student course enrolments.</p></div>
+<div class="stats">
+<div class="stat-card"><p>Pending</p><h2 id="enrolmentPending">0</h2></div>
+<div class="stat-card"><p>Approved</p><h2 id="enrolmentApproved">0</h2></div>
+<div class="stat-card"><p>Rejected</p><h2 id="enrolmentRejected">0</h2></div>
+</div>
+<div class="panel">
+<button class="primary" id="refreshEnrolments">Refresh</button>
+<p class="notice">Approving enrolment does not grant course access by itself. The first verified instalment starts the course's temporary access period. If the full fee is not verified before expiry, access must be locked. Full payment makes access permanent.</p>
+<p id="enrolmentMessage">Loading enrolments...</p>
+<div class="table-wrap">
+<table class="student-table">
+<thead><tr><th>Student</th><th>Course</th><th>Enrolment Status</th><th>Actions</th></tr></thead>
+<tbody id="enrolmentList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="section" id="payments">
+<div class="heading"><h1>Payment Management</h1><p>Review and verify each instalment separately.</p></div>
+<div class="stats">
+<div class="stat-card"><p>Pending Transactions</p><h2 id="paymentsUnverified">0</h2></div>
+<div class="stat-card"><p>Verified Transactions</p><h2 id="paymentsVerified">0</h2></div>
+</div>
+<div class="panel">
+<button class="primary" id="refreshPayments">Refresh</button>
+<p class="notice">Check every transaction against the actual Mobile Money receipt or statement before verifying. The first verified instalment starts temporary access. Later instalments do not restart the countdown. When verified instalments reach the full course fee, access becomes permanent. Each transaction remains a separate record.</p>
+<p id="paymentMessage">Loading payment records...</p>
+<div class="table-wrap">
+<table class="student-table">
+<thead><tr>
+<th>Student</th><th>Course</th><th>Amount</th><th>Network</th><th>Reference</th><th>Submitted</th><th>Status</th><th>Payment Summary</th><th>Action</th>
+</tr></thead>
+<tbody id="paymentList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="section" id="lessons">
+<div class="heading"><h1>Lesson Management</h1><p>Create, organise and publish learning materials.</p></div>
+<div class="stats">
+<div class="stat-card"><p>Total Lessons</p><h2 id="totalLessons">0</h2></div>
+<div class="stat-card"><p>Published Lessons</p><h2 id="publishedLessons">0</h2></div>
+<div class="stat-card"><p>Unpublished Lessons</p><h2 id="draftLessons">0</h2></div>
+</div>
+<div class="panel">
+<h2 id="lessonFormTitle">Create New Lesson</h2>
+<form id="lessonForm">
+<label>Select Course</label>
+<select id="lessonCourse" required><option value="">Choose a course</option></select>
+<label>Lesson Title</label>
+<input id="lessonTitle" required maxlength="120">
+<label>Lesson Description</label>
+<textarea id="lessonDescription" required maxlength="2000"></textarea>
+<label>Video Lesson Link (Optional)</label>
+<input id="lessonVideo" type="url">
+<label>Learning Notes Link (Optional)</label>
+<input id="lessonNotes" type="url">
+<label>Lesson Order</label>
+<input id="lessonOrder" type="number" min="1" value="1" required>
+<label class="publish-label"><input id="lessonPublished" type="checkbox">Publish this lesson</label>
+<button class="primary" id="saveLessonBtn">Save Lesson</button>
+<button class="secondary" id="clearLessonBtn" type="button">Clear Form</button>
+</form>
+<p id="lessonMessage"></p>
+</div>
+<div class="panel">
+<button class="primary" id="refreshLessons">Refresh Lessons</button>
+<div id="lessonList">Loading lessons...</div>
+</div>
+</section>
+
+<section class="section" id="liveClasses">
+<div class="heading"><h1>Live Online Classes</h1><p>Schedule and manage online teaching sessions.</p></div>
+<div class="panel">
+<h2 id="liveFormTitle">Schedule a Live Class</h2>
+<form id="liveClassForm">
+<label>Select Course</label>
+<select id="liveCourse" required><option value="">Choose a course</option></select>
+<label>Class Topic</label>
+<input id="liveTitle" required maxlength="120">
+<label>Class Description</label>
+<textarea id="liveDescription" required maxlength="1500"></textarea>
+<label>Class Date</label>
+<input id="liveDate" type="date" required>
+<label>Starting Time</label>
+<input id="liveTime" type="time" required>
+<label>Google Meet Link</label>
+<input id="liveMeetingLink" type="url" required>
+<button class="primary" id="saveLiveClassBtn">Schedule Live Class</button>
+<button class="secondary" id="clearLiveClassBtn" type="button">Clear Form</button>
+</form>
+<p id="liveClassMessage"></p>
+</div>
+<div class="panel">
+<button class="primary" id="refreshLiveClasses">Refresh Classes</button>
+<div id="liveClassList">Loading classes...</div>
+</div>
+</section>
+
+<section class="section" id="assignments">
+<div class="heading"><h1>Assignment Management</h1><p>Create assignments, review student work and provide marks and feedback.</p></div>
+<div class="panel">
+<h2 id="assignmentFormTitle">Create New Assignment</h2>
+<form id="assignmentForm">
+<label>Select Course</label>
+<select id="assignmentCourse" required><option value="">Choose a course</option></select>
+<label>Assignment Title</label>
+<input id="assignmentTitle" required maxlength="150">
+<label>Instructions</label>
+<textarea id="assignmentDescription" required maxlength="4000"></textarea>
+<label>Due Date</label>
+<input id="assignmentDueDate" type="date" required>
+<label class="publish-label"><input id="assignmentPublished" type="checkbox">Publish this assignment</label>
+<button class="primary" id="saveAssignmentBtn">Save Assignment</button>
+<button class="secondary" id="clearAssignmentBtn" type="button">Clear Form</button>
+</form>
+<p id="assignmentMessage"></p>
+</div>
+<div class="panel">
+<button class="primary" id="refreshAssignments">Refresh Assignments</button>
+<div id="assignmentList">Loading assignments...</div>
+</div>
+<div class="panel">
+<h2>Student Submissions</h2>
+<p class="notice">Review answers, award marks out of 100 and provide feedback.</p>
+<p id="submissionMessage">Select an assignment to view submissions.</p>
+<div id="submissionList"></div>
+</div>
+</section>
+
+<section class="section" id="reports">
+<div class="heading"><h1>Reports and Analytics</h1><p>Monitor academy performance using Firestore records.</p></div>
+<div class="panel">
+<button class="primary" id="refreshReports">Refresh Reports</button>
+<p id="reportMessage" class="notice">Open Reports to load statistics.</p>
+<div class="stats">
+<div class="stat-card"><p>Total Students</p><h2 id="reportTotalStudents">0</h2></div>
+<div class="stat-card"><p>Approved Enrolments</p><h2 id="reportApprovedStudents">0</h2></div>
+<div class="stat-card"><p>Pending Enrolments</p><h2 id="reportPendingStudents">0</h2></div>
+<div class="stat-card"><p>Rejected Enrolments</p><h2 id="reportRejectedStudents">0</h2></div>
+</div>
+</div>
+<div class="panel">
+<h2>Course Performance</h2>
+<div class="table-wrap">
+<table class="student-table">
+<thead><tr><th>Course</th><th>Students</th><th>With Verified Payment</th><th>Assignments</th><th>Average Mark</th></tr></thead>
+<tbody id="courseReportList"></tbody>
+</table>
+</div>
+</div>
+<div class="panel">
+<h2>Financial Summary</h2>
+<p class="notice">Revenue is calculated from individual payment records marked verified. This is not direct confirmation from a Mobile Money provider.</p>
+<div class="stats">
+<div class="stat-card"><p>Verified Revenue</p><h2 id="reportVerifiedValue">UGX 0</h2></div>
+<div class="stat-card"><p>Pending Payment Value</p><h2 id="reportPendingValue">UGX 0</h2></div>
+<div class="stat-card"><p>Verified Transactions</p><h2 id="reportVerifiedCount">0</h2></div>
+<div class="stat-card"><p>Pending Transactions</p><h2 id="reportUnverifiedCount">0</h2></div>
+</div>
+</div>
+</section>
+
+<section class="section" id="announcements">
+<div class="heading"><h1>Announcements</h1><p>Create and manage important messages for students.</p></div>
+<div class="panel">
+<h2 id="announcementFormTitle">Create Announcement</h2>
+<form id="announcementForm">
+<label>Announcement Title</label>
+<input id="announcementTitle" required maxlength="150">
+<label>Announcement Message</label>
+<textarea id="announcementMessage" required maxlength="3000"></textarea>
+<label>Send To</label>
+<select id="announcementCourse" required><option value="all">All Students</option></select>
+<label class="publish-label"><input id="announcementPublished" type="checkbox">Publish this announcement</label>
+<button class="primary" id="saveAnnouncementBtn">Save Announcement</button>
+<button class="secondary" id="clearAnnouncementBtn" type="button">Clear Form</button>
+</form>
+<p id="announcementStatus"></p>
+</div>
+<div class="panel">
+<button class="primary" id="refreshAnnouncements">Refresh</button>
+<div id="announcementList">Loading announcements...</div>
+</div>
+</section>
+</main>
+</div>
 </div>
 
 <script type="module">
@@ -907,2117 +386,1079 @@ import {
   addDoc,
   getDocs,
   doc,
+  getDoc,
   updateDoc,
   deleteDoc,
   serverTimestamp,
   Timestamp,
-  writeBatch
+  runTransaction,
+  query,
+  where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const ADMIN_UID = "m3pyvduUEVUvFvubDR9WhE6bSP02";
 
-const adminContent = document.getElementById("adminContent");
-const accessMessage = document.getElementById("accessMessage");
+let courses = [];
+let students = [];
+let enrolments = [];
+let payments = [];
+let lessons = [];
+let liveClasses = [];
+let assignments = [];
+let editingCourse = null;
+let editingLesson = null;
+let editingLiveClass = null;
+let editingAssignment = null;
+let editingAnnouncement = null;
 
-const courseList = document.getElementById("courseList");
-const form = document.getElementById("courseForm");
-const message = document.getElementById("message");
+const $ = id => document.getElementById(id);
 
-const studentList = document.getElementById("studentList");
-const studentMessage = document.getElementById("studentMessage");
+function txt(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
 
-const enrolmentList = document.getElementById("enrolmentList");
-const enrolmentMessage = document.getElementById("enrolmentMessage");
+function fmt(value) {
+  return "UGX " + Number(value || 0).toLocaleString("en-US");
+}
 
-const paymentList = document.getElementById("paymentList");
-const paymentMessage = document.getElementById("paymentMessage");
+function dateFmt(value) {
+  if (!value) return "Not available";
+  const date = value.toDate ? value.toDate() : new Date(value);
+  return isNaN(date.getTime()) ? "Not available" : date.toLocaleString();
+}
 
-const lessonForm = document.getElementById("lessonForm");
-const lessonList = document.getElementById("lessonList");
-const lessonMessage = document.getElementById("lessonMessage");
+function statusSpan(value) {
+  const status = String(value || "pending").toLowerCase();
+  return `<span class="status ${txt(status)}">${txt(status)}</span>`;
+}
 
-const liveClassForm = document.getElementById("liveClassForm");
-const liveClassList = document.getElementById("liveClassList");
-const liveClassMessage = document.getElementById("liveClassMessage");
-
-const assignmentForm = document.getElementById("assignmentForm");
-const assignmentList = document.getElementById("assignmentList");
-const assignmentMessage = document.getElementById("assignmentMessage");
-const submissionList = document.getElementById("submissionList");
-const submissionMessage = document.getElementById("submissionMessage");
-
-const announcementForm = document.getElementById("announcementForm");
-const announcementList = document.getElementById("announcementList");
-const announcementStatus = document.getElementById("announcementStatus");
-
-const sidebar = document.querySelector(".sidebar");
-const menuToggle = document.getElementById("menuToggle");
-const menuOverlay = document.getElementById("menuOverlay");
-
-let currentCourseId = null;
-let currentLessonId = null;
-let currentLiveClassId = null;
-let currentAssignmentId = null;
-let currentAnnouncementId = null;
-let selectedSubmissionAssignmentId = null;
-let adminReady = false;
-
-let courseTitleMap = {};
-let assignmentTitleMap = {};
-
-const courseNames = {
-  smartphone: "Smartphone & Internet Skills",
-  ai: "ChatGPT & AI Basics",
-  canva: "Canva Graphic Design",
-  office: "Digital Office Skills",
-  "social-media": "Social Media Content",
-  "html-css": "HTML & CSS Basics"
-};
+function notice(element, message, error = false) {
+  if (!element) return;
+  element.textContent = message;
+  element.style.color = error ? "#b42318" : "#167044";
+}
 
 function courseName(id) {
-  return courseTitleMap[id] || courseNames[id] || id || "Unknown course";
+  return courses.find(c => c.id === id)?.title || "Unknown course";
+}
+
+function suggestion(days) {
+  days = Number(days) || 1;
+  if (days <= 2) return 1;
+  if (days <= 3) return 2;
+  if (days <= 7) return 4;
+  if (days <= 14) return 7;
+  if (days <= 30) return 14;
+  if (days <= 90) return 30;
+  if (days <= 180) return 60;
+  return 90;
+}
+
+function showSection(id) {
+  document.querySelectorAll(".section").forEach(section => {
+    section.classList.toggle("active", section.id === id);
+  });
+
+  document.querySelectorAll("[data-go]").forEach(button => {
+    button.classList.toggle("active", button.dataset.go === id);
+  });
+
+  closeMenu();
+
+  const section = $(id);
+  if (section) {
+    const heading = section.querySelector(".heading h1");
+    if (heading) document.title = heading.textContent + " | Admin Portal";
+  }
+
+  if (id === "reports") loadReports();
+  if (id === "announcements") loadAnnouncements();
 }
 
 function closeMenu() {
-  sidebar.classList.remove("open");
-  menuOverlay.classList.remove("show");
+  document.body.classList.remove("menu-open");
 }
-
-menuToggle.addEventListener("click", () => {
-  const isOpen = sidebar.classList.toggle("open");
-  menuOverlay.classList.toggle("show", isOpen);
-});
-
-menuOverlay.addEventListener("click", closeMenu);
-
-function showMessage(text, color = "green") {
-  message.textContent = text;
-  message.style.color = color;
-}
-
-function lessonNotice(text, color = "green") {
-  lessonMessage.textContent = text;
-  lessonMessage.style.color = color;
-}
-
-function liveNotice(text, color = "green") {
-  liveClassMessage.textContent = text;
-  liveClassMessage.style.color = color;
-}
-
-function assignmentNotice(text, color = "green") {
-  assignmentMessage.textContent = text;
-  assignmentMessage.style.color = color;
-}
-
-function announcementNotice(text, color = "green") {
-  announcementStatus.textContent = text;
-  announcementStatus.style.color = color;
-}
-
-function clearForm() {
-  form.reset();
-  currentCourseId = null;
-  document.getElementById("formTitle").textContent = "Add New Course";
-  document.getElementById("saveBtn").textContent = "Save Course";
-  showMessage("");
-}
-
-function clearLessonForm() {
-  lessonForm.reset();
-  currentLessonId = null;
-  document.getElementById("lessonOrder").value = 1;
-  document.getElementById("lessonFormTitle").textContent = "Create New Lesson";
-  document.getElementById("saveLessonBtn").textContent = "Save Lesson";
-  lessonNotice("");
-}
-
-function clearLiveClassForm() {
-  liveClassForm.reset();
-  currentLiveClassId = null;
-  document.getElementById("liveFormTitle").textContent = "Schedule a Live Class";
-  document.getElementById("saveLiveClassBtn").textContent = "Schedule Live Class";
-  liveNotice("");
-}
-
-function clearAssignmentForm() {
-  assignmentForm.reset();
-  currentAssignmentId = null;
-  document.getElementById("assignmentFormTitle").textContent = "Create New Assignment";
-  document.getElementById("saveAssignmentBtn").textContent = "Save Assignment";
-  assignmentNotice("");
-}
-
-function clearAnnouncementForm() {
-  announcementForm.reset();
-  currentAnnouncementId = null;
-
-  document.getElementById("announcementCourse").value = "all";
-  document.getElementById("announcementFormTitle").textContent = "Create Announcement";
-  document.getElementById("saveAnnouncementBtn").textContent = "Save Announcement";
-
-  announcementNotice("");
-}
-
-/* NAVIGATION */
-
-function showSection(sectionId) {
-  document.querySelectorAll(".section").forEach(section => {
-    section.classList.toggle("active", section.id === sectionId);
-  });
-
-  document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.section === sectionId);
-  });
-
-  const activeButton = document.querySelector(
-    '.nav-btn[data-section="' + sectionId + '"]'
-  );
-
-  document.getElementById("pageTitle").textContent =
-    activeButton ? activeButton.textContent.trim() : "Overview";
-
-  if (!adminReady) return;
-
-  if (sectionId === "students") loadStudents();
-  if (sectionId === "enrolments") loadEnrolments();
-  if (sectionId === "payments") loadPayments();
-
-  if (sectionId === "lessons") prepareLessons();
-  if (sectionId === "liveClasses") prepareLiveClasses();
-  if (sectionId === "assignments") prepareAssignments();
-  if (sectionId === "reports") loadReports();
-  if (sectionId === "announcements") prepareAnnouncements();
-}
-
-document.querySelectorAll(".nav-btn").forEach(button => {
-  button.addEventListener("click", () => {
-    showSection(button.dataset.section);
-    closeMenu();
-  });
-});
 
 document.querySelectorAll("[data-go]").forEach(button => {
+  button.addEventListener("click", () => showSection(button.dataset.go));
+});
+
+document.querySelectorAll("[data-menu]").forEach(button => {
   button.addEventListener("click", () => {
-    showSection(button.dataset.go);
-    closeMenu();
+    document.body.classList.toggle("menu-open");
   });
 });
 
-/* SAFE TEXT HELPERS */
-
-function addText(parent, tag, text, className = "") {
-  const element = document.createElement(tag);
-  element.textContent = text;
-  if (className) element.className = className;
-  parent.appendChild(element);
-  return element;
-}
-
-function addCell(row, value) {
-  const cell = document.createElement("td");
-  cell.textContent = value;
-  row.appendChild(cell);
-  return cell;
-}
-
-function statusLabel(value, fallback) {
-  const label = value || fallback;
-  const span = document.createElement("span");
-
-  span.className = "status";
-
-  if (label === "pending") span.classList.add("pending");
-  if (label === "rejected") span.classList.add("rejected");
-  if (label === "unverified") span.classList.add("unverified");
-
-  span.textContent = label.charAt(0).toUpperCase() + label.slice(1);
-  return span;
-}
-
-function formatDate(timestamp) {
-  if (!timestamp || typeof timestamp.toDate !== "function") {
-    return "Not available";
+function safeLink(url) {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    if (!["http:", "https:"].includes(parsed.protocol)) return "";
+    return parsed.href;
+  } catch {
+    return "";
   }
-
-  return timestamp.toDate().toLocaleDateString("en-UG");
 }
 
-function formatUGX(amount) {
-  return "UGX " + Math.round(Number(amount) || 0).toLocaleString("en-UG");
+function addAction(label, action, id) {
+  return `<button type="button" class="secondary" data-action="${txt(action)}" data-id="${txt(id)}">${txt(label)}</button>`;
 }
 
 /* COURSE MANAGEMENT */
 
 async function loadCourses() {
-  courseList.textContent = "Loading courses...";
-
   try {
     const snapshot = await getDocs(collection(db, "courses"));
-    courseList.replaceChildren();
+    courses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    let published = 0;
-    let drafts = 0;
+    $("courseList").innerHTML = courses.length
+      ? courses.map(c => `
+        <div class="record">
+          <h3>${txt(c.title)}</h3>
+          <p>${txt(c.description)}</p>
+          <p>Fee: ${fmt(c.feeUGX)}</p>
+          <p>Duration: ${txt(c.durationDays)} days</p>
+          <p>Temporary access: ${txt(c.temporaryAccessDays || suggestion(c.durationDays))} days</p>
+          <p>${c.published ? "Published" : "Unpublished"}</p>
+          ${addAction("Edit", "edit-course", c.id)}
+          ${addAction("Delete", "delete-course", c.id)}
+        </div>
+      `).join("")
+      : "<p>No courses have been created yet.</p>";
 
-    courseTitleMap = {};
+    $("totalCourses").textContent = courses.length;
+    $("publishedCourses").textContent = courses.filter(c => c.published).length;
+    $("draftCourses").textContent = courses.filter(c => !c.published).length;
 
-    snapshot.forEach(courseDoc => {
-      const course = courseDoc.data();
-      courseTitleMap[courseDoc.id] = course.title || "Untitled course";
-
-      if (course.published === true) published++;
-      else drafts++;
-
-      const item = document.createElement("div");
-      item.className = "course-item";
-
-      addText(item, "h3", course.title || "Untitled course");
-      addText(item, "p", course.description || "");
-      addText(item, "p", "Category: " + (course.category || ""));
-      addText(item, "p", "Duration: " + course.durationDays + " days");
-      addText(item, "p", "Fee: " + formatUGX(course.feeUGX || 0));
-
-      addText(
-        item,
-        "span",
-        course.published ? "Published" : "Unpublished",
-        course.published ? "course-status" : "course-status unpublished"
-      );
-
-      const editButton = document.createElement("button");
-      editButton.textContent = "Edit";
-      editButton.className = "secondary";
-
-      editButton.addEventListener("click", () => {
-        currentCourseId = courseDoc.id;
-
-        document.getElementById("courseName").value = course.title || "";
-        document.getElementById("description").value = course.description || "";
-        document.getElementById("category").value = course.category || "";
-        document.getElementById("duration").value = course.durationDays || "";
-        document.getElementById("fee").value = course.feeUGX ?? "";
-        document.getElementById("published").checked = course.published === true;
-
-        document.getElementById("formTitle").textContent = "Edit Course";
-        document.getElementById("saveBtn").textContent = "Update Course";
-
-        showSection("courses");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-
-      const deleteButton = document.createElement("button");
-      deleteButton.textContent = "Delete";
-      deleteButton.className = "danger";
-
-      deleteButton.addEventListener("click", async () => {
-        if (!confirm("Are you sure you want to delete this course?")) return;
-
-        try {
-          await deleteDoc(doc(db, "courses", courseDoc.id));
-          await loadCourses();
-          showMessage("Course deleted successfully.");
-        } catch (error) {
-          console.error(error);
-          showMessage("Could not delete course.", "red");
-        }
-      });
-
-      item.append(editButton, deleteButton);
-      courseList.appendChild(item);
+    ["lessonCourse", "liveCourse", "assignmentCourse"].forEach(id => {
+      const select = $(id);
+      if (!select) return;
+      const oldValue = select.value;
+      select.innerHTML = '<option value="">Choose a course</option>' +
+        courses.map(c => `<option value="${txt(c.id)}">${txt(c.title)}</option>`).join("");
+      select.value = oldValue;
     });
 
-    if (snapshot.empty) {
-      courseList.textContent = "No courses have been added yet.";
+    const announcementCourse = $("announcementCourse");
+    if (announcementCourse) {
+      const oldValue = announcementCourse.value;
+      announcementCourse.innerHTML =
+        '<option value="all">All Students</option>' +
+        courses.map(c => `<option value="${txt(c.id)}">${txt(c.title)}</option>`).join("");
+      announcementCourse.value = oldValue || "all";
     }
 
-    document.getElementById("totalCourses").textContent = snapshot.size;
-    document.getElementById("publishedCourses").textContent = published;
-    document.getElementById("draftCourses").textContent = drafts;
-
+    return courses;
   } catch (error) {
     console.error(error);
-    courseList.textContent = "Unable to load courses. Check Firebase permissions.";
+    notice($("message"), "Could not load courses: " + error.message, true);
   }
 }
 
-/* STUDENT RECORDS */
+$("duration").addEventListener("input", () => {
+  if (!editingCourse) {
+    $("temporaryAccessDays").value = suggestion($("duration").value);
+  }
+});
 
-async function getStudentRecords() {
-  const snapshot = await getDocs(collection(db, "students"));
+$("courseForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-  return snapshot.docs.map(studentDoc => ({
-    id: studentDoc.id,
-    ...studentDoc.data()
-  }));
-}
+  const durationDays = Number($("duration").value);
+  const temporaryAccessDays = Number($("temporaryAccessDays").value);
+  const feeUGX = Number($("fee").value);
 
-async function loadStudents() {
-  studentMessage.textContent = "Loading student records...";
-  studentList.replaceChildren();
+  if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365) {
+    return notice($("message"), "Enter a valid course duration.", true);
+  }
 
-  const refreshButton = document.getElementById("refreshStudents");
-  refreshButton.disabled = true;
+  if (!Number.isInteger(temporaryAccessDays) || temporaryAccessDays < 1 || temporaryAccessDays > 365) {
+    return notice($("message"), "Temporary access must be between 1 and 365 days.", true);
+  }
+
+  if (!Number.isFinite(feeUGX) || feeUGX < 0) {
+    return notice($("message"), "Enter a valid course fee.", true);
+  }
+
+  const data = {
+    title: $("courseName").value.trim(),
+    description: $("description").value.trim(),
+    category: $("category").value.trim(),
+    durationDays,
+    feeUGX,
+    temporaryAccessDays,
+    published: $("published").checked,
+    updatedAt: serverTimestamp()
+  };
 
   try {
-    const students = await getStudentRecords();
-
-    document.getElementById("studentCount").textContent = students.length;
-    document.getElementById("totalStudents").textContent = students.length;
-
-    if (!students.length) {
-      studentMessage.textContent = "No students have registered yet.";
-      return;
+    if (editingCourse) {
+      await updateDoc(doc(db, "courses", editingCourse), data);
+      notice($("message"), "Course updated successfully.");
+    } else {
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db, "courses"), data);
+      notice($("message"), "Course created successfully.");
     }
 
-    students.forEach(student => {
-      const row = document.createElement("tr");
-
-      addCell(row, student.name || "Not provided");
-      addCell(row, student.email || "Not provided");
-      addCell(row, courseName(student.courseId));
-
-      let date = "Not available";
-
-      if (student.createdAt && typeof student.createdAt.toDate === "function") {
-        date = student.createdAt.toDate().toLocaleDateString("en-UG");
-      }
-
-      addCell(row, date);
-      studentList.appendChild(row);
-    });
-
-    studentMessage.textContent = students.length + " student record(s) found.";
-
+    $("courseForm").reset();
+    editingCourse = null;
+    $("formTitle").textContent = "Add New Course";
+    $("saveBtn").textContent = "Save Course";
+    await loadCourses();
   } catch (error) {
     console.error(error);
-    studentMessage.textContent = "Unable to load students. Check Firebase permissions.";
-  } finally {
-    refreshButton.disabled = false;
+    notice($("message"), error.message, true);
+  }
+});
+
+$("cancelBtn").addEventListener("click", () => {
+  $("courseForm").reset();
+  editingCourse = null;
+  $("formTitle").textContent = "Add New Course";
+  $("saveBtn").textContent = "Save Course";
+  notice($("message"), "");
+});
+
+$("courseList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+  const course = courses.find(c => c.id === id);
+  if (!course) return;
+
+  if (action === "edit-course") {
+    editingCourse = id;
+    $("courseName").value = course.title || "";
+    $("description").value = course.description || "";
+    $("category").value = course.category || "";
+    $("duration").value = course.durationDays || 1;
+    $("fee").value = course.feeUGX || 0;
+    $("temporaryAccessDays").value = course.temporaryAccessDays || suggestion(course.durationDays);
+    $("published").checked = !!course.published;
+    $("formTitle").textContent = "Edit Course";
+    $("saveBtn").textContent = "Update Course";
+    showSection("courses");
+    $("courseForm").scrollIntoView({ behavior: "smooth" });
+  }
+
+  if (action === "delete-course") {
+    if (!confirm("Delete this course? This will not automatically delete its students or payment records.")) return;
+    try {
+      await deleteDoc(doc(db, "courses", id));
+      await loadCourses();
+      notice($("message"), "Course deleted.");
+    } catch (error) {
+      notice($("message"), error.message, true);
+    }
+  }
+});
+
+/* STUDENTS */
+
+async function loadStudents() {
+  try {
+    const snapshot = await getDocs(collection(db, "students"));
+    students = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    $("studentCount").textContent = students.length;
+    $("totalStudents").textContent = students.length;
+
+    $("studentList").innerHTML = students.map(s => `
+      <tr>
+        <td>${txt(s.name)}</td>
+        <td>${txt(s.email)}</td>
+        <td>${txt(courseName(s.courseId))}</td>
+        <td>${dateFmt(s.createdAt || s.registeredAt)}</td>
+      </tr>
+    `).join("");
+
+    notice($("studentMessage"), students.length + " student records loaded.");
+  } catch (error) {
+    console.error(error);
+    notice($("studentMessage"), error.message, true);
   }
 }
+
+$("refreshStudents").addEventListener("click", loadStudents);
 
 /* ENROLMENTS */
 
 async function loadEnrolments() {
-  enrolmentMessage.textContent = "Loading enrolments...";
-  enrolmentList.replaceChildren();
-
-  const refreshButton = document.getElementById("refreshEnrolments");
-  refreshButton.disabled = true;
-
   try {
-    const students = await getStudentRecords();
+    const snapshot = await getDocs(collection(db, "students"));
+    students = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    let pending = 0;
-    let approved = 0;
-    let rejected = 0;
+    enrolments = students.filter(s => s.courseId);
 
-    students.forEach(student => {
-      const enrolmentStatus = student.enrolmentStatus || "pending";
+    const pending = enrolments.filter(s => (s.enrolmentStatus || "pending") === "pending");
+    const approved = enrolments.filter(s => s.enrolmentStatus === "approved");
+    const rejected = enrolments.filter(s => s.enrolmentStatus === "rejected");
 
-      if (enrolmentStatus === "pending") pending++;
-      if (enrolmentStatus === "approved") approved++;
-      if (enrolmentStatus === "rejected") rejected++;
+    $("enrolmentPending").textContent = pending.length;
+    $("enrolmentApproved").textContent = approved.length;
+    $("enrolmentRejected").textContent = rejected.length;
+    $("pendingCount").textContent = pending.length;
 
-      const row = document.createElement("tr");
+    $("enrolmentList").innerHTML = enrolments.map(s => `
+      <tr>
+        <td>${txt(s.name)}<br><small>${txt(s.email)}</small></td>
+        <td>${txt(courseName(s.courseId))}</td>
+        <td>${statusSpan(s.enrolmentStatus || "pending")}</td>
+        <td>
+          ${addAction("Approve", "approve-enrolment", s.id)}
+          ${addAction("Reject", "reject-enrolment", s.id)}
+        </td>
+      </tr>
+    `).join("");
 
-      addCell(row, student.name || student.email || "Unnamed student");
-      addCell(row, courseName(student.courseId));
-
-      const statusCell = document.createElement("td");
-      statusCell.appendChild(statusLabel(enrolmentStatus, "pending"));
-      row.appendChild(statusCell);
-
-      const actionCell = document.createElement("td");
-
-      if (enrolmentStatus !== "approved") {
-        const approveButton = document.createElement("button");
-        approveButton.className = "primary";
-        approveButton.textContent = "Approve";
-
-        approveButton.addEventListener("click", async () => {
-          if (!confirm("Approve this student's enrolment?")) return;
-
-          approveButton.disabled = true;
-
-          try {
-            await updateDoc(doc(db, "students", student.id), {
-              enrolmentStatus: "approved",
-              updatedAt: serverTimestamp()
-            });
-
-            await loadEnrolments();
-          } catch (error) {
-            console.error(error);
-            alert("Could not approve enrolment. Check Firebase rules.");
-            approveButton.disabled = false;
-          }
-        });
-
-        actionCell.appendChild(approveButton);
-      }
-
-      if (enrolmentStatus !== "rejected") {
-        const rejectButton = document.createElement("button");
-        rejectButton.className = "danger";
-        rejectButton.textContent = "Reject";
-
-        rejectButton.addEventListener("click", async () => {
-          if (!confirm("Reject this student's enrolment?")) return;
-
-          rejectButton.disabled = true;
-
-          try {
-            await updateDoc(doc(db, "students", student.id), {
-              enrolmentStatus: "rejected",
-              updatedAt: serverTimestamp()
-            });
-
-            await loadEnrolments();
-          } catch (error) {
-            console.error(error);
-            alert("Could not reject enrolment. Check Firebase rules.");
-            rejectButton.disabled = false;
-          }
-        });
-
-        actionCell.appendChild(rejectButton);
-      }
-
-      row.appendChild(actionCell);
-      enrolmentList.appendChild(row);
-    });
-
-    document.getElementById("enrolmentPending").textContent = pending;
-    document.getElementById("enrolmentApproved").textContent = approved;
-    document.getElementById("enrolmentRejected").textContent = rejected;
-    document.getElementById("pendingCount").textContent = pending;
-
-    enrolmentMessage.textContent = students.length
-      ? students.length + " enrolment record(s) found."
-      : "No enrolments have been submitted yet.";
-
+    notice($("enrolmentMessage"), enrolments.length + " enrolments loaded.");
   } catch (error) {
     console.error(error);
-    enrolmentMessage.textContent = "Unable to load enrolments. Check Firebase permissions.";
-  } finally {
-    refreshButton.disabled = false;
+    notice($("enrolmentMessage"), error.message, true);
   }
 }
 
-/* PAYMENT MANAGEMENT: INDIVIDUAL TRANSACTIONS */
+$("refreshEnrolments").addEventListener("click", loadEnrolments);
 
-async function loadPayments() {
-  paymentMessage.textContent = "Loading submitted transactions...";
-  paymentList.replaceChildren();
+$("enrolmentList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
 
-  const refreshButton = document.getElementById("refreshPayments");
-  refreshButton.disabled = true;
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+  const status = action === "approve-enrolment" ? "approved" : "rejected";
+
+  if (!confirm("Are you sure you want to " + status + " this enrolment?")) return;
 
   try {
-    const [paymentSnapshot, students] = await Promise.all([
-      getDocs(collection(db, "payments")),
-      getStudentRecords()
-    ]);
-
-    const studentById = {};
-    const studentByEmail = {};
-
-    students.forEach(student => {
-      studentById[student.id] = student;
-
-      if (student.email) {
-        studentByEmail[String(student.email).toLowerCase()] = student;
-      }
+    await updateDoc(doc(db, "students", id), {
+      enrolmentStatus: status,
+      updatedAt: serverTimestamp()
     });
-
-    let verified = 0;
-    let pending = 0;
-
-    const payments = paymentSnapshot.docs.map(paymentDoc => ({
-      id: paymentDoc.id,
-      ...paymentDoc.data()
-    }));
-
-    payments.sort((a, b) => {
-      const aTime = a.submittedAt?.toMillis?.() || 0;
-      const bTime = b.submittedAt?.toMillis?.() || 0;
-      return bTime - aTime;
-    });
-
-    if (!payments.length) {
-      paymentMessage.textContent =
-        "No payment submissions have been recorded yet.";
-    }
-
-    payments.forEach(payment => {
-      const status = payment.status || "pending";
-
-      if (status === "verified") verified++;
-      else if (status === "pending" || status === "unverified") pending++;
-
-      const student =
-        studentById[payment.studentId] ||
-        studentByEmail[String(payment.studentEmail || "").toLowerCase()] ||
-        null;
-
-      const row = document.createElement("tr");
-
-      addCell(
-        row,
-        payment.studentName ||
-        student?.name ||
-        payment.studentEmail ||
-        student?.email ||
-        "Unknown student"
-      );
-
-      addCell(row, courseName(payment.courseId));
-
-      addCell(row, formatUGX(payment.amount));
-
-      addCell(row, payment.network || "Not provided");
-
-      addCell(
-        row,
-        payment.transactionReference ||
-        payment.reference ||
-        "Not provided"
-      );
-
-      addCell(row, formatDate(payment.submittedAt));
-
-      const statusCell = document.createElement("td");
-      statusCell.appendChild(statusLabel(status, "pending"));
-      row.appendChild(statusCell);
-
-      const actionCell = document.createElement("td");
-
-      if (status === "pending" || status === "unverified") {
-        const verifyButton = document.createElement("button");
-        verifyButton.className = "primary";
-        verifyButton.textContent = "Verify Transaction";
-
-        verifyButton.addEventListener("click", async () => {
-          if (!student) {
-            alert(
-              "The student record for this payment could not be found. " +
-              "The transaction has not been changed."
-            );
-            return;
-          }
-
-          if (student.enrolmentStatus !== "approved") {
-            alert(
-              "Approve this student's enrolment before verifying the payment."
-            );
-            return;
-          }
-
-          const amount = Number(payment.amount);
-
-          if (!Number.isFinite(amount) || amount <= 0) {
-            alert(
-              "This payment has an invalid amount. It cannot be verified."
-            );
-            return;
-          }
-
-          const reference =
-            payment.transactionReference ||
-            payment.reference ||
-            "Not provided";
-
-          const confirmation =
-            "Confirm that you have checked this transaction against the " +
-            "actual Mobile Money receipt or statement.\n\n" +
-            "Student: " + (student.name || student.email || "Unknown") + "\n" +
-            "Amount: " + formatUGX(amount) + "\n" +
-            "Reference: " + reference + "\n\n" +
-            "Verify this individual payment?";
-
-          if (!confirm(confirmation)) return;
-
-          verifyButton.disabled = true;
-
-          try {
-            const batch = writeBatch(db);
-
-            const paymentRef = doc(db, "payments", payment.id);
-            const studentRef = doc(db, "students", student.id);
-
-            batch.update(paymentRef, {
-              status: "verified",
-              verifiedAt: serverTimestamp(),
-              updatedAt: serverTimestamp()
-            });
-
-            /*
-              OPTION B:
-              The first verified payment grants payment-based access.
-              Later payments remain separate transaction records.
-            */
-
-            batch.update(studentRef, {
-              paymentStatus: "verified",
-              paymentVerifiedAt: serverTimestamp(),
-              updatedAt: serverTimestamp()
-            });
-
-            await batch.commit();
-
-            alert(
-              "Payment verified successfully. The student's payment status " +
-              "has been updated. Additional transactions can still be submitted."
-            );
-
-            await loadPayments();
-
-          } catch (error) {
-            console.error("Payment verification error:", error);
-
-            alert(
-              "Could not verify this payment. Check Firestore permissions " +
-              "and confirm that the payment and student records exist."
-            );
-
-            verifyButton.disabled = false;
-          }
-        });
-
-        actionCell.appendChild(verifyButton);
-
-      } else if (status === "verified") {
-        addText(actionCell, "span", "Verified", "course-status");
-
-      } else {
-        addText(actionCell, "span", "No action", "status rejected");
-      }
-
-      row.appendChild(actionCell);
-      paymentList.appendChild(row);
-    });
-
-    document.getElementById("paymentsVerified").textContent = verified;
-    document.getElementById("paymentsUnverified").textContent = pending;
-    document.getElementById("unverifiedCount").textContent = pending;
-
-    paymentMessage.textContent = payments.length
-      ? payments.length + " individual payment transaction(s) found."
-      : "No payment submissions have been recorded yet.";
-
+    await loadEnrolments();
+    notice($("enrolmentMessage"), "Enrolment " + status + ".");
   } catch (error) {
-    console.error("Payment loading error:", error);
+    notice($("enrolmentMessage"), error.message, true);
+  }
+});
 
-    paymentMessage.textContent =
-      "Unable to load payment transactions. Check that the administrator " +
-      "has permission to read the payments and students collections.";
-  } finally {
-    refreshButton.disabled = false;
+/* PAYMENT MANAGEMENT AND INSTALMENTS */
+
+async function loadPayments() {
+  try {
+    const snapshot = await getDocs(collection(db, "payments"));
+    payments = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    const verified = payments.filter(p => p.status === "verified");
+    const pending = payments.filter(p => p.status !== "verified" && p.status !== "rejected");
+
+    $("paymentsVerified").textContent = verified.length;
+    $("paymentsUnverified").textContent = pending.length;
+    $("unverifiedCount").textContent = pending.length;
+
+    $("paymentList").innerHTML = payments.map(p => {
+      const student = students.find(s => s.id === p.studentId);
+      const course = courses.find(c => c.id === p.courseId);
+
+      return `
+        <tr>
+          <td>${txt(p.studentName || student?.name || p.studentEmail)}</td>
+          <td>${txt(course?.title || "Unknown course")}</td>
+          <td>${fmt(p.amount)}</td>
+          <td>${txt(p.network)}</td>
+          <td>${txt(p.transactionReference)}</td>
+          <td>${dateFmt(p.submittedAt)}</td>
+          <td>${statusSpan(p.status)}</td>
+          <td>
+            Paid: ${fmt(student?.verifiedPaidAmount)}<br>
+            Balance: ${fmt(student?.balanceUGX)}<br>
+            Access: ${txt(student?.accessStatus || "Not started")}<br>
+            Until: ${dateFmt(student?.temporaryAccessUntil)}
+          </td>
+          <td>
+            ${p.status === "verified" ? "Verified" :
+              p.status === "rejected" ? "Rejected" :
+              addAction("Verify", "verify-payment", p.id) +
+              addAction("Reject", "reject-payment", p.id)}
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    notice($("paymentMessage"), payments.length + " payment records loaded.");
+  } catch (error) {
+    console.error(error);
+    notice($("paymentMessage"), error.message, true);
   }
 }
+
+$("refreshPayments").addEventListener("click", async () => {
+  await loadStudents();
+  await loadPayments();
+});
+
+$("paymentList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const action = button.dataset.action;
+
+  if (action === "reject-payment") {
+    if (!confirm("Reject this payment submission?")) return;
+    try {
+      await updateDoc(doc(db, "payments", id), {
+        status: "rejected",
+        reviewedAt: serverTimestamp()
+      });
+      await loadPayments();
+      notice($("paymentMessage"), "Payment rejected.");
+    } catch (error) {
+      notice($("paymentMessage"), error.message, true);
+    }
+    return;
+  }
+
+  if (action !== "verify-payment") return;
+
+  if (!confirm("Have you checked the transaction against the actual Mobile Money receipt or statement?")) return;
+
+  try {
+    await runTransaction(db, async tx => {
+      const paymentRef = doc(db, "payments", id);
+      const paymentSnap = await tx.get(paymentRef);
+
+      if (!paymentSnap.exists()) throw new Error("Payment record not found.");
+
+      const payment = paymentSnap.data();
+
+      if (payment.status === "verified") {
+        throw new Error("This payment has already been verified.");
+      }
+
+      if (payment.status === "rejected") {
+        throw new Error("This payment has already been rejected.");
+      }
+
+      if (!payment.studentId || !payment.courseId) {
+        throw new Error("Payment is missing its student or course information.");
+      }
+
+      const studentRef = doc(db, "students", payment.studentId);
+      const courseRef = doc(db, "courses", payment.courseId);
+
+      const studentSnap = await tx.get(studentRef);
+      const courseSnap = await tx.get(courseRef);
+
+      if (!studentSnap.exists()) throw new Error("Student record not found.");
+      if (!courseSnap.exists()) throw new Error("Course record not found.");
+
+      const student = studentSnap.data();
+      const course = courseSnap.data();
+
+      if (student.enrolmentStatus !== "approved") {
+        throw new Error("Approve the student's enrolment before verifying payment.");
+      }
+
+      if (student.courseId !== payment.courseId) {
+        throw new Error("This payment does not match the student's enrolled course.");
+      }
+
+      const amount = Number(payment.amount);
+      const fee = Number(course.feeUGX || 0);
+
+      if (!Number.isFinite(amount) || amount <= 0) {
+        throw new Error("The payment amount is invalid.");
+      }
+
+      const paymentQuery = query(
+        collection(db, "payments"),
+        where("studentId", "==", payment.studentId),
+        where("courseId", "==", payment.courseId),
+        where("status", "==", "verified")
+      );
+
+      const previousPayments = await tx.get(paymentQuery);
+
+      let previousTotal = 0;
+      previousPayments.forEach(record => {
+        previousTotal += Number(record.data().amount || 0);
+      });
+
+      const newTotal = previousTotal + amount;
+      const balance = Math.max(0, fee - newTotal);
+      const now = Timestamp.now();
+
+      const accessDays = Number(
+        course.temporaryAccessDays || suggestion(course.durationDays)
+      );
+
+      const existingExpiry = student.temporaryAccessUntil;
+      const expiryDate = existingExpiry?.toDate
+        ? existingExpiry.toDate()
+        : existingExpiry ? new Date(existingExpiry) : null;
+
+      let accessStatus;
+      let temporaryAccessUntil = existingExpiry || null;
+      let temporaryAccessStartedAt = student.temporaryAccessStartedAt || null;
+
+      if (newTotal >= fee) {
+        accessStatus = "permanent";
+        temporaryAccessUntil = null;
+      } else if (temporaryAccessStartedAt && expiryDate) {
+        accessStatus = expiryDate.getTime() > Date.now()
+          ? "temporary"
+          : "locked";
+      } else {
+        accessStatus = "temporary";
+        temporaryAccessStartedAt = now;
+        temporaryAccessUntil = Timestamp.fromDate(
+          new Date(Date.now() + accessDays * 24 * 60 * 60 * 1000)
+        );
+      }
+
+      tx.update(paymentRef, {
+        status: "verified",
+        verifiedAt: serverTimestamp(),
+        reviewedAt: serverTimestamp()
+      });
+
+      tx.update(studentRef, {
+        paymentStatus: newTotal >= fee ? "verified" : "partial",
+        verifiedPaidAmount: newTotal,
+        balanceUGX: balance,
+        accessStatus,
+        temporaryAccessDays: accessDays,
+        temporaryAccessStartedAt,
+        temporaryAccessUntil,
+        accessGrantedAt: newTotal >= fee
+          ? serverTimestamp()
+          : student.accessGrantedAt || null,
+        paymentVerifiedAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+    });
+
+    await loadStudents();
+    await loadPayments();
+    await loadEnrolments();
+
+    notice($("paymentMessage"), "Payment verified and student payment totals updated.");
+  } catch (error) {
+    console.error(error);
+    notice($("paymentMessage"), error.message, true);
+  }
+});
 
 /* LESSON MANAGEMENT */
 
-async function loadLessonCourses() {
-  const select = document.getElementById("lessonCourse");
-
-  select.replaceChildren();
-
-  const defaultOption = document.createElement("option");
-  defaultOption.value = "";
-  defaultOption.textContent = "Choose a course";
-  select.appendChild(defaultOption);
-
-  courseTitleMap = {};
-
-  const snapshot = await getDocs(collection(db, "courses"));
-
-  snapshot.forEach(courseDoc => {
-    const course = courseDoc.data();
-
-    courseTitleMap[courseDoc.id] = course.title || "Untitled course";
-
-    const option = document.createElement("option");
-    option.value = courseDoc.id;
-    option.textContent = course.title || "Untitled course";
-
-    select.appendChild(option);
-  });
-}
-
-async function prepareLessons() {
-  try {
-    await loadLessonCourses();
-    await loadLessons();
-  } catch (error) {
-    console.error(error);
-    lessonList.textContent = "Unable to load course options. Check Firebase permissions.";
-  }
-}
-
 async function loadLessons() {
-  lessonList.textContent = "Loading lessons...";
-  lessonList.replaceChildren();
-
   try {
     const snapshot = await getDocs(collection(db, "lessons"));
+    lessons = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    let published = 0;
-    let drafts = 0;
+    $("totalLessons").textContent = lessons.length;
+    $("publishedLessons").textContent = lessons.filter(l => l.published).length;
+    $("draftLessons").textContent = lessons.filter(l => !l.published).length;
 
-    const lessons = snapshot.docs.map(lessonDoc => ({
-      id: lessonDoc.id,
-      ...lessonDoc.data()
-    }));
-
-    lessons.sort((a, b) => (a.order || 1) - (b.order || 1));
-
-    if (!lessons.length) {
-      lessonList.textContent = "No lessons have been created yet.";
-    }
-
-    lessons.forEach(lesson => {
-      if (lesson.published === true) published++;
-      else drafts++;
-
-      const item = document.createElement("div");
-      item.className = "course-item";
-
-      addText(item, "h3", lesson.title || "Untitled lesson");
-
-      addText(
-        item,
-        "p",
-        "Course: " + (courseTitleMap[lesson.courseId] || "Unknown course")
-      );
-
-      addText(item, "p", lesson.description || "No description provided.");
-      addText(item, "p", "Lesson order: " + (lesson.order || 1));
-
-      if (lesson.videoUrl) {
-        const videoLink = document.createElement("a");
-        videoLink.className = "lesson-link";
-        videoLink.href = lesson.videoUrl;
-        videoLink.target = "_blank";
-        videoLink.rel = "noopener noreferrer";
-        videoLink.textContent = "Open Video";
-        item.appendChild(videoLink);
-      }
-
-      if (lesson.notesUrl) {
-        const notesLink = document.createElement("a");
-        notesLink.className = "lesson-link";
-        notesLink.href = lesson.notesUrl;
-        notesLink.target = "_blank";
-        notesLink.rel = "noopener noreferrer";
-        notesLink.textContent = "Open Learning Notes";
-        item.appendChild(notesLink);
-      }
-
-      addText(
-        item,
-        "span",
-        lesson.published ? "Published" : "Unpublished",
-        lesson.published ? "course-status" : "course-status unpublished"
-      );
-
-      const editButton = document.createElement("button");
-      editButton.className = "secondary";
-      editButton.textContent = "Edit";
-
-      editButton.addEventListener("click", () => {
-        currentLessonId = lesson.id;
-
-        document.getElementById("lessonCourse").value = lesson.courseId || "";
-        document.getElementById("lessonTitle").value = lesson.title || "";
-        document.getElementById("lessonDescription").value = lesson.description || "";
-        document.getElementById("lessonVideo").value = lesson.videoUrl || "";
-        document.getElementById("lessonNotes").value = lesson.notesUrl || "";
-        document.getElementById("lessonOrder").value = lesson.order || 1;
-        document.getElementById("lessonPublished").checked = lesson.published === true;
-
-        document.getElementById("lessonFormTitle").textContent = "Edit Lesson";
-        document.getElementById("saveLessonBtn").textContent = "Update Lesson";
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "danger";
-      deleteButton.textContent = "Delete";
-
-      deleteButton.addEventListener("click", async () => {
-        if (!confirm("Are you sure you want to delete this lesson?")) return;
-
-        try {
-          await deleteDoc(doc(db, "lessons", lesson.id));
-          await loadLessons();
-          lessonNotice("Lesson deleted successfully.");
-        } catch (error) {
-          console.error(error);
-          lessonNotice("Could not delete lesson. Check Firebase rules.", "red");
-        }
-      });
-
-      item.append(editButton, deleteButton);
-      lessonList.appendChild(item);
-    });
-
-    document.getElementById("totalLessons").textContent = lessons.length;
-    document.getElementById("publishedLessons").textContent = published;
-    document.getElementById("draftLessons").textContent = drafts;
-
+    $("lessonList").innerHTML = lessons.map(l => `
+      <div class="record">
+        <h3>${txt(l.title)}</h3>
+        <p>Course: ${txt(courseName(l.courseId))}</p>
+        <p>${txt(l.description)}</p>
+        <p>Order: ${txt(l.order || 1)}</p>
+        <p>${l.published ? "Published" : "Unpublished"}</p>
+        ${addAction("Edit", "edit-lesson", l.id)}
+        ${addAction("Delete", "delete-lesson", l.id)}
+      </div>
+    `).join("") || "<p>No lessons available.</p>";
   } catch (error) {
-    console.error(error);
-    lessonList.textContent = "Unable to load lessons. Check Firebase rules.";
+    notice($("lessonMessage"), error.message, true);
   }
 }
 
-lessonForm.addEventListener("submit", async event => {
+$("lessonForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  if (!adminReady) return;
-
-  const lessonData = {
-    courseId: document.getElementById("lessonCourse").value,
-    title: document.getElementById("lessonTitle").value.trim(),
-    description: document.getElementById("lessonDescription").value.trim(),
-    videoUrl: document.getElementById("lessonVideo").value.trim(),
-    notesUrl: document.getElementById("lessonNotes").value.trim(),
-    order: Number(document.getElementById("lessonOrder").value),
-    published: document.getElementById("lessonPublished").checked,
+  const data = {
+    courseId: $("lessonCourse").value,
+    title: $("lessonTitle").value.trim(),
+    description: $("lessonDescription").value.trim(),
+    videoUrl: safeLink($("lessonVideo").value),
+    notesUrl: safeLink($("lessonNotes").value),
+    order: Number($("lessonOrder").value),
+    published: $("lessonPublished").checked,
     updatedAt: serverTimestamp()
   };
 
-  if (
-    !lessonData.courseId ||
-    !lessonData.title ||
-    !lessonData.description ||
-    !Number.isInteger(lessonData.order) ||
-    lessonData.order < 1
-  ) {
-    lessonNotice("Complete the required fields correctly.", "red");
-    return;
-  }
-
-  for (const link of [lessonData.videoUrl, lessonData.notesUrl]) {
-    if (link) {
-      try {
-        const parsed = new URL(link);
-        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-          throw new Error("Invalid link protocol");
-        }
-      } catch {
-        lessonNotice("Please enter valid web links beginning with https:// or http://.", "red");
-        return;
-      }
-    }
-  }
-
-  const saveButton = document.getElementById("saveLessonBtn");
-  saveButton.disabled = true;
+  if (!data.courseId) return notice($("lessonMessage"), "Select a course.", true);
 
   try {
-    if (currentLessonId) {
-      await updateDoc(doc(db, "lessons", currentLessonId), lessonData);
-      lessonNotice("Lesson updated successfully.");
+    if (editingLesson) {
+      await updateDoc(doc(db, "lessons", editingLesson), data);
     } else {
-      await addDoc(collection(db, "lessons"), {
-        ...lessonData,
-        createdAt: serverTimestamp()
-      });
-      lessonNotice("Lesson created successfully.");
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db, "lessons"), data);
     }
 
-    clearLessonForm();
+    $("lessonForm").reset();
+    editingLesson = null;
+    $("lessonFormTitle").textContent = "Create New Lesson";
+    notice($("lessonMessage"), "Lesson saved successfully.");
     await loadLessons();
-
   } catch (error) {
-    console.error(error);
-    lessonNotice("Unable to save lesson. Check Firebase rules.", "red");
-  } finally {
-    saveButton.disabled = false;
+    notice($("lessonMessage"), error.message, true);
   }
 });
 
-document.getElementById("clearLessonBtn").addEventListener("click", clearLessonForm);
-document.getElementById("refreshLessons").addEventListener("click", prepareLessons);
+$("clearLessonBtn").addEventListener("click", () => {
+  $("lessonForm").reset();
+  editingLesson = null;
+  $("lessonFormTitle").textContent = "Create New Lesson";
+});
 
-/* LIVE CLASS MANAGEMENT */
+$("refreshLessons").addEventListener("click", loadLessons);
 
-async function loadLiveCourseOptions() {
-  const select = document.getElementById("liveCourse");
-  select.replaceChildren();
+$("lessonList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
 
-  const defaultOption = document.createElement("option");
-  defaultOption.value = "";
-  defaultOption.textContent = "Choose a course";
-  select.appendChild(defaultOption);
+  const lesson = lessons.find(l => l.id === button.dataset.id);
+  if (!lesson) return;
 
-  const snapshot = await getDocs(collection(db, "courses"));
-
-  snapshot.forEach(courseDoc => {
-    const course = courseDoc.data();
-
-    const option = document.createElement("option");
-    option.value = courseDoc.id;
-    option.textContent = course.title || "Untitled course";
-
-    select.appendChild(option);
-  });
-}
-
-async function prepareLiveClasses() {
-  try {
-    await loadLiveCourseOptions();
-    await loadLiveClasses();
-  } catch (error) {
-    console.error(error);
-    liveClassList.textContent = "Unable to load live classes. Check Firebase permissions.";
+  if (button.dataset.action === "edit-lesson") {
+    editingLesson = lesson.id;
+    $("lessonCourse").value = lesson.courseId || "";
+    $("lessonTitle").value = lesson.title || "";
+    $("lessonDescription").value = lesson.description || "";
+    $("lessonVideo").value = lesson.videoUrl || "";
+    $("lessonNotes").value = lesson.notesUrl || "";
+    $("lessonOrder").value = lesson.order || 1;
+    $("lessonPublished").checked = !!lesson.published;
+    $("lessonFormTitle").textContent = "Edit Lesson";
+    showSection("lessons");
   }
-}
+
+  if (button.dataset.action === "delete-lesson" && confirm("Delete this lesson?")) {
+    try {
+      await deleteDoc(doc(db, "lessons", lesson.id));
+      await loadLessons();
+    } catch (error) {
+      notice($("lessonMessage"), error.message, true);
+    }
+  }
+});
+
+/* LIVE CLASSES */
 
 async function loadLiveClasses() {
-  liveClassList.textContent = "Loading classes...";
-  liveClassList.replaceChildren();
-
   try {
-    const [classSnapshot, courseSnapshot] = await Promise.all([
-      getDocs(collection(db, "liveClasses")),
-      getDocs(collection(db, "courses"))
-    ]);
+    const snapshot = await getDocs(collection(db, "liveClasses"));
+    liveClasses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    const courseMap = {};
-
-    courseSnapshot.forEach(courseDoc => {
-      courseMap[courseDoc.id] = courseDoc.data().title || "Unknown course";
-    });
-
-    const classes = classSnapshot.docs.map(classDoc => ({
-      id: classDoc.id,
-      ...classDoc.data()
-    }));
-
-    classes.sort((a, b) => {
-      const aTime = a.scheduledAt?.toMillis?.() || 0;
-      const bTime = b.scheduledAt?.toMillis?.() || 0;
-      return aTime - bTime;
-    });
-
-    if (!classes.length) {
-      liveClassList.textContent = "No live classes scheduled yet.";
-      return;
-    }
-
-    classes.forEach(item => {
-      const card = document.createElement("div");
-      card.className = "course-item";
-
-      addText(card, "h3", item.title || "Untitled class");
-      addText(card, "p", "Course: " + (courseMap[item.courseId] || "Unknown course"));
-      addText(card, "p", item.description || "");
-
-      const date = item.scheduledAt?.toDate ? item.scheduledAt.toDate() : null;
-
-      if (date) {
-        addText(card, "p", "Date: " + date.toLocaleDateString("en-UG"));
-        addText(card, "p", "Time: " + date.toLocaleTimeString("en-UG", {
-          hour: "2-digit",
-          minute: "2-digit"
-        }));
-      }
-
-      const status = item.status || "scheduled";
-
-      addText(
-        card,
-        "span",
-        status.charAt(0).toUpperCase() + status.slice(1),
-        status === "cancelled" ? "status rejected" : "course-status"
-      );
-
-      if (item.meetingUrl) {
-        const link = document.createElement("a");
-        link.href = item.meetingUrl;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.className = "lesson-link";
-        link.textContent = "Open Meeting Link";
-        card.appendChild(link);
-      }
-
-      const editButton = document.createElement("button");
-      editButton.className = "secondary";
-      editButton.textContent = "Edit";
-
-      editButton.addEventListener("click", () => {
-        if (status === "cancelled") {
-          alert("This class is cancelled. Schedule a new class instead.");
-          return;
-        }
-
-        currentLiveClassId = item.id;
-
-        document.getElementById("liveCourse").value = item.courseId || "";
-        document.getElementById("liveTitle").value = item.title || "";
-        document.getElementById("liveDescription").value = item.description || "";
-        document.getElementById("liveMeetingLink").value = item.meetingUrl || "";
-
-        if (date) {
-          document.getElementById("liveDate").value =
-            date.getFullYear() + "-" +
-            String(date.getMonth() + 1).padStart(2, "0") + "-" +
-            String(date.getDate()).padStart(2, "0");
-
-          document.getElementById("liveTime").value =
-            String(date.getHours()).padStart(2, "0") + ":" +
-            String(date.getMinutes()).padStart(2, "0");
-        }
-
-        document.getElementById("liveFormTitle").textContent = "Edit Live Class";
-        document.getElementById("saveLiveClassBtn").textContent = "Update Live Class";
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-
-      const cancelButton = document.createElement("button");
-      cancelButton.className = "danger";
-      cancelButton.textContent = "Cancel Class";
-      cancelButton.disabled = status === "cancelled";
-
-      cancelButton.addEventListener("click", async () => {
-        if (!confirm("Cancel this scheduled class?")) return;
-
-        try {
-          await updateDoc(doc(db, "liveClasses", item.id), {
-            status: "cancelled",
-            updatedAt: serverTimestamp()
-          });
-
-          liveNotice("Class cancelled successfully.");
-          await loadLiveClasses();
-
-        } catch (error) {
-          console.error(error);
-          liveNotice("Unable to cancel class. Check Firestore rules.", "red");
-        }
-      });
-
-      card.append(editButton, cancelButton);
-      liveClassList.appendChild(card);
-    });
-
+    $("liveClassList").innerHTML = liveClasses.map(c => `
+      <div class="record">
+        <h3>${txt(c.title)}</h3>
+        <p>Course: ${txt(courseName(c.courseId))}</p>
+        <p>${txt(c.description)}</p>
+        <p>Date: ${txt(c.date)} at ${txt(c.time)}</p>
+        <p><a href="${txt(safeLink(c.meetingLink))}" target="_blank" rel="noopener">Open meeting link</a></p>
+        ${addAction("Edit", "edit-live", c.id)}
+        ${addAction("Delete", "delete-live", c.id)}
+      </div>
+    `).join("") || "<p>No live classes scheduled.</p>";
   } catch (error) {
-    console.error(error);
-    liveClassList.textContent = "Unable to load classes. Check Firebase permissions.";
+    notice($("liveClassMessage"), error.message, true);
   }
 }
 
-liveClassForm.addEventListener("submit", async event => {
+$("liveClassForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  if (!adminReady) return;
+  const meetingLink = safeLink($("liveMeetingLink").value);
+  if (!meetingLink) return notice($("liveClassMessage"), "Enter a valid meeting link.", true);
 
-  const courseId = document.getElementById("liveCourse").value;
-  const title = document.getElementById("liveTitle").value.trim();
-  const description = document.getElementById("liveDescription").value.trim();
-  const dateValue = document.getElementById("liveDate").value;
-  const timeValue = document.getElementById("liveTime").value;
-  const meetingUrl = document.getElementById("liveMeetingLink").value.trim();
-
-  if (!courseId || !title || !description || !dateValue || !timeValue) {
-    liveNotice("Please complete all required fields.", "red");
-    return;
-  }
-
-  let meeting;
-
-  try {
-    meeting = new URL(meetingUrl);
-
-    if (meeting.protocol !== "https:" || meeting.hostname !== "meet.google.com") {
-      throw new Error("Invalid meeting link");
-    }
-  } catch {
-    liveNotice("Enter a valid Google Meet link.", "red");
-    return;
-  }
-
-  const scheduledDate = new Date(dateValue + "T" + timeValue);
-
-  if (Number.isNaN(scheduledDate.getTime())) {
-    liveNotice("Please enter a valid class date and time.", "red");
-    return;
-  }
-
-  const classData = {
-    courseId,
-    title,
-    description,
-    meetingUrl,
-    scheduledAt: Timestamp.fromDate(scheduledDate),
-    status: "scheduled",
+  const data = {
+    courseId: $("liveCourse").value,
+    title: $("liveTitle").value.trim(),
+    description: $("liveDescription").value.trim(),
+    date: $("liveDate").value,
+    time: $("liveTime").value,
+    meetingLink,
     updatedAt: serverTimestamp()
   };
 
-  const saveButton = document.getElementById("saveLiveClassBtn");
-  saveButton.disabled = true;
-
   try {
-    if (currentLiveClassId) {
-      await updateDoc(doc(db, "liveClasses", currentLiveClassId), classData);
-      liveNotice("Live class updated successfully.");
+    if (editingLiveClass) {
+      await updateDoc(doc(db, "liveClasses", editingLiveClass), data);
     } else {
-      await addDoc(collection(db, "liveClasses"), {
-        ...classData,
-        createdAt: serverTimestamp()
-      });
-      liveNotice("Live class scheduled successfully.");
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db, "liveClasses"), data);
     }
 
-    clearLiveClassForm();
+    $("liveClassForm").reset();
+    editingLiveClass = null;
+    $("liveFormTitle").textContent = "Schedule a Live Class";
+    notice($("liveClassMessage"), "Live class saved.");
     await loadLiveClasses();
-
   } catch (error) {
-    console.error(error);
-    liveNotice("Unable to save class. Check Firestore security rules.", "red");
-  } finally {
-    saveButton.disabled = false;
+    notice($("liveClassMessage"), error.message, true);
   }
 });
 
-document.getElementById("clearLiveClassBtn").addEventListener("click", clearLiveClassForm);
-document.getElementById("refreshLiveClasses").addEventListener("click", prepareLiveClasses);
+$("clearLiveClassBtn").addEventListener("click", () => {
+  $("liveClassForm").reset();
+  editingLiveClass = null;
+  $("liveFormTitle").textContent = "Schedule a Live Class";
+});
 
-/* ASSIGNMENT MANAGEMENT */
+$("refreshLiveClasses").addEventListener("click", loadLiveClasses);
 
-async function loadAssignmentCourses() {
-  const select = document.getElementById("assignmentCourse");
-  select.replaceChildren();
+$("liveClassList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
 
-  const defaultOption = document.createElement("option");
-  defaultOption.value = "";
-  defaultOption.textContent = "Choose a course";
-  select.appendChild(defaultOption);
+  const item = liveClasses.find(c => c.id === button.dataset.id);
+  if (!item) return;
 
-  const snapshot = await getDocs(collection(db, "courses"));
-
-  snapshot.forEach(courseDoc => {
-    const course = courseDoc.data();
-
-    const option = document.createElement("option");
-    option.value = courseDoc.id;
-    option.textContent = course.title || "Untitled course";
-
-    select.appendChild(option);
-  });
-}
-
-async function prepareAssignments() {
-  assignmentList.textContent = "Loading assignments...";
-  submissionMessage.textContent = "Select an assignment to view its submissions.";
-
-  try {
-    await loadAssignmentCourses();
-    await loadAssignments();
-  } catch (error) {
-    console.error(error);
-    assignmentList.textContent = "Unable to load assignments. Check Firestore permissions.";
-  }
-}
-
-function dateInputValue(timestamp) {
-  if (!timestamp || typeof timestamp.toDate !== "function") {
-    return "";
+  if (button.dataset.action === "edit-live") {
+    editingLiveClass = item.id;
+    $("liveCourse").value = item.courseId || "";
+    $("liveTitle").value = item.title || "";
+    $("liveDescription").value = item.description || "";
+    $("liveDate").value = item.date || "";
+    $("liveTime").value = item.time || "";
+    $("liveMeetingLink").value = item.meetingLink || "";
+    $("liveFormTitle").textContent = "Edit Live Class";
+    showSection("liveClasses");
   }
 
-  const date = timestamp.toDate();
+  if (button.dataset.action === "delete-live" && confirm("Delete this live class?")) {
+    try {
+      await deleteDoc(doc(db, "liveClasses", item.id));
+      await loadLiveClasses();
+    } catch (error) {
+      notice($("liveClassMessage"), error.message, true);
+    }
+  }
+});
 
-  return date.getFullYear() + "-" +
-    String(date.getMonth() + 1).padStart(2, "0") + "-" +
-    String(date.getDate()).padStart(2, "0");
-}
+/* ASSIGNMENTS */
 
 async function loadAssignments() {
-  assignmentList.textContent = "Loading assignments...";
-  assignmentList.replaceChildren();
-
   try {
-    const [assignmentSnapshot, courseSnapshot] = await Promise.all([
-      getDocs(collection(db, "assignments")),
-      getDocs(collection(db, "courses"))
-    ]);
+    const snapshot = await getDocs(collection(db, "assignments"));
+    assignments = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    const courseMap = {};
-
-    courseSnapshot.forEach(courseDoc => {
-      courseMap[courseDoc.id] = courseDoc.data().title || "Unknown course";
-    });
-
-    assignmentTitleMap = {};
-
-    const assignments = assignmentSnapshot.docs.map(assignmentDoc => ({
-      id: assignmentDoc.id,
-      ...assignmentDoc.data()
-    }));
-
-    assignments.sort((a, b) => {
-      const aDate = a.dueAt?.toMillis?.() || 0;
-      const bDate = b.dueAt?.toMillis?.() || 0;
-      return aDate - bDate;
-    });
-
-    if (!assignments.length) {
-      assignmentList.textContent = "No assignments have been created yet.";
-      return;
-    }
-
-    assignments.forEach(assignment => {
-      assignmentTitleMap[assignment.id] = assignment.title || "Untitled assignment";
-
-      const card = document.createElement("div");
-      card.className = "course-item";
-
-      addText(card, "h3", assignment.title || "Untitled assignment");
-      addText(card, "p", "Course: " + (courseMap[assignment.courseId] || "Unknown course"));
-      addText(card, "p", assignment.description || "");
-      addText(card, "p", "Due date: " + formatDate(assignment.dueAt));
-
-      addText(
-        card,
-        "span",
-        assignment.published ? "Published" : "Unpublished",
-        assignment.published ? "course-status" : "course-status unpublished"
-      );
-
-      const submissionsButton = document.createElement("button");
-      submissionsButton.className = "primary";
-      submissionsButton.textContent = "View Submissions";
-
-      submissionsButton.addEventListener("click", async () => {
-        selectedSubmissionAssignmentId = assignment.id;
-        await loadSubmissions(assignment.id);
-        document.getElementById("submissionList").scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      });
-
-      const editButton = document.createElement("button");
-      editButton.className = "secondary";
-      editButton.textContent = "Edit";
-
-      editButton.addEventListener("click", () => {
-        currentAssignmentId = assignment.id;
-
-        document.getElementById("assignmentCourse").value = assignment.courseId || "";
-        document.getElementById("assignmentTitle").value = assignment.title || "";
-        document.getElementById("assignmentDescription").value = assignment.description || "";
-        document.getElementById("assignmentDueDate").value = dateInputValue(assignment.dueAt);
-        document.getElementById("assignmentPublished").checked = assignment.published === true;
-
-        document.getElementById("assignmentFormTitle").textContent = "Edit Assignment";
-        document.getElementById("saveAssignmentBtn").textContent = "Update Assignment";
-
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "danger";
-      deleteButton.textContent = "Delete";
-
-      deleteButton.addEventListener("click", async () => {
-        if (!confirm("Delete this assignment? Existing student submissions will not be deleted.")) return;
-
-        try {
-          await deleteDoc(doc(db, "assignments", assignment.id));
-
-          if (selectedSubmissionAssignmentId === assignment.id) {
-            selectedSubmissionAssignmentId = null;
-            submissionList.replaceChildren();
-            submissionMessage.textContent = "The selected assignment has been deleted.";
-          }
-
-          await loadAssignments();
-          assignmentNotice("Assignment deleted successfully.");
-
-        } catch (error) {
-          console.error(error);
-          assignmentNotice("Unable to delete assignment. Check Firestore rules.", "red");
-        }
-      });
-
-      card.append(submissionsButton, editButton, deleteButton);
-      assignmentList.appendChild(card);
-    });
-
+    $("assignmentList").innerHTML = assignments.map(a => `
+      <div class="record">
+        <h3>${txt(a.title)}</h3>
+        <p>Course: ${txt(courseName(a.courseId))}</p>
+        <p>${txt(a.description)}</p>
+        <p>Due: ${txt(a.dueDate)}</p>
+        <p>${a.published ? "Published" : "Unpublished"}</p>
+        ${addAction("View Submissions", "view-submissions", a.id)}
+        ${addAction("Edit", "edit-assignment", a.id)}
+        ${addAction("Delete", "delete-assignment", a.id)}
+      </div>
+    `).join("") || "<p>No assignments created.</p>";
   } catch (error) {
-    console.error(error);
-    assignmentList.textContent = "Unable to load assignments. Check Firestore permissions.";
+    notice($("assignmentMessage"), error.message, true);
   }
 }
 
-assignmentForm.addEventListener("submit", async event => {
+$("assignmentForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  if (!adminReady) return;
-
-  const courseId = document.getElementById("assignmentCourse").value;
-  const title = document.getElementById("assignmentTitle").value.trim();
-  const description = document.getElementById("assignmentDescription").value.trim();
-  const dueDateValue = document.getElementById("assignmentDueDate").value;
-  const published = document.getElementById("assignmentPublished").checked;
-
-  if (!courseId || !title || !description || !dueDateValue) {
-    assignmentNotice("Please complete all required fields.", "red");
-    return;
-  }
-
-  const dueDate = new Date(dueDateValue + "T23:59:00");
-
-  if (Number.isNaN(dueDate.getTime())) {
-    assignmentNotice("Please enter a valid due date.", "red");
-    return;
-  }
-
-  const assignmentData = {
-    courseId,
-    title,
-    description,
-    dueAt: Timestamp.fromDate(dueDate),
-    published,
+  const data = {
+    courseId: $("assignmentCourse").value,
+    title: $("assignmentTitle").value.trim(),
+    description: $("assignmentDescription").value.trim(),
+    dueDate: $("assignmentDueDate").value,
+    published: $("assignmentPublished").checked,
     updatedAt: serverTimestamp()
   };
 
-  const saveButton = document.getElementById("saveAssignmentBtn");
-  saveButton.disabled = true;
-
   try {
-    if (currentAssignmentId) {
-      await updateDoc(doc(db, "assignments", currentAssignmentId), assignmentData);
-      assignmentNotice("Assignment updated successfully.");
+    if (editingAssignment) {
+      await updateDoc(doc(db, "assignments", editingAssignment), data);
     } else {
-      await addDoc(collection(db, "assignments"), {
-        ...assignmentData,
-        createdAt: serverTimestamp()
-      });
-      assignmentNotice("Assignment created successfully.");
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db, "assignments"), data);
     }
 
-    clearAssignmentForm();
+    $("assignmentForm").reset();
+    editingAssignment = null;
+    $("assignmentFormTitle").textContent = "Create New Assignment";
+    notice($("assignmentMessage"), "Assignment saved.");
     await loadAssignments();
-
   } catch (error) {
-    console.error(error);
-    assignmentNotice("Unable to save assignment. Check Firestore security rules.", "red");
-  } finally {
-    saveButton.disabled = false;
+    notice($("assignmentMessage"), error.message, true);
+  }
+});
+
+$("clearAssignmentBtn").addEventListener("click", () => {
+  $("assignmentForm").reset();
+  editingAssignment = null;
+  $("assignmentFormTitle").textContent = "Create New Assignment";
+});
+
+$("refreshAssignments").addEventListener("click", loadAssignments);
+
+$("assignmentList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+
+  const assignment = assignments.find(a => a.id === button.dataset.id);
+  if (!assignment) return;
+
+  if (button.dataset.action === "view-submissions") {
+    await loadSubmissions(assignment.id);
+  }
+
+  if (button.dataset.action === "edit-assignment") {
+    editingAssignment = assignment.id;
+    $("assignmentCourse").value = assignment.courseId || "";
+    $("assignmentTitle").value = assignment.title || "";
+    $("assignmentDescription").value = assignment.description || "";
+    $("assignmentDueDate").value = assignment.dueDate || "";
+    $("assignmentPublished").checked = !!assignment.published;
+    $("assignmentFormTitle").textContent = "Edit Assignment";
+    showSection("assignments");
+  }
+
+  if (button.dataset.action === "delete-assignment" && confirm("Delete this assignment?")) {
+    try {
+      await deleteDoc(doc(db, "assignments", assignment.id));
+      await loadAssignments();
+    } catch (error) {
+      notice($("assignmentMessage"), error.message, true);
+    }
   }
 });
 
 async function loadSubmissions(assignmentId) {
-  submissionList.replaceChildren();
-  submissionMessage.textContent = "Loading student submissions...";
-
   try {
-    const snapshot = await getDocs(collection(db, "assignmentSubmissions"));
+    const q = query(
+      collection(db, "assignmentSubmissions"),
+      where("assignmentId", "==", assignmentId)
+    );
 
-    const submissions = snapshot.docs
-      .map(submissionDoc => ({
-        id: submissionDoc.id,
-        ...submissionDoc.data()
-      }))
-      .filter(submission => submission.assignmentId === assignmentId);
+    const snapshot = await getDocs(q);
+    const records = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    submissions.sort((a, b) => {
-      const aTime = a.submittedAt?.toMillis?.() || 0;
-      const bTime = b.submittedAt?.toMillis?.() || 0;
-      return bTime - aTime;
-    });
+    $("submissionList").innerHTML = records.map(s => `
+      <div class="record">
+        <h3>${txt(s.studentName || s.studentEmail || s.studentId)}</h3>
+        <p>Submitted: ${dateFmt(s.submittedAt)}</p>
+        <p>Answer: ${txt(s.answer || s.text || "")}</p>
+        ${s.fileUrl ? `<p><a href="${txt(safeLink(s.fileUrl))}" target="_blank" rel="noopener">Open attachment</a></p>` : ""}
+        <p>Current mark: ${txt(s.mark ?? "Not graded")}</p>
+        <label>Mark out of 100</label>
+        <input type="number" min="0" max="100" id="mark-${txt(s.id)}" value="${txt(s.mark ?? "")}">
+        <label>Feedback</label>
+        <textarea id="feedback-${txt(s.id)}">${txt(s.feedback || "")}</textarea>
+        <button class="primary" data-grade="${txt(s.id)}">Save Grade</button>
+      </div>
+    `).join("") || "<p>No submissions found for this assignment.</p>";
 
-    if (!submissions.length) {
-      submissionMessage.textContent = "No students have submitted this assignment yet.";
-      return;
-    }
-
-    submissionMessage.textContent = submissions.length + " submission(s) found.";
-
-    submissions.forEach(submission => {
-      const card = document.createElement("div");
-      card.className = "assignment-submission";
-
-      addText(card, "h3", submission.studentName || "Student submission");
-      addText(card, "p", "Email: " + (submission.studentEmail || "Not provided"));
-      addText(card, "p", "Submitted: " + formatDate(submission.submittedAt));
-      addText(card, "p", "Student's answer:");
-
-      const answer = document.createElement("div");
-      answer.className = "assignment-answer";
-      answer.textContent = submission.answerText || "No written answer provided.";
-      card.appendChild(answer);
-
-      if (submission.fileUrl) {
-        try {
-          const fileUrl = new URL(submission.fileUrl);
-
-          if (fileUrl.protocol === "https:" || fileUrl.protocol === "http:") {
-            const fileLink = document.createElement("a");
-            fileLink.href = fileUrl.href;
-            fileLink.target = "_blank";
-            fileLink.rel = "noopener noreferrer";
-            fileLink.className = "lesson-link";
-            fileLink.textContent = "Open Student Attachment";
-            card.appendChild(fileLink);
-          }
-        } catch {
-          addText(card, "p", "The attachment link is invalid.");
-        }
-      }
-
-      const gradeLabel = document.createElement("label");
-      gradeLabel.textContent = "Mark (0–100)";
-      card.appendChild(gradeLabel);
-
-      const gradeInput = document.createElement("input");
-      gradeInput.type = "number";
-      gradeInput.min = "0";
-      gradeInput.max = "100";
-      gradeInput.step = "1";
-      gradeInput.placeholder = "Enter mark out of 100";
-      gradeInput.value = submission.grade !== undefined && submission.grade !== null
-        ? submission.grade : "";
-      card.appendChild(gradeInput);
-
-      const feedbackLabel = document.createElement("label");
-      feedbackLabel.textContent = "Feedback for student";
-      card.appendChild(feedbackLabel);
-
-      const feedbackInput = document.createElement("textarea");
-      feedbackInput.maxLength = 2000;
-      feedbackInput.placeholder = "Write feedback about this student's work...";
-      feedbackInput.value = submission.feedback || "";
-      card.appendChild(feedbackInput);
-
-      const saveReviewButton = document.createElement("button");
-      saveReviewButton.className = "primary";
-      saveReviewButton.textContent = "Save Mark and Feedback";
-
-      saveReviewButton.addEventListener("click", async () => {
-        const gradeText = gradeInput.value.trim();
-        const feedback = feedbackInput.value.trim();
-
-        let grade = null;
-
-        if (gradeText !== "") {
-          grade = Number(gradeText);
-
-          if (!Number.isInteger(grade) || grade < 0 || grade > 100) {
-            alert("Enter a whole-number mark between 0 and 100.");
-            return;
-          }
-        }
-
-        if (feedback.length > 2000) {
-          alert("Feedback cannot exceed 2,000 characters.");
-          return;
-        }
-
-        saveReviewButton.disabled = true;
-
-        try {
-          await updateDoc(doc(db, "assignmentSubmissions", submission.id), {
-            grade,
-            feedback,
-            reviewedAt: serverTimestamp()
-          });
-
-          submissionMessage.textContent = "Mark and feedback saved successfully.";
-
-        } catch (error) {
-          console.error(error);
-          alert("Unable to save feedback. Check Firestore security rules.");
-        } finally {
-          saveReviewButton.disabled = false;
-        }
-      });
-
-      card.appendChild(saveReviewButton);
-      submissionList.appendChild(card);
-    });
-
+    $("submissionMessage").textContent = records.length + " submissions found.";
   } catch (error) {
-    console.error(error);
-    submissionMessage.textContent = "Unable to load submissions. Firestore rules may need updating.";
+    notice($("submissionMessage"), error.message, true);
   }
 }
 
-document.getElementById("clearAssignmentBtn").addEventListener("click", clearAssignmentForm);
-document.getElementById("refreshAssignments").addEventListener("click", prepareAssignments);
+$("submissionList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-grade]");
+  if (!button) return;
 
-/* REPORTS AND ANALYTICS */
+  const id = button.dataset.grade;
+  const mark = Number($("mark-" + id).value);
+  const feedback = $("feedback-" + id).value.trim();
 
-function normalizeCourseTitle(value) {
-  return String(value || "")
-    .trim()
-    .toLowerCase()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
+  if (!Number.isInteger(mark) || mark < 0 || mark > 100) {
+    return notice($("submissionMessage"), "Enter a mark between 0 and 100.", true);
+  }
 
-function resolveReportCourse(courseId, courseById, courseByTitle) {
-  const id = String(courseId || "");
+  try {
+    await updateDoc(doc(db, "assignmentSubmissions", id), {
+      mark,
+      feedback,
+      gradedAt: serverTimestamp(),
+      gradedBy: auth.currentUser.uid
+    });
+    notice($("submissionMessage"), "Grade saved.");
+  } catch (error) {
+    notice($("submissionMessage"), error.message, true);
+  }
+});
 
-  if (courseById[id]) return courseById[id];
-
-  const title = courseNames[id] || id;
-  return courseByTitle[normalizeCourseTitle(title)] || null;
-}
+/* REPORTS */
 
 async function loadReports() {
-  if (!adminReady) return;
-
-  const reportMessage = document.getElementById("reportMessage");
-  const refreshButton = document.getElementById("refreshReports");
-  const courseReportList = document.getElementById("courseReportList");
-
-  reportMessage.textContent = "Loading reports from Firestore...";
-  refreshButton.disabled = true;
-
   try {
-    const [
-      studentSnapshot,
-      courseSnapshot,
-      assignmentSnapshot,
-      submissionSnapshot,
-      paymentSnapshot
-    ] = await Promise.all([
-      getDocs(collection(db, "students")),
-      getDocs(collection(db, "courses")),
-      getDocs(collection(db, "assignments")),
-      getDocs(collection(db, "assignmentSubmissions")),
-      getDocs(collection(db, "payments"))
+    await Promise.all([
+      loadCourses(),
+      loadStudents(),
+      loadPayments()
     ]);
 
-    const students = studentSnapshot.docs.map(studentDoc => ({
-      id: studentDoc.id,
-      ...studentDoc.data()
-    }));
+    const approved = students.filter(s => s.enrolmentStatus === "approved");
+    const pending = students.filter(s => (s.enrolmentStatus || "pending") === "pending");
+    const rejected = students.filter(s => s.enrolmentStatus === "rejected");
 
-    const courses = courseSnapshot.docs.map(courseDoc => ({
-      id: courseDoc.id,
-      ...courseDoc.data()
-    }));
+    $("reportTotalStudents").textContent = students.length;
+    $("reportApprovedStudents").textContent = approved.length;
+    $("reportPendingStudents").textContent = pending.length;
+    $("reportRejectedStudents").textContent = rejected.length;
 
-    const assignments = assignmentSnapshot.docs.map(assignmentDoc => ({
-      id: assignmentDoc.id,
-      ...assignmentDoc.data()
-    }));
+    const verified = payments.filter(p => p.status === "verified");
+    const unverified = payments.filter(p => p.status !== "verified" && p.status !== "rejected");
 
-    const submissions = submissionSnapshot.docs.map(submissionDoc => ({
-      id: submissionDoc.id,
-      ...submissionDoc.data()
-    }));
+    $("reportVerifiedValue").textContent = fmt(
+      verified.reduce((sum, p) => sum + Number(p.amount || 0), 0)
+    );
 
-    const payments = paymentSnapshot.docs.map(paymentDoc => ({
-      id: paymentDoc.id,
-      ...paymentDoc.data()
-    }));
+    $("reportPendingValue").textContent = fmt(
+      unverified.reduce((sum, p) => sum + Number(p.amount || 0), 0)
+    );
 
-    const courseById = {};
-    const courseByTitle = {};
-    const courseStats = {};
+    $("reportVerifiedCount").textContent = verified.length;
+    $("reportUnverifiedCount").textContent = unverified.length;
 
-    courses.forEach(course => {
-      courseById[course.id] = course;
+    const lessonSnapshot = await getDocs(collection(db, "assignments"));
+    const assignmentRecords = lessonSnapshot.docs.map(d => d.data());
 
-      const titleKey = normalizeCourseTitle(course.title);
-      if (titleKey) courseByTitle[titleKey] = course;
+    const submissionSnapshot = await getDocs(collection(db, "assignmentSubmissions"));
+    const submissionRecords = submissionSnapshot.docs.map(d => d.data());
 
-      courseStats[course.id] = {
-        course,
-        students: 0,
-        verified: 0,
-        assignments: 0,
-        grades: []
-      };
-    });
-
-    let approved = 0;
-    let pending = 0;
-    let rejected = 0;
-    let verifiedStudentCount = 0;
-    let unverifiedStudentCount = 0;
-
-    students.forEach(student => {
-      const enrolmentStatus = student.enrolmentStatus || "pending";
-      const paymentStatus = student.paymentStatus || "unverified";
-
-      if (enrolmentStatus === "approved") approved++;
-      else if (enrolmentStatus === "rejected") rejected++;
-      else pending++;
-
-      if (paymentStatus === "verified") verifiedStudentCount++;
-      else unverifiedStudentCount++;
-
-      const matchedCourse = resolveReportCourse(
-        student.courseId,
-        courseById,
-        courseByTitle
+    $("courseReportList").innerHTML = courses.map(c => {
+      const courseStudents = students.filter(s => s.courseId === c.id);
+      const paidStudents = courseStudents.filter(s => Number(s.verifiedPaidAmount || 0) > 0);
+      const courseAssignments = assignmentRecords.filter(a => a.courseId === c.id);
+      const courseSubmissions = submissionRecords.filter(s =>
+        courseAssignments.some(a => a.id === s.assignmentId) &&
+        Number.isFinite(Number(s.mark))
       );
 
-      if (matchedCourse && courseStats[matchedCourse.id]) {
-        courseStats[matchedCourse.id].students++;
-
-        if (paymentStatus === "verified") {
-          courseStats[matchedCourse.id].verified++;
-        }
-      }
-    });
-
-    const assignmentToCourse = {};
-
-    assignments.forEach(assignment => {
-      assignmentToCourse[assignment.id] = assignment.courseId;
-
-      if (courseStats[assignment.courseId]) {
-        courseStats[assignment.courseId].assignments++;
-      }
-    });
-
-    submissions.forEach(submission => {
-      const courseId = assignmentToCourse[submission.assignmentId];
-      const grade = Number(submission.grade);
-
-      const hasGrade =
-        submission.grade !== null &&
-        submission.grade !== undefined &&
-        submission.grade !== "" &&
-        Number.isFinite(grade) &&
-        grade >= 0 &&
-        grade <= 100;
-
-      if (courseStats[courseId] && hasGrade) {
-        courseStats[courseId].grades.push(grade);
-      }
-    });
-
-    /*
-      FINANCIAL REPORTS:
-      Count the actual payment documents.
-      Do not calculate revenue from course fees or student statuses.
-    */
-
-    const verifiedPayments = payments.filter(
-      payment => payment.status === "verified"
-    );
-
-    const pendingPayments = payments.filter(
-      payment =>
-        payment.status === "pending" ||
-        payment.status === "unverified" ||
-        !payment.status
-    );
-
-    const verifiedValue = verifiedPayments.reduce(
-      (total, payment) => total + (
-        Number.isFinite(Number(payment.amount)) && Number(payment.amount) > 0
-          ? Number(payment.amount)
-          : 0
-      ),
-      0
-    );
-
-    const pendingValue = pendingPayments.reduce(
-      (total, payment) => total + (
-        Number.isFinite(Number(payment.amount)) && Number(payment.amount) > 0
-          ? Number(payment.amount)
-          : 0
-      ),
-      0
-    );
-
-    document.getElementById("reportTotalStudents").textContent = students.length;
-    document.getElementById("reportApprovedStudents").textContent = approved;
-    document.getElementById("reportPendingStudents").textContent = pending;
-    document.getElementById("reportRejectedStudents").textContent = rejected;
-
-    document.getElementById("reportVerifiedValue").textContent =
-      formatUGX(verifiedValue);
-
-    document.getElementById("reportPendingValue").textContent =
-      formatUGX(pendingValue);
-
-    document.getElementById("reportVerifiedCount").textContent =
-      verifiedPayments.length;
-
-    document.getElementById("reportUnverifiedCount").textContent =
-      pendingPayments.length;
-
-    courseReportList.replaceChildren();
-
-    if (!courses.length) {
-      const row = document.createElement("tr");
-      const cell = document.createElement("td");
-      cell.colSpan = 5;
-      cell.textContent = "No courses found.";
-      row.appendChild(cell);
-      courseReportList.appendChild(row);
-
-    } else {
-      courses.forEach(course => {
-        const stats = courseStats[course.id];
-        const row = document.createElement("tr");
-
-        const averageMark = stats.grades.length
-          ? (
-              stats.grades.reduce((total, mark) => total + mark, 0) /
-              stats.grades.length
-            ).toFixed(1) + "%"
-          : "No marks yet";
-
-        addCell(row, course.title || "Untitled course");
-        addCell(row, String(stats.students));
-        addCell(row, String(stats.verified));
-        addCell(row, String(stats.assignments));
-        addCell(row, averageMark);
-
-        courseReportList.appendChild(row);
-      });
-    }
-
-    reportMessage.textContent =
-      "Reports updated successfully. " +
-      students.length + " student record(s), " +
-      courses.length + " course(s), " +
-      assignments.length + " assignment(s), " +
-      submissions.length + " submission(s), and " +
-      payments.length + " payment transaction(s) analysed.";
-
-  } catch (error) {
-    console.error("Reports error:", error);
-
-    reportMessage.textContent =
-      "Unable to load reports. Check that the administrator has permission " +
-      "to read students, courses, assignments, assignment submissions and payments.";
-
-  } finally {
-    refreshButton.disabled = false;
-  }
-}
-
-document.getElementById("refreshReports").addEventListener("click", loadReports);
-
-/* ANNOUNCEMENT MANAGEMENT */
-
-async function loadAnnouncementCourses() {
-  const select = document.getElementById("announcementCourse");
-
-  select.replaceChildren();
-
-  const allOption = document.createElement("option");
-  allOption.value = "all";
-  allOption.textContent = "All Students";
-  select.appendChild(allOption);
-
-  const snapshot = await getDocs(collection(db, "courses"));
-
-  snapshot.forEach(courseDoc => {
-    const course = courseDoc.data();
-
-    const option = document.createElement("option");
-    option.value = courseDoc.id;
-    option.textContent = course.title || "Untitled course";
-
-    select.appendChild(option);
-  });
-}
-
-async function prepareAnnouncements() {
-  if (!adminReady) return;
-
-  announcementList.textContent = "Loading announcements...";
-
-  try {
-    await loadAnnouncementCourses();
-    await loadAnnouncements();
-  } catch (error) {
-    console.error("Announcement preparation error:", error);
-    announcementList.textContent =
-      "Unable to load announcements or course options. Check Firestore permissions.";
-  }
-}
-
-async function loadAnnouncements() {
-  announcementList.textContent = "Loading announcements...";
-  announcementList.replaceChildren();
-
-  try {
-    const [announcementSnapshot, courseSnapshot] = await Promise.all([
-      getDocs(collection(db, "announcements")),
-      getDocs(collection(db, "courses"))
-    ]);
-
-    const courseMap = {};
-
-    courseSnapshot.forEach(courseDoc => {
-      courseMap[courseDoc.id] =
-        courseDoc.data().title || "Untitled course";
-    });
-
-    const announcements = announcementSnapshot.docs.map(announcementDoc => ({
-      id: announcementDoc.id,
-      ...announcementDoc.data()
-    }));
-
-    announcements.sort((a, b) => {
-      const aTime = a.createdAt?.toMillis?.() || 0;
-      const bTime = b.createdAt?.toMillis?.() || 0;
-      return bTime - aTime;
-    });
-
-    if (!announcements.length) {
-      announcementList.textContent = "No announcements have been created yet.";
-      return;
-    }
-
-    announcements.forEach(announcement => {
-      const card = document.createElement("div");
-      card.className = "course-item";
-
-      addText(card, "h3", announcement.title || "Untitled announcement");
-      addText(card, "p", announcement.message || "");
-
-      const audience = announcement.courseId === "all"
-        ? "All Students"
-        : (courseMap[announcement.courseId] || "Course no longer available");
-
-      addText(card, "p", "Audience: " + audience);
-      addText(card, "p", "Created: " + formatDate(announcement.createdAt));
-
-      addText(
-        card,
-        "span",
-        announcement.published === true ? "Published" : "Unpublished",
-        announcement.published === true
-          ? "course-status"
-          : "course-status unpublished"
-      );
-
-      const editButton = document.createElement("button");
-      editButton.className = "secondary";
-      editButton.textContent = "Edit";
-
-      editButton.addEventListener("click", () => {
-        currentAnnouncementId = announcement.id;
-
-        document.getElementById("announcementTitle").value =
-          announcement.title || "";
-
-        document.getElementById("announcementMessage").value =
-          announcement.message || "";
-
-        document.getElementById("announcementCourse").value =
-          announcement.courseId || "all";
-
-        document.getElementById("announcementPublished").checked =
-          announcement.published === true;
-
-        document.getElementById("announcementFormTitle").textContent =
-          "Edit Announcement";
-
-        document.getElementById("saveAnnouncementBtn").textContent =
-          "Update Announcement";
-
-        announcementNotice("You are editing this announcement.");
-        document.getElementById("announcementForm").scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      });
-
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "danger";
-      deleteButton.textContent = "Delete";
-
-      deleteButton.addEventListener("click", async () => {
-        if (!confirm("Are you sure you want to delete this announcement?")) {
-          return;
-        }
-
-        deleteButton.disabled = true;
-
-        try {
-          await deleteDoc(doc(db, "announcements", announcement.id));
-
-          if (currentAnnouncementId === announcement.id) {
-            clearAnnouncementForm();
-          }
-
-          announcementNotice("Announcement deleted successfully.");
-          await loadAnnouncements();
-
-        } catch (error) {
-          console.error(error);
-          announcementNotice(
-            "Unable to delete announcement. Check Firestore security rules.",
-            "red"
-          );
-          deleteButton.disabled = false;
-        }
-      });
-
-      card.append(editButton, deleteButton);
-      announcementList.appendChild(card);
-    });
-
-  } catch (error) {
-    console.error("Load announcements error:", error);
-    announcementList.textContent =
-      "Unable to load announcements. Check Firestore permissions and rules.";
-  }
-}
-
-announcementForm.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  if (!adminReady) return;
-
-  const title = document.getElementById("announcementTitle").value.trim();
-  const announcementText =
-    document.getElementById("announcementMessage").value.trim();
-
-  const courseId =
-    document.getElementById("announcementCourse").value;
-
-  const published =
-    document.getElementById("announcementPublished").checked;
-
-  if (!title || !announcementText || !courseId) {
-    announcementNotice("Please complete all announcement fields.", "red");
-    return;
-  }
-
-  if (title.length > 150 || announcementText.length > 3000) {
-    announcementNotice("The title or message is too long.", "red");
-    return;
-  }
-
-  const announcementData = {
-    title,
-    message: announcementText,
-    courseId,
-    published,
-    updatedAt: serverTimestamp()
-  };
-
-  const saveButton = document.getElementById("saveAnnouncementBtn");
-  saveButton.disabled = true;
-
-  try {
-    if (currentAnnouncementId) {
-      await updateDoc(
-        doc(db, "announcements", currentAnnouncementId),
-        announcementData
-      );
-
-      announcementNotice("Announcement updated successfully.");
-
-    } else {
-      await addDoc(collection(db, "announcements"), {
-        ...announcementData,
-        createdAt: serverTimestamp()
-      });
-
-      announcementNotice("Announcement created successfully.");
-    }
-
-    clearAnnouncementForm();
-    announcementNotice("Announcement saved successfully.");
-    await loadAnnouncements();
-
-  } catch (error) {
-    console.error("Save announcement error:", error);
-
-    announcementNotice(
-      "Unable to save announcement. Check Firestore security rules.",
-      "red"
-    );
-  } finally {
-    saveButton.disabled = false;
-  }
-});
-
-document.getElementById("clearAnnouncementBtn")
-  .addEventListener("click", clearAnnouncementForm);
-
-document.getElementById("refreshAnnouncements")
-  .addEventListener("click", prepareAnnouncements);
-
-/* REFRESH BUTTONS */
-
-document.getElementById("refreshStudents").addEventListener("click", loadStudents);
-document.getElementById("refreshEnrolments").addEventListener("click", loadEnrolments);
-document.getElementById("refreshPayments").addEventListener("click", loadPayments);
-
-/* SAVE AND UPDATE COURSES */
-
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!adminReady) return;
-
-  const courseData = {
-    title: document.getElementById("courseName").value.trim(),
-    description: document.getElementById("description").value.trim(),
-    category: document.getElementById("category").value.trim(),
-    durationDays: Number(document.getElementById("duration").value),
-    feeUGX: Number(document.getElementById("fee").value),
-    published: document.getElementById("published").checked,
-    updatedAt: serverTimestamp()
-  };
-
-  if (
-    !courseData.title ||
-    !courseData.description ||
-    !courseData.category ||
-    !Number.isInteger(courseData.durationDays) ||
-    courseData.durationDays < 1 ||
-    courseData.durationDays > 365 ||
-    !Number.isSafeInteger(courseData.feeUGX) ||
-    courseData.feeUGX < 0
-  ) {
-    showMessage("Please enter valid course details.", "red");
-    return;
-  }
-
-  const saveButton = document.getElementById("saveBtn");
-  saveButton.disabled = true;
-
-  try {
-    if (currentCourseId) {
-      await updateDoc(doc(db, "courses", currentCourseId), courseData);
-      showMessage("Course updated successfully.");
-    } else {
-      await addDoc(collection(db, "courses"), {
-        ...courseData,
-        createdAt: serverTimestamp()
-      });
-      showMessage("Course added successfully.");
-    }
-
-    clearForm();
-    await loadCourses();
-
+      const average = courseSubmissions.length
+        ? (courseSubmissions.reduce((sum, s) => sum + Number(s.mark), 0) / courseSubmissions.length).toFixed(1)
+        : "—";
+
+      return `<tr>
+        <td>${txt(c.title)}</td>
+        <td>${courseStudents.length}</td>
+        <td>${paidStudents.length}</td>
+        <td>${courseAssignments.length}</td>
+        <td>${average}</td>
+      </tr>`;
+    }).join("");
+
+    notice($("reportMessage"), "Reports updated successfully.");
   } catch (error) {
     console.error(error);
-    showMessage("Unable to save course. Check Firebase permissions.", "red");
-  } finally {
-    saveButton.disabled = false;
+    notice($("reportMessage"), error.message, true);
+  }
+}
+
+$("refreshReports").addEventListener("click", loadReports);
+
+/* ANNOUNCEMENTS */
+
+async function loadAnnouncements() {
+  try {
+    const snapshot = await getDocs(collection(db, "announcements"));
+    const records = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    $("announcementList").innerHTML = records.map(a => `
+      <div class="record">
+        <h3>${txt(a.title)}</h3>
+        <p>${txt(a.message)}</p>
+        <p>Audience: ${a.courseId === "all" ? "All students" : txt(courseName(a.courseId))}</p>
+        <p>${a.published ? "Published" : "Unpublished"}</p>
+        ${addAction("Edit", "edit-announcement", a.id)}
+        ${addAction("Delete", "delete-announcement", a.id)}
+      </div>
+    `).join("") || "<p>No announcements yet.</p>";
+  } catch (error) {
+    notice($("announcementStatus"), error.message, true);
+  }
+}
+
+$("announcementForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const data = {
+    title: $("announcementTitle").value.trim(),
+    message: $("announcementMessage").value.trim(),
+    courseId: $("announcementCourse").value,
+    published: $("announcementPublished").checked,
+    updatedAt: serverTimestamp()
+  };
+
+  try {
+    if (editingAnnouncement) {
+      await updateDoc(doc(db, "announcements", editingAnnouncement), data);
+    } else {
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db, "announcements"), data);
+    }
+
+    $("announcementForm").reset();
+    editingAnnouncement = null;
+    $("announcementFormTitle").textContent = "Create Announcement";
+    notice($("announcementStatus"), "Announcement saved.");
+    await loadAnnouncements();
+  } catch (error) {
+    notice($("announcementStatus"), error.message, true);
   }
 });
 
-document.getElementById("cancelBtn").addEventListener("click", clearForm);
+$("clearAnnouncementBtn").addEventListener("click", () => {
+  $("announcementForm").reset();
+  editingAnnouncement = null;
+  $("announcementFormTitle").textContent = "Create Announcement";
+});
+
+$("refreshAnnouncements").addEventListener("click", loadAnnouncements);
+
+$("announcementList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+
+  const snapshot = await getDoc(doc(db, "announcements", button.dataset.id));
+  if (!snapshot.exists()) return;
+
+  const announcement = snapshot.data();
+
+  if (button.dataset.action === "edit-announcement") {
+    editingAnnouncement = button.dataset.id;
+    $("announcementTitle").value = announcement.title || "";
+    $("announcementMessage").value = announcement.message || "";
+    $("announcementCourse").value = announcement.courseId || "all";
+    $("announcementPublished").checked = !!announcement.published;
+    $("announcementFormTitle").textContent = "Edit Announcement";
+    showSection("announcements");
+  }
+
+  if (button.dataset.action === "delete-announcement" && confirm("Delete this announcement?")) {
+    try {
+      await deleteDoc(doc(db, "announcements", button.dataset.id));
+      await loadAnnouncements();
+    } catch (error) {
+      notice($("announcementStatus"), error.message, true);
+    }
+  }
+});
 
 /* ADMIN AUTHENTICATION */
 
@@ -3028,26 +1469,36 @@ onAuthStateChanged(auth, async user => {
   }
 
   if (user.uid !== ADMIN_UID) {
-    accessMessage.textContent = "Access denied. Administrator account required.";
-    accessMessage.style.display = "block";
+    alert("You are not authorised to access the admin portal.");
+    await signOut(auth);
+    window.location.href = "login.html";
     return;
   }
 
-  adminReady = true;
-  adminContent.style.display = "flex";
-
-  await loadCourses();
-  await loadStudents();
-  await loadEnrolments();
-  await loadPayments();
+  try {
+    await loadCourses();
+    await loadStudents();
+    await loadEnrolments();
+    await loadPayments();
+    await loadLessons();
+    await loadLiveClasses();
+    await loadAssignments();
+  } catch (error) {
+    console.error("Admin loading error:", error);
+  }
 });
 
-/* LOGOUT */
-
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-  await signOut(auth);
-  window.location.href = "login.html";
-});
+const logoutButton = $("logoutBtn");
+if (logoutButton) {
+  logoutButton.addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      window.location.href = "login.html";
+    } catch (error) {
+      alert("Could not log out: " + error.message);
+    }
+  });
+}
 
 </script>
 </body>
