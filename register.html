@@ -4,15 +4,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Student Registration</title>
+<title>Student Registration | Digital Skills Academy</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   font-family: Arial, sans-serif;
   background: #f2f6fc;
   color: #172b4d;
   padding: 20px 12px;
 }
+
 header {
   background: #082653;
   color: white;
@@ -22,6 +25,7 @@ header {
   max-width: 600px;
   margin: auto;
 }
+
 .container {
   max-width: 600px;
   margin: 22px auto;
@@ -29,11 +33,13 @@ header {
   background: white;
   border-radius: 12px;
 }
+
 label {
   display: block;
   margin: 17px 0 7px;
   font-weight: bold;
 }
+
 input, select {
   width: 100%;
   padding: 13px;
@@ -41,12 +47,32 @@ input, select {
   border-radius: 7px;
   font-size: 15px;
 }
-.summary {
+
+.summary, .payment-box {
   background: #eaf1fb;
   padding: 15px;
   margin-top: 20px;
   border-radius: 8px;
 }
+
+.payment-box {
+  background: #f0f6ff;
+  border: 1px solid #d4e2f5;
+}
+
+.payment-number {
+  font-size: 20px;
+  font-weight: bold;
+  color: #1559bd;
+  margin: 8px 0;
+}
+
+.notice {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #536782;
+}
+
 button {
   width: 100%;
   padding: 14px;
@@ -57,18 +83,31 @@ button {
   border-radius: 7px;
   font-size: 16px;
   font-weight: bold;
+  cursor: pointer;
 }
-button:disabled { opacity: .6; }
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
 #message {
   margin-top: 15px;
   padding: 12px;
   border-radius: 7px;
   display: none;
   overflow-wrap: anywhere;
+  line-height: 1.5;
 }
+
 a { color: #1559bd; }
+
+@media (max-width: 480px) {
+  .container { padding: 18px; }
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -77,8 +116,9 @@ a { color: #1559bd; }
 </header>
 
 <div class="container">
+
   <h2>Create Your Student Account</h2>
-  <p>Register and select the course you want to learn.</p>
+  <p>Register, select your course and submit your payment reference.</p>
 
   <form id="registrationForm">
 
@@ -89,8 +129,11 @@ a { color: #1559bd; }
     <input id="email" type="email" required>
 
     <label for="password">Create Password</label>
-    <input id="password" type="password"
-      minlength="8" required
+    <input
+      id="password"
+      type="password"
+      minlength="8"
+      required
       autocomplete="new-password"
       placeholder="At least 8 characters">
 
@@ -123,19 +166,67 @@ a { color: #1559bd; }
       <p>Duration: <strong id="days">Not selected</strong></p>
     </div>
 
+    <div class="payment-box">
+
+      <h3>Payment Details</h3>
+
+      <p class="notice">
+        Select your payment network and use the number shown to make
+        your course payment.
+      </p>
+
+      <label for="paymentNetwork">Payment Network</label>
+      <select id="paymentNetwork" required>
+        <option value="">Choose payment network</option>
+        <option value="MTN">MTN Mobile Money</option>
+        <option value="Airtel">Airtel Money</option>
+      </select>
+
+      <div id="paymentInstructions" style="display:none;">
+        <p id="networkName"></p>
+        <p>Payment Number:</p>
+        <p class="payment-number" id="paymentNumber"></p>
+        <p class="notice">
+          Pay the exact course fee displayed above. Keep your
+          transaction confirmation message.
+        </p>
+      </div>
+
+      <label for="transactionReference">
+        Mobile Money Transaction Reference
+      </label>
+
+      <input
+        id="transactionReference"
+        type="text"
+        required
+        maxlength="80"
+        placeholder="Enter your transaction reference">
+
+      <p class="notice">
+        Enter the reference from your completed payment transaction.
+        Your payment will remain pending until an administrator
+        verifies it.
+      </p>
+
+    </div>
+
     <button id="submitButton" type="submit">
-      Create Account
+      Create Account & Submit Payment
     </button>
 
-    <div id="message" role="status"></div>
+    <div id="message" role="status" aria-live="polite"></div>
+
   </form>
 
   <p style="margin-top:20px">
     <a href="index.html">← Back to Home</a>
   </p>
+
 </div>
 
 <script type="module">
+
 import { auth, db } from "./firebase.js";
 
 import {
@@ -143,15 +234,34 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
-  doc, setDoc, serverTimestamp
+  doc,
+  setDoc,
+  addDoc,
+  collection,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
 
 const form = document.getElementById("registrationForm");
 const course = document.getElementById("course");
+const network = document.getElementById("paymentNetwork");
 const message = document.getElementById("message");
 const button = document.getElementById("submitButton");
 
+const paymentInstructions =
+  document.getElementById("paymentInstructions");
+
+
+const paymentNumbers = {
+  MTN: "0760703397",
+  Airtel: "0740176319"
+};
+
+
+// Display course fee and duration.
+
 course.addEventListener("change", () => {
+
   const option = course.selectedOptions[0];
 
   document.getElementById("fee").textContent =
@@ -163,63 +273,194 @@ course.addEventListener("change", () => {
     option.dataset.days
       ? option.dataset.days + " days"
       : "Not selected";
+
 });
 
+
+// Display the selected payment number.
+
+network.addEventListener("change", () => {
+
+  const selectedNetwork = network.value;
+
+  if (!selectedNetwork) {
+    paymentInstructions.style.display = "none";
+    return;
+  }
+
+  document.getElementById("networkName").textContent =
+    selectedNetwork + " Mobile Money";
+
+  document.getElementById("paymentNumber").textContent =
+    paymentNumbers[selectedNetwork];
+
+  paymentInstructions.style.display = "block";
+
+});
+
+
+// Show messages.
+
+function showMessage(text, success = false) {
+
+  message.textContent = text;
+  message.style.display = "block";
+
+  message.style.background =
+    success ? "#e2f5eb" : "#fff0f0";
+
+  message.style.color =
+    success ? "#12633c" : "#a32121";
+
+}
+
+
+// Registration and payment submission.
+
 form.addEventListener("submit", async (event) => {
+
   event.preventDefault();
 
   button.disabled = true;
-  button.textContent = "Creating account...";
+  button.textContent = "Processing registration...";
 
   message.style.display = "none";
 
+  let accountCreated = false;
+
   try {
-    const name = document.getElementById("name").value.trim();
-    const email = document.getElementById("email").value.trim().toLowerCase();
-    const password = document.getElementById("password").value;
+
+    const name =
+      document.getElementById("name").value.trim();
+
+    const email =
+      document.getElementById("email").value.trim().toLowerCase();
+
+    const password =
+      document.getElementById("password").value;
+
     const courseId = course.value;
 
-    if (!name || !courseId || password.length < 8) {
+    const selectedNetwork = network.value;
+
+    const transactionReference =
+      document.getElementById("transactionReference")
+        .value.trim();
+
+    const selectedOption = course.selectedOptions[0];
+
+    const amount = Number(selectedOption.dataset.fee);
+
+    if (
+      !name ||
+      !email ||
+      !courseId ||
+      !selectedNetwork ||
+      !transactionReference ||
+      password.length < 8 ||
+      !amount
+    ) {
       throw new Error("Please complete all fields correctly.");
     }
 
+    if (!paymentNumbers[selectedNetwork]) {
+      throw new Error("Please select a valid payment network.");
+    }
+
+    // Create Firebase Authentication account.
+
     const result = await createUserWithEmailAndPassword(
-      auth, email, password
+      auth,
+      email,
+      password
     );
 
-    await setDoc(doc(db, "students", result.user.uid), {
-      name,
-      email,
-      courseId,
+    accountCreated = true;
+
+    const studentId = result.user.uid;
+
+    // Save student information.
+
+    await setDoc(doc(db, "students", studentId), {
+
+      name: name,
+      email: email,
+      courseId: courseId,
       createdAt: serverTimestamp()
+
     });
 
-    message.textContent =
-      "Your account has been created successfully! Course access will be activated after enrolment and payment verification.";
 
-    message.style.display = "block";
-    message.style.background = "#e2f5eb";
-    message.style.color = "#12633c";
+    button.textContent = "Submitting payment...";
+
+    // Save payment record for admin verification.
+
+    await addDoc(collection(db, "payments"), {
+
+      studentId: studentId,
+      studentName: name,
+      studentEmail: email,
+
+      courseId: courseId,
+      amount: amount,
+
+      network: selectedNetwork,
+      transactionReference: transactionReference,
+
+      status: "pending",
+
+      submittedAt: serverTimestamp()
+
+    });
+
+
+    showMessage(
+      "Your student account has been created and your payment reference has been submitted successfully. Payment status: PENDING. An administrator must verify your payment and approve your enrolment before course access is granted.",
+      true
+    );
 
     form.reset();
-    document.getElementById("fee").textContent = "Not selected";
-    document.getElementById("days").textContent = "Not selected";
+
+    document.getElementById("fee").textContent =
+      "Not selected";
+
+    document.getElementById("days").textContent =
+      "Not selected";
+
+    paymentInstructions.style.display = "none";
+
 
   } catch (error) {
-    message.textContent = error.code === "auth/email-already-in-use"
-      ? "This email already has an account. Please use another email."
-      : error.message;
 
-    message.style.display = "block";
-    message.style.background = "#fff0f0";
-    message.style.color = "#a32121";
+    if (accountCreated) {
+
+      showMessage(
+        "Your account was created, but we could not finish saving your payment submission. Please contact the academy administrator before trying to register again. Error: " +
+        error.message
+      );
+
+    } else {
+
+      showMessage(
+        error.code === "auth/email-already-in-use"
+          ? "This email already has an account. Please use the student login page."
+          : error.message
+      );
+
+    }
+
   } finally {
+
     button.disabled = false;
-    button.textContent = "Create Account";
+
+    button.textContent =
+      "Create Account & Submit Payment";
+
   }
+
 });
+
 </script>
 
 </body>
 </html>
-
