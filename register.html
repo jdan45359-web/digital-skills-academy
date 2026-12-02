@@ -91,6 +91,43 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.google-button {
+  background: white;
+  color: #333;
+  border: 1px solid #ccd6e5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.google-button:hover {
+  background: #f7f9fc;
+}
+
+.google-icon {
+  font-size: 20px;
+  font-weight: bold;
+  color: #4285f4;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: #687995;
+  font-size: 13px;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  height: 1px;
+  background: #dce3ed;
+  flex: 1;
+}
+
 #message {
   margin-top: 15px;
   padding: 12px;
@@ -98,6 +135,16 @@ button:disabled {
   display: none;
   overflow-wrap: anywhere;
   line-height: 1.5;
+}
+
+#googleStatus {
+  display: none;
+  background: #e2f5eb;
+  color: #12633c;
+  padding: 12px;
+  border-radius: 7px;
+  margin-top: 12px;
+  font-size: 14px;
 }
 
 a { color: #1559bd; }
@@ -120,6 +167,15 @@ a { color: #1559bd; }
   <h2>Create Your Student Account</h2>
   <p>Register, select your course and submit your payment reference.</p>
 
+  <button type="button" id="googleButton" class="google-button">
+    <span class="google-icon">G</span>
+    Continue with Google
+  </button>
+
+  <div id="googleStatus"></div>
+
+  <div class="divider">OR REGISTER WITH EMAIL</div>
+
   <form id="registrationForm">
 
     <label for="name">Full Name</label>
@@ -128,36 +184,19 @@ a { color: #1559bd; }
     <label for="email">Email Address</label>
     <input id="email" type="email" required>
 
-    <label for="password">Create Password</label>
-    <input
-      id="password"
-      type="password"
-      minlength="8"
-      required
-      autocomplete="new-password"
-      placeholder="At least 8 characters">
+    <div id="passwordSection">
+      <label for="password">Create Password</label>
+      <input
+        id="password"
+        type="password"
+        minlength="8"
+        autocomplete="new-password"
+        placeholder="At least 8 characters">
+    </div>
 
     <label for="course">Select Course</label>
     <select id="course" required>
-      <option value="">Choose a course</option>
-      <option value="smartphone" data-fee="15000" data-days="2">
-        Smartphone & Internet Skills
-      </option>
-      <option value="ai" data-fee="20000" data-days="2">
-        ChatGPT & AI Basics
-      </option>
-      <option value="canva" data-fee="25000" data-days="3">
-        Canva Graphic Design
-      </option>
-      <option value="office" data-fee="25000" data-days="3">
-        Digital Office Skills
-      </option>
-      <option value="social-media" data-fee="25000" data-days="3">
-        Social Media Content
-      </option>
-      <option value="html-css" data-fee="35000" data-days="3">
-        HTML & CSS Basics
-      </option>
+      <option value="">Loading available courses...</option>
     </select>
 
     <div class="summary">
@@ -230,7 +269,9 @@ a { color: #1559bd; }
 import { auth, db } from "./firebase.js";
 
 import {
-  createUserWithEmailAndPassword
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithPopup
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import {
@@ -238,43 +279,182 @@ import {
   setDoc,
   addDoc,
   collection,
-  serverTimestamp
+  serverTimestamp,
+  getDocs,
+  query,
+  where
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 
 const form = document.getElementById("registrationForm");
-const course = document.getElementById("course");
+const courseSelect = document.getElementById("course");
 const network = document.getElementById("paymentNetwork");
 const message = document.getElementById("message");
 const button = document.getElementById("submitButton");
+const googleButton = document.getElementById("googleButton");
+
+const nameInput = document.getElementById("name");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const passwordSection = document.getElementById("passwordSection");
 
 const paymentInstructions =
   document.getElementById("paymentInstructions");
 
+const googleStatus = document.getElementById("googleStatus");
 
 const paymentNumbers = {
   MTN: "0760703397",
   Airtel: "0740176319"
 };
 
+let availableCourses = [];
+let selectedGoogleUser = null;
 
-// Display course fee and duration.
 
-course.addEventListener("change", () => {
+// Display messages.
 
-  const option = course.selectedOptions[0];
+function showMessage(text, success = false) {
+
+  message.textContent = text;
+  message.style.display = "block";
+
+  message.style.background =
+    success ? "#e2f5eb" : "#fff0f0";
+
+  message.style.color =
+    success ? "#12633c" : "#a32121";
+
+}
+
+
+// Format course fees.
+
+function formatCurrency(amount) {
+
+  const value = Number(amount);
+
+  if (!Number.isFinite(value)) {
+    return "Fee unavailable";
+  }
+
+  return "UGX " + value.toLocaleString("en-UG");
+
+}
+
+
+// Load published courses from Firestore.
+
+async function loadCourses() {
+
+  try {
+
+    courseSelect.innerHTML =
+      '<option value="">Loading courses...</option>';
+
+    const coursesQuery = query(
+      collection(db, "courses"),
+      where("published", "==", true)
+    );
+
+    const snapshot = await getDocs(coursesQuery);
+
+    availableCourses = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    availableCourses.sort((a, b) =>
+      String(a.title || "").localeCompare(String(b.title || ""))
+    );
+
+    courseSelect.innerHTML =
+      '<option value="">Choose a course</option>';
+
+    availableCourses.forEach(item => {
+
+      const option = document.createElement("option");
+
+      option.value = item.id;
+      option.textContent = item.title || "Untitled Course";
+
+      courseSelect.appendChild(option);
+
+    });
+
+    if (availableCourses.length === 0) {
+
+      courseSelect.innerHTML =
+        '<option value="">No published courses available</option>';
+
+      return;
+
+    }
+
+    // Read the course ID passed from the main page.
+
+    const parameters = new URLSearchParams(window.location.search);
+    const requestedCourseId = parameters.get("courseId");
+
+    if (requestedCourseId) {
+
+      const matchingCourse = availableCourses.find(
+        item => item.id === requestedCourseId
+      );
+
+      if (matchingCourse) {
+        courseSelect.value = matchingCourse.id;
+        updateCourseSummary();
+      }
+
+    }
+
+  } catch (error) {
+
+    console.error("Course loading error:", error);
+
+    courseSelect.innerHTML =
+      '<option value="">Unable to load courses</option>';
+
+    showMessage(
+      "We could not load the courses. Please refresh the page or contact the academy."
+    );
+
+  }
+
+}
+
+
+// Update fee and duration.
+
+function updateCourseSummary() {
+
+  const selected = availableCourses.find(
+    item => item.id === courseSelect.value
+  );
+
+  if (!selected) {
+
+    document.getElementById("fee").textContent = "Not selected";
+    document.getElementById("days").textContent = "Not selected";
+
+    return;
+
+  }
 
   document.getElementById("fee").textContent =
-    option.dataset.fee
-      ? "UGX " + Number(option.dataset.fee).toLocaleString()
-      : "Not selected";
+    formatCurrency(selected.feeUGX);
+
+  const duration = Number(selected.durationDays);
 
   document.getElementById("days").textContent =
-    option.dataset.days
-      ? option.dataset.days + " days"
-      : "Not selected";
+    Number.isFinite(duration) && duration > 0
+      ? duration + (duration === 1 ? " day" : " days")
+      : "Not specified";
 
-});
+}
+
+courseSelect.addEventListener("change", updateCourseSummary);
 
 
 // Display the selected payment number.
@@ -299,20 +479,60 @@ network.addEventListener("change", () => {
 });
 
 
-// Show messages.
+// Google registration.
 
-function showMessage(text, success = false) {
+googleButton.addEventListener("click", async () => {
 
-  message.textContent = text;
-  message.style.display = "block";
+  googleButton.disabled = true;
+  googleButton.textContent = "Connecting to Google...";
 
-  message.style.background =
-    success ? "#e2f5eb" : "#fff0f0";
+  message.style.display = "none";
 
-  message.style.color =
-    success ? "#12633c" : "#a32121";
+  try {
 
-}
+    const provider = new GoogleAuthProvider();
+
+    provider.setCustomParameters({
+      prompt: "select_account"
+    });
+
+    const result = await signInWithPopup(auth, provider);
+
+    selectedGoogleUser = result.user;
+
+    nameInput.value = selectedGoogleUser.displayName || "";
+    emailInput.value = selectedGoogleUser.email || "";
+
+    nameInput.readOnly = true;
+    emailInput.readOnly = true;
+
+    passwordSection.style.display = "none";
+    passwordInput.required = false;
+
+    googleStatus.textContent =
+      "Google account connected: " + selectedGoogleUser.email;
+
+    googleStatus.style.display = "block";
+
+    googleButton.textContent = "Google Account Connected";
+
+  } catch (error) {
+
+    console.error("Google sign-in error:", error);
+
+    showMessage(
+      error.code === "auth/popup-closed-by-user"
+        ? "Google sign-in was cancelled. You can try again."
+        : "Google sign-in failed: " + error.message
+    );
+
+    googleButton.disabled = false;
+    googleButton.innerHTML =
+      '<span class="google-icon">G</span> Continue with Google';
+
+  }
+
+});
 
 
 // Registration and payment submission.
@@ -330,35 +550,36 @@ form.addEventListener("submit", async (event) => {
 
   try {
 
-    const name =
-      document.getElementById("name").value.trim();
+    const name = nameInput.value.trim();
 
-    const email =
-      document.getElementById("email").value.trim().toLowerCase();
+    const email = emailInput.value.trim().toLowerCase();
 
-    const password =
-      document.getElementById("password").value;
+    const password = passwordInput.value;
 
-    const courseId = course.value;
+    const courseId = courseSelect.value;
 
     const selectedNetwork = network.value;
 
     const transactionReference =
-      document.getElementById("transactionReference")
-        .value.trim();
+      document.getElementById("transactionReference").value.trim();
 
-    const selectedOption = course.selectedOptions[0];
+    const selectedCourse = availableCourses.find(
+      item => item.id === courseId
+    );
 
-    const amount = Number(selectedOption.dataset.fee);
+    if (!selectedCourse) {
+      throw new Error("Please select an available published course.");
+    }
+
+    const amount = Number(selectedCourse.feeUGX);
 
     if (
       !name ||
       !email ||
-      !courseId ||
       !selectedNetwork ||
       !transactionReference ||
-      password.length < 8 ||
-      !amount
+      !Number.isFinite(amount) ||
+      amount <= 0
     ) {
       throw new Error("Please complete all fields correctly.");
     }
@@ -367,17 +588,35 @@ form.addEventListener("submit", async (event) => {
       throw new Error("Please select a valid payment network.");
     }
 
-    // Create Firebase Authentication account.
+    let user;
 
-    const result = await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
+    // Use the Google account if one has already been connected.
+
+    if (selectedGoogleUser && auth.currentUser) {
+
+      user = auth.currentUser;
+
+    } else {
+
+      if (password.length < 8) {
+        throw new Error("Your password must contain at least 8 characters.");
+      }
+
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+      user = result.user;
+
+    }
 
     accountCreated = true;
 
-    const studentId = result.user.uid;
+    const studentId = user.uid;
+
+    button.textContent = "Saving student information...";
 
     // Save student information.
 
@@ -393,7 +632,7 @@ form.addEventListener("submit", async (event) => {
 
     button.textContent = "Submitting payment...";
 
-    // Save payment record for admin verification.
+    // Save payment for administrator verification.
 
     await addDoc(collection(db, "payments"), {
 
@@ -421,31 +660,46 @@ form.addEventListener("submit", async (event) => {
 
     form.reset();
 
-    document.getElementById("fee").textContent =
-      "Not selected";
+    selectedGoogleUser = null;
 
-    document.getElementById("days").textContent =
-      "Not selected";
+    nameInput.readOnly = false;
+    emailInput.readOnly = false;
+
+    passwordSection.style.display = "block";
+    passwordInput.required = true;
+
+    googleStatus.style.display = "none";
+
+    googleButton.disabled = false;
+    googleButton.innerHTML =
+      '<span class="google-icon">G</span> Continue with Google';
+
+    document.getElementById("fee").textContent = "Not selected";
+    document.getElementById("days").textContent = "Not selected";
 
     paymentInstructions.style.display = "none";
 
-
   } catch (error) {
+
+    console.error("Registration error:", error);
 
     if (accountCreated) {
 
       showMessage(
-        "Your account was created, but we could not finish saving your payment submission. Please contact the academy administrator before trying to register again. Error: " +
+        "Your account was created, but we could not finish saving your student or payment information. Please contact the academy administrator before trying again. Error: " +
         error.message
       );
 
     } else {
 
-      showMessage(
-        error.code === "auth/email-already-in-use"
-          ? "This email already has an account. Please use the student login page."
-          : error.message
-      );
+      let errorText = error.message;
+
+      if (error.code === "auth/email-already-in-use") {
+        errorText =
+          "This email already has an account. Please use the student login page.";
+      }
+
+      showMessage(errorText);
 
     }
 
@@ -459,6 +713,11 @@ form.addEventListener("submit", async (event) => {
   }
 
 });
+
+
+// Start loading courses.
+
+loadCourses();
 
 </script>
 
