@@ -79,7 +79,7 @@ main {
   margin: 5px 5px 5px 0;
 }
 
-.pending, .unverified {
+.pending, .unverified, .partial {
   background: #fff2cc;
   color: #805b00;
 }
@@ -89,7 +89,7 @@ main {
   color: #166534;
 }
 
-.rejected, .locked {
+.rejected, .locked, .expired {
   background: #fee2e2;
   color: #991b1b;
 }
@@ -142,6 +142,25 @@ main {
 .lesson-link.notes {
   background: #eaf1fb;
   color: #1559bd;
+}
+
+.classroom-button {
+  display: inline-block;
+  background: #0b2454;
+  color: white;
+  text-decoration: none;
+  padding: 13px 18px;
+  border-radius: 8px;
+  margin: 12px 0;
+  font-weight: bold;
+}
+
+.access-info {
+  background: #eaf1fb;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 12px;
+  line-height: 1.6;
 }
 
 /* ANNOUNCEMENTS */
@@ -276,11 +295,8 @@ footer {
   <p class="muted">Welcome to your personal learning dashboard.</p>
 </section>
 
-<!-- ANNOUNCEMENTS -->
-
 <section class="card">
   <h2>My Announcements</h2>
-
   <p class="muted">
     Important updates and messages from Digital Skills Academy.
   </p>
@@ -306,9 +322,12 @@ footer {
   <p>Payment status:</p>
   <span id="paymentStatus" class="status unverified">Loading...</span>
 
-  <p id="accessMessage" class="muted">
+  <p>Learning access:</p>
+  <span id="accessStatus" class="status locked">Checking...</span>
+
+  <div id="accessMessage" class="access-info muted">
     Checking your learning access...
-  </p>
+  </div>
 </section>
 
 <section class="card">
@@ -317,13 +336,10 @@ footer {
   <div id="lessonArea" class="lesson-area">
     <span class="status locked">Locked</span>
     <p class="muted">
-      Lessons will become available after enrolment approval
-      and payment verification.
+      Lessons will appear here when your course access is active.
     </p>
   </div>
 </section>
-
-<!-- ASSIGNMENTS SECTION -->
 
 <section class="card">
   <h2>My Assignments</h2>
@@ -334,7 +350,9 @@ footer {
   </p>
 
   <div id="assignmentArea" class="lesson-area">
-    <p class="muted">Assignments will appear here when your course access is approved.</p>
+    <p class="muted">
+      Assignments will appear here when your course access is active.
+    </p>
   </div>
 </section>
 
@@ -369,50 +387,50 @@ const courseDetails = document.getElementById("courseDetails");
 const message = document.getElementById("message");
 const enrolmentStatus = document.getElementById("enrolmentStatus");
 const paymentStatus = document.getElementById("paymentStatus");
+const accessStatus = document.getElementById("accessStatus");
 const accessMessage = document.getElementById("accessMessage");
 const lessonArea = document.getElementById("lessonArea");
 const assignmentArea = document.getElementById("assignmentArea");
 const announcementArea = document.getElementById("announcementArea");
 
 let currentStudent = null;
+let currentCourse = null;
 let currentCourseDocumentId = null;
 
-const courses = {
-  smartphone: {
-    name: "Smartphone & Internet Skills",
-    duration: "2 days",
-    fee: "UGX 15,000"
-  },
-  ai: {
-    name: "ChatGPT & AI Basics",
-    duration: "2 days",
-    fee: "UGX 20,000"
-  },
-  canva: {
-    name: "Canva Graphic Design",
-    duration: "3 days",
-    fee: "UGX 25,000"
-  },
-  office: {
-    name: "Digital Office Skills",
-    duration: "3 days",
-    fee: "UGX 25,000"
-  },
-  "social-media": {
-    name: "Social Media Content",
-    duration: "3 days",
-    fee: "UGX 25,000"
-  },
-  "html-css": {
-    name: "HTML & CSS Basics",
-    duration: "3 days",
-    fee: "UGX 35,000"
-  }
-};
+/* GENERAL HELPERS */
 
 function setStatus(element, value, className) {
   element.textContent = value;
   element.className = "status " + className;
+}
+
+function formatUGX(value) {
+  const amount = Number(value);
+
+  if (!Number.isFinite(amount)) {
+    return "Not available";
+  }
+
+  return "UGX " + amount.toLocaleString("en-UG");
+}
+
+function getDate(value) {
+  if (!value) return null;
+
+  try {
+    const date = typeof value.toDate === "function"
+      ? value.toDate()
+      : new Date(value);
+
+    return isNaN(date.getTime()) ? null : date;
+  } catch {
+    return null;
+  }
+}
+
+function formatDate(value) {
+  const date = getDate(value);
+  return date ? date.toLocaleString() : "Date not available";
 }
 
 function validWebLink(value) {
@@ -439,122 +457,261 @@ function createLessonLink(url, label, extraClass = "") {
   return link;
 }
 
-/* FIND THE FIREBASE COURSE DOCUMENT */
+function showMessage(area, text) {
+  area.replaceChildren();
 
-async function findCourseDocument(courseName) {
+  const paragraph = document.createElement("p");
+  paragraph.className = "muted";
+  paragraph.textContent = text;
 
-  const courseQuery = query(
-    collection(db, "courses"),
-    where("title", "==", courseName),
-    where("published", "==", true)
-  );
-
-  const result = await getDocs(courseQuery);
-
-  if (result.empty) {
-    throw new Error("Published course document not found.");
-  }
-
-  if (result.size > 1) {
-    throw new Error("Multiple courses have the same title.");
-  }
-
-  return result.docs[0].id;
+  area.appendChild(paragraph);
 }
 
-/* FORMAT ANNOUNCEMENT DATE */
+/* LOAD THE COURSE USING ITS ACTUAL FIRESTORE DOCUMENT ID */
 
-function formatAnnouncementDate(value) {
-  if (!value) return "Date not available";
+async function loadCourse(courseId) {
+  if (!courseId || typeof courseId !== "string") {
+    throw new Error("Your student account does not have a valid course ID.");
+  }
 
-  try {
-    const date = typeof value.toDate === "function"
-      ? value.toDate()
-      : new Date(value);
+  const courseRef = doc(db, "courses", courseId);
+  const courseSnap = await getDoc(courseRef);
 
-    if (isNaN(date.getTime())) {
-      return "Date not available";
+  if (!courseSnap.exists()) {
+    throw new Error("The course assigned to your account could not be found.");
+  }
+
+  const course = courseSnap.data();
+
+  if (course.published !== true) {
+    throw new Error("Your assigned course is currently unavailable.");
+  }
+
+  if (typeof course.feeUGX !== "number" || course.feeUGX <= 0) {
+    throw new Error("The course fee has not been configured correctly.");
+  }
+
+  currentCourseDocumentId = courseSnap.id;
+  currentCourse = course;
+
+  return course;
+}
+
+/* CHECK ACCESS USING ADMIN-VERIFIED PAYMENT INFORMATION */
+
+function checkCourseAccess(student, course) {
+  const enrolmentApproved =
+    student.enrolmentStatus === "approved";
+
+  const paidAmount = Number(student.verifiedPaidAmount || 0);
+  const courseFee = Number(course.feeUGX);
+
+  const temporaryExpiry = getDate(student.temporaryAccessUntil);
+  const now = new Date();
+
+  if (!enrolmentApproved) {
+    return {
+      allowed: false,
+      type: "locked",
+      reason: student.enrolmentStatus === "rejected"
+        ? "Your enrolment was rejected. Please contact the administrator."
+        : "Your enrolment is awaiting approval."
+    };
+  }
+
+  if (student.accessStatus === "permanent" &&
+      paidAmount >= courseFee) {
+    return {
+      allowed: true,
+      type: "permanent",
+      reason: "Your course has permanent access."
+    };
+  }
+
+  if (student.accessStatus === "temporary" &&
+      paidAmount > 0 &&
+      paidAmount < courseFee) {
+
+    if (temporaryExpiry && temporaryExpiry > now) {
+      return {
+        allowed: true,
+        type: "temporary",
+        expiry: temporaryExpiry,
+        reason: "Your temporary learning access is active."
+      };
     }
 
-    return date.toLocaleString();
-  } catch {
-    return "Date not available";
+    return {
+      allowed: false,
+      type: "expired",
+      reason: "Your temporary learning access has expired. Please contact the administrator about your remaining course balance."
+    };
+  }
+
+  if (paidAmount <= 0) {
+    return {
+      allowed: false,
+      type: "locked",
+      reason: "No verified payment has been recorded for this course yet."
+    };
+  }
+
+  return {
+    allowed: false,
+    type: "locked",
+    reason: "Your payment or learning access is awaiting administrator verification."
+  };
+}
+
+/* DISPLAY COURSE DETAILS */
+
+function displayCourse(course) {
+  const heading = document.createElement("h3");
+  heading.textContent = course.title || "Untitled Course";
+
+  const duration = document.createElement("p");
+  duration.textContent =
+    "Duration: " +
+    (course.durationDays
+      ? course.durationDays + " day(s)"
+      : "Not specified");
+
+  const fee = document.createElement("p");
+  fee.textContent = "Course Fee: " + formatUGX(course.feeUGX);
+
+  const description = document.createElement("p");
+  description.className = "muted";
+  description.textContent =
+    course.description || "No course description available.";
+
+  courseDetails.replaceChildren(
+    heading,
+    duration,
+    fee,
+    description
+  );
+}
+
+/* DISPLAY PAYMENT AND ENROLMENT STATUS */
+
+function displayStudentStatus(student, access) {
+  const enrolment = student.enrolmentStatus || "pending";
+
+  const enrolmentLabels = {
+    pending: ["Pending", "pending"],
+    approved: ["Approved", "approved"],
+    rejected: ["Rejected", "rejected"]
+  };
+
+  const enrolmentDisplay =
+    enrolmentLabels[enrolment] || ["Unknown", "pending"];
+
+  setStatus(
+    enrolmentStatus,
+    enrolmentDisplay[0],
+    enrolmentDisplay[1]
+  );
+
+  const paidAmount = Number(student.verifiedPaidAmount || 0);
+  const fee = Number(currentCourse.feeUGX);
+
+  let paymentLabel = "Unverified";
+  let paymentClass = "unverified";
+
+  if (paidAmount >= fee && fee > 0) {
+    paymentLabel = "Fully Paid";
+    paymentClass = "verified";
+  } else if (paidAmount > 0) {
+    paymentLabel = "Partially Paid";
+    paymentClass = "partial";
+  } else if (student.paymentStatus === "verified") {
+    paymentLabel = "Verified";
+    paymentClass = "verified";
+  }
+
+  setStatus(paymentStatus, paymentLabel, paymentClass);
+
+  if (access.allowed && access.type === "permanent") {
+    setStatus(accessStatus, "Permanent Access", "unlocked");
+  } else if (access.allowed && access.type === "temporary") {
+    setStatus(accessStatus, "Temporary Access", "unlocked");
+  } else if (access.type === "expired") {
+    setStatus(accessStatus, "Access Expired", "expired");
+  } else {
+    setStatus(accessStatus, "Locked", "locked");
+  }
+
+  accessMessage.replaceChildren();
+
+  const explanation = document.createElement("p");
+  explanation.textContent = access.reason;
+  accessMessage.appendChild(explanation);
+
+  if (paidAmount > 0) {
+    const paid = document.createElement("p");
+    paid.textContent = "Verified amount paid: " + formatUGX(paidAmount);
+    accessMessage.appendChild(paid);
+  }
+
+  if (paidAmount < fee) {
+    const balance = document.createElement("p");
+    balance.textContent =
+      "Remaining course balance: " +
+      formatUGX(Math.max(0, fee - paidAmount));
+
+    accessMessage.appendChild(balance);
+  }
+
+  if (access.type === "temporary" && access.expiry) {
+    const expiry = document.createElement("p");
+    expiry.textContent =
+      "Temporary access expires: " +
+      access.expiry.toLocaleString();
+
+    accessMessage.appendChild(expiry);
   }
 }
 
-/* LOAD STUDENT ANNOUNCEMENTS */
+/* LOAD ANNOUNCEMENTS */
 
-async function loadAnnouncements(courseCode, courseDocumentId) {
-
-  announcementArea.replaceChildren();
-
-  const loading = document.createElement("p");
-  loading.className = "muted";
-  loading.textContent = "Loading announcements...";
-  announcementArea.appendChild(loading);
+async function loadAnnouncements(courseId) {
+  showMessage(announcementArea, "Loading announcements...");
 
   try {
-
     const announcementsCollection = collection(db, "announcements");
 
-    // Announcements sent to every student.
     const allStudentsQuery = query(
       announcementsCollection,
       where("published", "==", true),
       where("courseId", "==", "all")
     );
 
-    const allStudentsSnapshot = await getDocs(allStudentsQuery);
+    const courseQuery = query(
+      announcementsCollection,
+      where("published", "==", true),
+      where("courseId", "==", courseId)
+    );
 
-    // Announcements sent specifically to this course.
-    let courseAnnouncementsSnapshot = null;
-
-    if (courseDocumentId) {
-      const courseAnnouncementsQuery = query(
-        announcementsCollection,
-        where("published", "==", true),
-        where("courseId", "==", courseDocumentId)
-      );
-
-      courseAnnouncementsSnapshot =
-        await getDocs(courseAnnouncementsQuery);
-    }
+    const [allSnapshot, courseSnapshot] = await Promise.all([
+      getDocs(allStudentsQuery),
+      getDocs(courseQuery)
+    ]);
 
     const announcementMap = new Map();
 
-    allStudentsSnapshot.docs.forEach(item => {
+    allSnapshot.docs.forEach(item => {
       announcementMap.set(item.id, {
         id: item.id,
         ...item.data()
       });
     });
 
-    if (courseAnnouncementsSnapshot) {
-      courseAnnouncementsSnapshot.docs.forEach(item => {
-        announcementMap.set(item.id, {
-          id: item.id,
-          ...item.data()
-        });
+    courseSnapshot.docs.forEach(item => {
+      announcementMap.set(item.id, {
+        id: item.id,
+        ...item.data()
       });
-    }
-
-    // Also support announcements stored using the student's course code.
-    if (courseCode) {
-      const courseCodeQuery = query(
-        announcementsCollection,
-        where("published", "==", true),
-        where("courseId", "==", courseCode)
-      );
-
-      const courseCodeSnapshot = await getDocs(courseCodeQuery);
-
-      courseCodeSnapshot.docs.forEach(item => {
-        announcementMap.set(item.id, {
-          id: item.id,
-          ...item.data()
-        });
-      });
-    }
+    });
 
     const announcements = Array.from(announcementMap.values());
 
@@ -573,12 +730,10 @@ async function loadAnnouncements(courseCode, courseDocumentId) {
     announcementArea.replaceChildren();
 
     if (announcements.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "muted";
-      empty.textContent =
-        "There are currently no announcements. Please check again later.";
-
-      announcementArea.appendChild(empty);
+      showMessage(
+        announcementArea,
+        "There are currently no announcements. Please check again later."
+      );
       return;
     }
 
@@ -590,7 +745,6 @@ async function loadAnnouncements(courseCode, courseDocumentId) {
     announcementArea.appendChild(count);
 
     announcements.forEach(announcement => {
-
       const card = document.createElement("div");
       card.className = "announcement-card";
 
@@ -610,48 +764,54 @@ async function loadAnnouncements(courseCode, courseDocumentId) {
       const date = document.createElement("p");
       date.className = "announcement-date";
       date.textContent =
-        "Posted: " + formatAnnouncementDate(
-          announcement.createdAt || announcement.updatedAt
-        );
+        "Posted: " +
+        formatDate(announcement.createdAt || announcement.updatedAt);
 
       card.append(badge, title, content, date);
-
       announcementArea.appendChild(card);
     });
 
   } catch (error) {
-
     console.error("Announcement loading error:", error);
 
-    announcementArea.replaceChildren();
-
-    const errorText = document.createElement("p");
-    errorText.className = "muted";
-    errorText.textContent =
-      "Unable to load announcements. Please refresh the page or contact the administrator.";
-
-    announcementArea.appendChild(errorText);
+    showMessage(
+      announcementArea,
+      "Unable to load announcements. Please refresh the page or contact the administrator."
+    );
   }
+}
+
+/* CREATE CLASSROOM LINK */
+
+function createClassroomLink(lessonId = "") {
+  const params = new URLSearchParams();
+  params.set("courseId", currentCourseDocumentId);
+
+  if (lessonId) {
+    params.set("lessonId", lessonId);
+  }
+
+  const link = document.createElement("a");
+  link.href = "classroom.html?" + params.toString();
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.className = "classroom-button";
+  link.textContent = lessonId
+    ? "Open This Lesson in Classroom"
+    : "Open Virtual Classroom";
+
+  return link;
 }
 
 /* LOAD LESSONS */
 
-async function loadLessons(courseName) {
-
-  lessonArea.replaceChildren();
-
-  const loading = document.createElement("p");
-  loading.className = "muted";
-  loading.textContent = "Loading your lessons...";
-  lessonArea.appendChild(loading);
+async function loadLessons(courseId) {
+  showMessage(lessonArea, "Loading your lessons...");
 
   try {
-
-    const actualCourseId = await findCourseDocument(courseName);
-
     const lessonsQuery = query(
       collection(db, "lessons"),
-      where("courseId", "==", actualCourseId),
+      where("courseId", "==", courseId),
       where("published", "==", true)
     );
 
@@ -659,23 +819,27 @@ async function loadLessons(courseName) {
 
     lessonArea.replaceChildren();
 
-    if (snapshot.empty) {
-      const badge = document.createElement("span");
-      badge.className = "status unlocked";
-      badge.textContent = "Access Approved";
+    const classroomLink = createClassroomLink();
+    lessonArea.appendChild(classroomLink);
 
-      const info = document.createElement("p");
-      info.className = "muted";
-      info.textContent =
+    if (snapshot.empty) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent =
         "No published lessons are available for this course yet.";
 
-      lessonArea.append(badge, info);
+      lessonArea.appendChild(empty);
       return;
     }
 
-    const lessons = snapshot.docs.map(d => d.data());
+    const lessons = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
 
-    lessons.sort((a, b) => (a.order || 1) - (b.order || 1));
+    lessons.sort((a, b) =>
+      Number(a.order || 0) - Number(b.order || 0)
+    );
 
     const badge = document.createElement("span");
     badge.className = "status unlocked";
@@ -689,13 +853,13 @@ async function loadLessons(courseName) {
     lessonArea.append(badge, count);
 
     lessons.forEach((lesson, index) => {
-
       const card = document.createElement("div");
       card.className = "lesson-card";
 
       const order = document.createElement("p");
       order.className = "lesson-order";
-      order.textContent = "LESSON " + (lesson.order || index + 1);
+      order.textContent =
+        "LESSON " + (lesson.order || index + 1);
 
       const title = document.createElement("h3");
       title.textContent = lesson.title || "Untitled lesson";
@@ -706,6 +870,8 @@ async function loadLessons(courseName) {
         lesson.description || "No description provided.";
 
       card.append(order, title, description);
+
+      card.appendChild(createClassroomLink(lesson.id));
 
       const videoLink = createLessonLink(
         lesson.videoUrl,
@@ -726,6 +892,7 @@ async function loadLessons(courseName) {
         unavailable.className = "muted";
         unavailable.textContent =
           "Learning resources will be added soon.";
+
         card.appendChild(unavailable);
       }
 
@@ -733,56 +900,30 @@ async function loadLessons(courseName) {
     });
 
   } catch (error) {
-
     console.error("Lesson loading error:", error);
 
-    lessonArea.replaceChildren();
-
-    const errorText = document.createElement("p");
-    errorText.className = "muted";
-    errorText.textContent =
-      "Unable to load lessons. Please contact the administrator.";
-
-    lessonArea.appendChild(errorText);
+    showMessage(
+      lessonArea,
+      "Unable to load lessons. Please refresh the page or contact the administrator."
+    );
   }
 }
 
 /* FORMAT ASSIGNMENT DEADLINE */
 
 function formatDeadline(value) {
-  if (!value) return "No deadline specified";
-
-  try {
-    const date = typeof value.toDate === "function"
-      ? value.toDate()
-      : new Date(value);
-
-    if (isNaN(date.getTime())) {
-      return "No deadline specified";
-    }
-
-    return date.toLocaleString();
-  } catch {
-    return "No deadline specified";
-  }
+  return formatDate(value);
 }
 
-/* LOAD STUDENT ASSIGNMENTS */
+/* LOAD ASSIGNMENTS */
 
-async function loadAssignments(courseDocumentId) {
-
-  assignmentArea.replaceChildren();
-
-  const loading = document.createElement("p");
-  loading.className = "muted";
-  loading.textContent = "Loading your assignments...";
-  assignmentArea.appendChild(loading);
+async function loadAssignments(courseId) {
+  showMessage(assignmentArea, "Loading your assignments...");
 
   try {
-
     const assignmentsQuery = query(
       collection(db, "assignments"),
-      where("courseId", "==", courseDocumentId),
+      where("courseId", "==", courseId),
       where("published", "==", true)
     );
 
@@ -791,12 +932,10 @@ async function loadAssignments(courseDocumentId) {
     assignmentArea.replaceChildren();
 
     if (snapshot.empty) {
-      const empty = document.createElement("p");
-      empty.className = "muted";
-      empty.textContent =
-        "There are no published assignments for your course yet.";
-
-      assignmentArea.appendChild(empty);
+      showMessage(
+        assignmentArea,
+        "There are no published assignments for your course yet."
+      );
       return;
     }
 
@@ -819,7 +958,6 @@ async function loadAssignments(courseDocumentId) {
     assignmentArea.appendChild(count);
 
     for (const assignment of assignments) {
-
       const card = document.createElement("div");
       card.className = "assignment-card";
 
@@ -828,7 +966,8 @@ async function loadAssignments(courseDocumentId) {
       badge.textContent = "Published";
 
       const title = document.createElement("h3");
-      title.textContent = assignment.title || "Untitled assignment";
+      title.textContent =
+        assignment.title || "Untitled assignment";
 
       const deadline = document.createElement("p");
       deadline.className = "assignment-deadline";
@@ -853,35 +992,25 @@ async function loadAssignments(courseDocumentId) {
       card.appendChild(resultArea);
       assignmentArea.appendChild(card);
 
-      await loadStudentSubmission(
-        assignment,
-        resultArea
-      );
+      await loadStudentSubmission(assignment, resultArea);
     }
 
   } catch (error) {
-
     console.error("Assignment loading error:", error);
 
-    assignmentArea.replaceChildren();
-
-    const errorText = document.createElement("p");
-    errorText.className = "muted";
-    errorText.textContent =
-      "Unable to load assignments. Please contact the administrator.";
-
-    assignmentArea.appendChild(errorText);
+    showMessage(
+      assignmentArea,
+      "Unable to load assignments. Please contact the administrator."
+    );
   }
 }
 
-/* CHECK WHETHER STUDENT HAS SUBMITTED */
+/* CHECK STUDENT SUBMISSION */
 
 async function loadStudentSubmission(assignment, resultArea) {
-
   resultArea.replaceChildren();
 
   try {
-
     const submissionQuery = query(
       collection(db, "assignmentSubmissions"),
       where("assignmentId", "==", assignment.id),
@@ -891,7 +1020,6 @@ async function loadStudentSubmission(assignment, resultArea) {
     const snapshot = await getDocs(submissionQuery);
 
     if (!snapshot.empty) {
-
       const submission = snapshot.docs[0].data();
 
       const submitted = document.createElement("span");
@@ -900,7 +1028,6 @@ async function loadStudentSubmission(assignment, resultArea) {
 
       const date = document.createElement("p");
       date.className = "muted";
-
       date.textContent = submission.submittedAt
         ? "Submitted: " + formatDeadline(submission.submittedAt)
         : "Submission received.";
@@ -910,7 +1037,8 @@ async function loadStudentSubmission(assignment, resultArea) {
 
       const answer = document.createElement("p");
       answer.style.whiteSpace = "pre-wrap";
-      answer.textContent = submission.answerText || "No written answer.";
+      answer.textContent =
+        submission.answerText || "No written answer.";
 
       resultArea.append(
         submitted,
@@ -921,34 +1049,31 @@ async function loadStudentSubmission(assignment, resultArea) {
 
       if (submission.grade !== undefined &&
           submission.grade !== null) {
-
         const grade = document.createElement("p");
         grade.textContent =
           "Your mark: " + Number(submission.grade) + " / 100";
 
         resultArea.appendChild(grade);
-
       } else {
-
         const waiting = document.createElement("p");
         waiting.className = "muted";
-        waiting.textContent = "Your assignment is awaiting marking.";
+        waiting.textContent =
+          "Your assignment is awaiting marking.";
 
         resultArea.appendChild(waiting);
       }
 
       if (submission.feedback) {
-
         const feedback = document.createElement("div");
         feedback.className = "feedback-box";
 
         const heading = document.createElement("strong");
         heading.textContent = "Instructor feedback";
 
-        const text = document.createElement("p");
-        text.textContent = submission.feedback;
+        const feedbackText = document.createElement("p");
+        feedbackText.textContent = submission.feedback;
 
-        feedback.append(heading, text);
+        feedback.append(heading, feedbackText);
         resultArea.appendChild(feedback);
       }
 
@@ -958,22 +1083,18 @@ async function loadStudentSubmission(assignment, resultArea) {
     createSubmissionForm(assignment, resultArea);
 
   } catch (error) {
-
     console.error("Submission checking error:", error);
 
-    const errorText = document.createElement("p");
-    errorText.className = "muted";
-    errorText.textContent =
-      "Could not check your submission status. Please refresh the page.";
-
-    resultArea.appendChild(errorText);
+    showMessage(
+      resultArea,
+      "Could not check your submission status. Please refresh the page."
+    );
   }
 }
 
-/* CREATE SUBMISSION FORM */
+/* CREATE ASSIGNMENT SUBMISSION FORM */
 
 function createSubmissionForm(assignment, resultArea) {
-
   const form = document.createElement("form");
   form.className = "assignment-form";
 
@@ -986,8 +1107,7 @@ function createSubmissionForm(assignment, resultArea) {
   const answer = document.createElement("textarea");
   answer.required = true;
   answer.maxLength = 10000;
-  answer.placeholder =
-    "Write your assignment answer here...";
+  answer.placeholder = "Write your assignment answer here...";
 
   const submit = document.createElement("button");
   submit.type = "submit";
@@ -1000,7 +1120,6 @@ function createSubmissionForm(assignment, resultArea) {
   form.append(heading, label, answer, submit, notice);
 
   form.addEventListener("submit", async (event) => {
-
     event.preventDefault();
 
     const answerText = answer.value.trim();
@@ -1015,14 +1134,14 @@ function createSubmissionForm(assignment, resultArea) {
     notice.textContent = "";
 
     try {
-
       await addDoc(
         collection(db, "assignmentSubmissions"),
         {
           assignmentId: assignment.id,
           studentId: auth.currentUser.uid,
           studentName: currentStudent.name || "Student",
-          studentEmail: currentStudent.email || auth.currentUser.email,
+          studentEmail:
+            currentStudent.email || auth.currentUser.email,
           answerText: answerText,
           submittedAt: serverTimestamp()
         }
@@ -1042,7 +1161,6 @@ function createSubmissionForm(assignment, resultArea) {
       resultArea.append(success, info);
 
     } catch (error) {
-
       console.error("Assignment submission error:", error);
 
       notice.textContent =
@@ -1059,23 +1177,28 @@ function createSubmissionForm(assignment, resultArea) {
 /* STUDENT ACCOUNT */
 
 onAuthStateChanged(auth, async (user) => {
-
   if (!user) {
     window.location.href = "login.html";
     return;
   }
 
-  try {
+  message.textContent = "";
 
+  try {
     const studentRef = doc(db, "students", user.uid);
     const studentSnap = await getDoc(studentRef);
 
     if (!studentSnap.exists()) {
       message.textContent =
         "Your student record could not be found. Please contact the administrator.";
+
       courseDetails.textContent = "No course record available.";
-      announcementArea.textContent =
-        "Your student record could not be found.";
+
+      showMessage(
+        announcementArea,
+        "Your student record could not be found."
+      );
+
       return;
     }
 
@@ -1085,133 +1208,64 @@ onAuthStateChanged(auth, async (user) => {
     welcomeText.textContent =
       "Welcome, " + (student.name || "Student") + "!";
 
-    const course = courses[student.courseId];
-
-    if (!course) {
-      courseDetails.textContent =
-        "Your selected course could not be identified.";
-      announcementArea.textContent =
-        "Your course could not be identified.";
-      return;
+    if (!student.courseId) {
+      throw new Error(
+        "Your student account does not have a course assigned."
+      );
     }
 
-    const heading = document.createElement("h3");
-    heading.textContent = course.name;
+    // Load the exact course selected during registration.
+    // No hardcoded course names or course IDs are used.
+    const course = await loadCourse(student.courseId);
 
-    const duration = document.createElement("p");
-    duration.textContent = "Duration: " + course.duration;
+    displayCourse(course);
 
-    const fee = document.createElement("p");
-    fee.textContent = "Course Fee: " + course.fee;
+    // Announcements are available even when course access is locked.
+    await loadAnnouncements(currentCourseDocumentId);
 
-    courseDetails.replaceChildren(heading, duration, fee);
+    // Check payment and access details.
+    const access = checkCourseAccess(student, course);
 
-    // Load announcements for this student.
-    // This works whether or not course access is approved.
-    try {
+    displayStudentStatus(student, access);
 
-      currentCourseDocumentId =
-        await findCourseDocument(course.name);
-
-    } catch (error) {
-
-      console.error("Course lookup for announcements failed:", error);
-
-    }
-
-    await loadAnnouncements(
-      student.courseId,
-      currentCourseDocumentId
-    );
-
-    const enrolment = student.enrolmentStatus || "pending";
-    const payment = student.paymentStatus || "unverified";
-
-    const enrolmentLabels = {
-      pending: ["Pending", "pending"],
-      approved: ["Approved", "approved"],
-      rejected: ["Rejected", "rejected"]
-    };
-
-    const paymentLabels = {
-      unverified: ["Unverified", "unverified"],
-      verified: ["Verified", "verified"]
-    };
-
-    const enrolmentDisplay =
-      enrolmentLabels[enrolment] || ["Unknown", "pending"];
-
-    const paymentDisplay =
-      paymentLabels[payment] || ["Unknown", "unverified"];
-
-    setStatus(
-      enrolmentStatus,
-      enrolmentDisplay[0],
-      enrolmentDisplay[1]
-    );
-
-    setStatus(
-      paymentStatus,
-      paymentDisplay[0],
-      paymentDisplay[1]
-    );
-
-    const hasAccess =
-      enrolment === "approved" &&
-      payment === "verified";
-
-    if (hasAccess) {
-
-      accessMessage.textContent =
-        "Your enrolment and payment have been confirmed. Your course access is approved.";
-
-      await loadLessons(course.name);
-
-      if (currentCourseDocumentId) {
-        await loadAssignments(currentCourseDocumentId);
-      } else {
-        assignmentArea.textContent =
-          "Your course could not be identified. Please contact the administrator.";
-      }
-
+    if (access.allowed) {
+      await loadLessons(currentCourseDocumentId);
+      await loadAssignments(currentCourseDocumentId);
     } else {
-
-      accessMessage.textContent =
-        "Your course access is not yet active. Please wait for the required approvals.";
-
       const badge = document.createElement("span");
       badge.className = "status locked";
-      badge.textContent = "Locked";
+      badge.textContent =
+        access.type === "expired" ? "Access Expired" : "Locked";
 
       const info = document.createElement("p");
       info.className = "muted";
-
-      if (enrolment === "rejected") {
-        info.textContent =
-          "Your enrolment was rejected. Please contact the administrator.";
-      } else if (enrolment !== "approved") {
-        info.textContent =
-          "Your enrolment is awaiting approval.";
-      } else {
-        info.textContent =
-          "Your enrolment is approved, but your payment is awaiting verification.";
-      }
+      info.textContent = access.reason;
 
       lessonArea.replaceChildren(badge, info);
 
-      assignmentArea.textContent =
-        "Assignments will unlock after enrolment approval and payment verification.";
+      showMessage(
+        assignmentArea,
+        "Assignments will become available when your course access is active."
+      );
     }
 
   } catch (error) {
-
-    console.error(error);
+    console.error("Dashboard loading error:", error);
 
     message.textContent =
-      "Unable to load your details. Please try again later.";
+      error.message ||
+      "Unable to load your details. Please refresh the page or contact the administrator.";
 
+    showMessage(
+      lessonArea,
+      "Your course information could not be loaded."
+    );
+
+    showMessage(
+      assignmentArea,
+      "Your assignments could not be loaded."
+    );
   }
-
 });
 
 /* LOGOUT */
@@ -1222,7 +1276,9 @@ document.getElementById("logoutBtn")
       await signOut(auth);
       window.location.href = "login.html";
     } catch (error) {
-      message.textContent = "Unable to log out. Please try again.";
+      console.error("Logout error:", error);
+      message.textContent =
+        "Unable to log out. Please try again.";
     }
   });
 
