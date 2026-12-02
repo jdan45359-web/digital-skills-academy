@@ -60,7 +60,7 @@
 
     button {
       width: 100%;
-      margin-top: 22px;
+      margin-top: 18px;
       padding: 14px;
       background: #1559bd;
       color: white;
@@ -73,12 +73,42 @@
 
     button:disabled {
       opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .google-btn {
+      background: white;
+      color: #333;
+      border: 1px solid #ccd5e2;
+      margin-top: 18px;
+    }
+
+    .google-btn:hover {
+      background: #f8fafc;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #98a2b3;
+      margin: 22px 0 4px;
+      font-size: 13px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #e2e8f0;
     }
 
     #message {
       margin-top: 16px;
       text-align: center;
       font-size: 14px;
+      line-height: 1.5;
     }
 
     .links {
@@ -97,17 +127,27 @@
 <body>
 
   <div class="login-box">
+
     <h1>Welcome Back</h1>
     <p class="subtitle">Digital Skills Academy Student Portal</p>
 
     <form id="loginForm">
 
       <label for="email">Email Address</label>
-      <input type="email" id="email" required>
+      <input
+        type="email"
+        id="email"
+        autocomplete="email"
+        required
+      >
 
       <label for="password">Password</label>
-      <input type="password" id="password"
-             autocomplete="current-password" required>
+      <input
+        type="password"
+        id="password"
+        autocomplete="current-password"
+        required
+      >
 
       <button type="submit" id="loginBtn">
         Login to My Account
@@ -115,57 +155,145 @@
 
     </form>
 
-    <p id="message"></p>
+    <div class="divider">OR</div>
+
+    <button type="button" class="google-btn" id="googleBtn">
+      Continue with Google
+    </button>
+
+    <p id="message" role="status" aria-live="polite"></p>
 
     <div class="links">
       <a href="register.html">Create an account</a><br>
       <a href="index.html">Back to Home</a>
     </div>
+
   </div>
 
   <script type="module">
+
     import { auth } from "./firebase.js";
+
     import {
-      signInWithEmailAndPassword
+      signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
     const form = document.getElementById("loginForm");
     const message = document.getElementById("message");
-    const button = document.getElementById("loginBtn");
+
+    const loginBtn = document.getElementById("loginBtn");
+    const googleBtn = document.getElementById("googleBtn");
+
+    function showMessage(text, color = "red") {
+      message.style.color = color;
+      message.textContent = text;
+    }
+
+    function setButtonsDisabled(disabled) {
+      loginBtn.disabled = disabled;
+      googleBtn.disabled = disabled;
+    }
+
+    // EMAIL AND PASSWORD LOGIN
 
     form.addEventListener("submit", async (event) => {
+
       event.preventDefault();
 
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
 
-      button.disabled = true;
-      button.textContent = "Signing in...";
-      message.textContent = "";
+      setButtonsDisabled(true);
+      loginBtn.textContent = "Signing in...";
+      showMessage("");
 
       try {
-        await signInWithEmailAndPassword(auth, email, password);
 
-        message.style.color = "green";
-        message.textContent = "Login successful!";
+        await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+        showMessage("Login successful! Redirecting...", "green");
 
         window.location.href = "dashboard.html";
 
       } catch (error) {
-        message.style.color = "red";
 
-        if (error.code === "auth/invalid-credential") {
-          message.textContent = "Incorrect email or password.";
+        console.error("Email login error:", error);
+
+        if (
+          error.code === "auth/invalid-credential" ||
+          error.code === "auth/wrong-password" ||
+          error.code === "auth/user-not-found"
+        ) {
+          showMessage("Incorrect email or password.");
+
         } else if (error.code === "auth/too-many-requests") {
-          message.textContent = "Too many attempts. Try again later.";
+          showMessage("Too many attempts. Please try again later.");
+
         } else {
-          message.textContent = "Login failed. Please try again.";
+          showMessage("Login failed. Please try again.");
         }
 
-        button.disabled = false;
-        button.textContent = "Login to My Account";
+        setButtonsDisabled(false);
+        loginBtn.textContent = "Login to My Account";
       }
+
     });
+
+
+    // GOOGLE LOGIN
+
+    googleBtn.addEventListener("click", async () => {
+
+      setButtonsDisabled(true);
+      googleBtn.textContent = "Connecting to Google...";
+      showMessage("");
+
+      try {
+
+        const provider = new GoogleAuthProvider();
+
+        provider.setCustomParameters({
+          prompt: "select_account"
+        });
+
+        await signInWithPopup(auth, provider);
+
+        showMessage("Google login successful! Redirecting...", "green");
+
+        window.location.href = "dashboard.html";
+
+      } catch (error) {
+
+        console.error("Google login error:", error);
+
+        if (error.code === "auth/popup-closed-by-user") {
+          showMessage("Google sign-in was cancelled.");
+
+        } else if (error.code === "auth/popup-blocked") {
+          showMessage("Your browser blocked the Google sign-in popup. Allow popups and try again.");
+
+        } else if (error.code === "auth/unauthorized-domain") {
+          showMessage("This website domain is not authorized in Firebase.");
+
+        } else if (error.code === "auth/account-exists-with-different-credential") {
+          showMessage("This email already has another sign-in method. Use your original login method.");
+
+        } else {
+          showMessage("Google login failed. Please try again.");
+        }
+
+        setButtonsDisabled(false);
+        googleBtn.textContent = "Continue with Google";
+      }
+
+    });
+
   </script>
 
 </body>
