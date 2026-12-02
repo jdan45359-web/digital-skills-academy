@@ -1,0 +1,1029 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Virtual Classroom | Digital Skills Academy</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5fb;
+  color: #172b4d;
+}
+
+header {
+  background: #0b2454;
+  color: white;
+  padding: 17px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.header-title h2 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.header-title p {
+  margin: 5px 0 0;
+  color: #c9d7f0;
+  font-size: 13px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.header-actions a,
+.header-actions button {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 7px;
+  border: 0;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dashboard-link {
+  background: white;
+  color: #0b2454;
+}
+
+.logout-button {
+  background: #dce8fb;
+  color: #0b2454;
+}
+
+main {
+  max-width: 1250px;
+  margin: 25px auto;
+  padding: 0 18px;
+}
+
+.course-banner {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+  border-left: 5px solid #1559bd;
+}
+
+.course-banner h1 {
+  color: #123d80;
+  margin: 0 0 10px;
+}
+
+.course-banner p {
+  color: #667085;
+  line-height: 1.6;
+}
+
+.course-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.meta-item {
+  background: #eaf1fb;
+  color: #1559bd;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.classroom-layout {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.panel {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+}
+
+.panel h2 {
+  color: #123d80;
+  margin-top: 0;
+}
+
+.lesson-sidebar {
+  position: sticky;
+  top: 15px;
+}
+
+.lesson-count {
+  color: #667085;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.lesson-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lesson-item {
+  width: 100%;
+  background: #f5f8fd;
+  color: #172b4d;
+  border: 1px solid #e0e8f3;
+  border-radius: 8px;
+  padding: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lesson-item:hover {
+  border-color: #1559bd;
+}
+
+.lesson-item.active {
+  background: #eaf1fb;
+  border-color: #1559bd;
+}
+
+.lesson-item strong {
+  display: block;
+  color: #123d80;
+  margin-bottom: 5px;
+  line-height: 1.4;
+}
+
+.lesson-item small {
+  color: #667085;
+  font-size: 12px;
+}
+
+.lesson-content {
+  min-height: 430px;
+}
+
+.lesson-content h2 {
+  color: #123d80;
+  margin: 8px 0;
+}
+
+.lesson-number {
+  color: #1559bd;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.lesson-description {
+  color: #53647d;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.resource-area {
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #e0e8f3;
+}
+
+.resource-area h3 {
+  color: #123d80;
+}
+
+.video-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 10px;
+  background: #071d49;
+  margin-top: 12px;
+}
+
+.video-player {
+  width: 100%;
+  max-height: 500px;
+  border-radius: 10px;
+  background: #071d49;
+  margin-top: 12px;
+}
+
+.resource-link {
+  display: inline-block;
+  background: #1559bd;
+  color: white;
+  text-decoration: none;
+  padding: 11px 15px;
+  border-radius: 7px;
+  margin: 7px 7px 0 0;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.resource-link.notes {
+  background: #eaf1fb;
+  color: #1559bd;
+}
+
+.empty-state {
+  background: #f5f8fd;
+  padding: 25px;
+  border-radius: 9px;
+  text-align: center;
+  color: #667085;
+  line-height: 1.7;
+}
+
+.notice {
+  background: #fff2cc;
+  color: #805b00;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+
+.error-notice {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.success-notice {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.loading {
+  text-align: center;
+  padding: 35px 15px;
+  color: #667085;
+}
+
+.lesson-navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #e0e8f3;
+}
+
+.lesson-navigation button {
+  background: #1559bd;
+  color: white;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.lesson-navigation button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+footer {
+  text-align: center;
+  color: #667085;
+  padding: 25px;
+}
+
+@media(max-width: 800px) {
+  .classroom-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson-sidebar {
+    position: static;
+  }
+
+  .lesson-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media(max-width: 500px) {
+  header {
+    padding: 15px;
+  }
+
+  .header-title h2 {
+    font-size: 18px;
+  }
+
+  main {
+    padding: 0 12px;
+  }
+
+  .panel,
+  .course-banner {
+    padding: 17px;
+  }
+
+  .lesson-list {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson-navigation button {
+    padding: 10px;
+    font-size: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-title">
+    <h2>Digital Skills Academy</h2>
+    <p>Virtual Classroom</p>
+  </div>
+
+  <div class="header-actions">
+    <a href="dashboard.html" class="dashboard-link">
+      My Dashboard
+    </a>
+
+    <button id="logoutBtn" class="logout-button">
+      Logout
+    </button>
+  </div>
+</header>
+
+<main>
+
+<div id="pageMessage" class="loading">
+  Checking your classroom access...
+</div>
+
+<section id="classroom" hidden>
+
+  <section class="course-banner">
+    <h1 id="courseTitle">Your Course</h1>
+
+    <p id="courseDescription">
+      Welcome to your virtual classroom.
+    </p>
+
+    <div class="course-meta">
+      <span class="meta-item" id="courseDuration">
+        Course duration
+      </span>
+
+      <span class="meta-item" id="lessonTotal">
+        Lessons
+      </span>
+
+      <span class="meta-item">
+        Student Classroom
+      </span>
+    </div>
+  </section>
+
+  <div class="classroom-layout">
+
+    <aside class="panel lesson-sidebar">
+      <h2>Course Lessons</h2>
+
+      <p id="lessonCount" class="lesson-count">
+        Loading lessons...
+      </p>
+
+      <div id="lessonList" class="lesson-list">
+      </div>
+    </aside>
+
+    <section class="panel lesson-content">
+
+      <div id="lessonDisplay">
+        <div class="empty-state">
+          Select a lesson from the lesson list to begin learning.
+        </div>
+      </div>
+
+      <div class="lesson-navigation">
+        <button id="previousBtn" disabled>
+          Previous Lesson
+        </button>
+
+        <button id="nextBtn" disabled>
+          Next Lesson
+        </button>
+      </div>
+
+    </section>
+
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  © 2026 Digital Skills Academy
+</footer>
+
+<script type="module">
+
+import { auth, db } from "./firebase.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+import {
+  doc,
+  getDoc,
+  collection,
+  getDocs,
+  query,
+  where
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+/* PAGE ELEMENTS */
+
+const pageMessage = document.getElementById("pageMessage");
+const classroom = document.getElementById("classroom");
+
+const courseTitle = document.getElementById("courseTitle");
+const courseDescription = document.getElementById("courseDescription");
+const courseDuration = document.getElementById("courseDuration");
+const lessonTotal = document.getElementById("lessonTotal");
+
+const lessonList = document.getElementById("lessonList");
+const lessonCount = document.getElementById("lessonCount");
+const lessonDisplay = document.getElementById("lessonDisplay");
+
+const previousBtn = document.getElementById("previousBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+let currentStudent = null;
+let currentCourse = null;
+let lessons = [];
+let selectedLessonIndex = 0;
+
+/* URL PARAMETERS */
+
+const params = new URLSearchParams(window.location.search);
+
+const requestedCourseId = params.get("courseId");
+const requestedLessonId = params.get("lessonId");
+
+/* GENERAL HELPERS */
+
+function showPageMessage(text, type = "loading") {
+  pageMessage.hidden = false;
+  pageMessage.className = type;
+  pageMessage.textContent = text;
+}
+
+function getDate(value) {
+  if (!value) return null;
+
+  try {
+    const date = typeof value.toDate === "function"
+      ? value.toDate()
+      : new Date(value);
+
+    return isNaN(date.getTime()) ? null : date;
+  } catch {
+    return null;
+  }
+}
+
+function validWebLink(value) {
+  if (!value) return false;
+
+  try {
+    const url = new URL(value);
+
+    return url.protocol === "https:" ||
+      url.protocol === "http:";
+
+  } catch {
+    return false;
+  }
+}
+
+/* CHECK STUDENT COURSE ACCESS */
+
+function checkAccess(student, course) {
+  if (student.enrolmentStatus !== "approved") {
+    return {
+      allowed: false,
+      reason: "Your enrolment has not been approved yet."
+    };
+  }
+
+  const paidAmount = Number(student.verifiedPaidAmount || 0);
+  const courseFee = Number(course.feeUGX);
+
+  if (!Number.isFinite(courseFee) || courseFee <= 0) {
+    return {
+      allowed: false,
+      reason: "The course fee is not configured correctly."
+    };
+  }
+
+  if (student.accessStatus === "permanent" &&
+      paidAmount >= courseFee) {
+    return {
+      allowed: true,
+      type: "permanent"
+    };
+  }
+
+  if (student.accessStatus === "temporary" &&
+      paidAmount > 0 &&
+      paidAmount < courseFee) {
+
+    const expiry = getDate(student.temporaryAccessUntil);
+
+    if (expiry && expiry > new Date()) {
+      return {
+        allowed: true,
+        type: "temporary",
+        expiry
+      };
+    }
+
+    return {
+      allowed: false,
+      reason: "Your temporary course access has expired. Please contact the administrator."
+    };
+  }
+
+  return {
+    allowed: false,
+    reason: "Your course access is not active. Please contact the administrator if you believe this is an error."
+  };
+}
+
+/* LOAD COURSE */
+
+async function loadCourse(courseId) {
+  const courseRef = doc(db, "courses", courseId);
+  const courseSnap = await getDoc(courseRef);
+
+  if (!courseSnap.exists()) {
+    throw new Error("The course could not be found.");
+  }
+
+  const course = courseSnap.data();
+
+  if (course.published !== true) {
+    throw new Error("This course is currently unavailable.");
+  }
+
+  currentCourse = course;
+
+  courseTitle.textContent = course.title || "Untitled Course";
+
+  courseDescription.textContent =
+    course.description || "Welcome to your virtual classroom.";
+
+  courseDuration.textContent =
+    course.durationDays
+      ? "Duration: " + course.durationDays + " day(s)"
+      : "Duration not specified";
+}
+
+/* LOAD PUBLISHED LESSONS */
+
+async function loadLessons(courseId) {
+  const lessonsQuery = query(
+    collection(db, "lessons"),
+    where("courseId", "==", courseId),
+    where("published", "==", true)
+  );
+
+  const snapshot = await getDocs(lessonsQuery);
+
+  lessons = snapshot.docs.map(item => ({
+    id: item.id,
+    ...item.data()
+  }));
+
+  lessons.sort((a, b) =>
+    Number(a.order || 0) - Number(b.order || 0)
+  );
+
+  lessonTotal.textContent =
+    lessons.length + " lesson(s)";
+
+  lessonCount.textContent =
+    lessons.length + " published lesson(s)";
+
+  if (lessons.length === 0) {
+    lessonList.replaceChildren();
+
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent =
+      "Your instructor has not published any lessons for this course yet.";
+
+    lessonList.appendChild(empty);
+
+    lessonDisplay.replaceChildren();
+
+    const displayEmpty = document.createElement("div");
+    displayEmpty.className = "empty-state";
+    displayEmpty.textContent =
+      "Lessons will appear here when your instructor publishes them.";
+
+    lessonDisplay.appendChild(displayEmpty);
+
+    previousBtn.disabled = true;
+    nextBtn.disabled = true;
+
+    return;
+  }
+
+  renderLessonList();
+
+  let startingIndex = 0;
+
+  if (requestedLessonId) {
+    const foundIndex = lessons.findIndex(
+      lesson => lesson.id === requestedLessonId
+    );
+
+    if (foundIndex !== -1) {
+      startingIndex = foundIndex;
+    }
+  }
+
+  selectLesson(startingIndex);
+}
+
+/* DISPLAY LESSON LIST */
+
+function renderLessonList() {
+  lessonList.replaceChildren();
+
+  lessons.forEach((lesson, index) => {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.className = "lesson-item";
+
+    const title = document.createElement("strong");
+    title.textContent =
+      lesson.title || "Untitled lesson";
+
+    const number = document.createElement("small");
+    number.textContent =
+      "Lesson " + (lesson.order || index + 1);
+
+    button.append(title, number);
+
+    button.addEventListener("click", () => {
+      selectLesson(index);
+    });
+
+    lessonList.appendChild(button);
+  });
+}
+
+/* FIND YOUTUBE OR VIMEO EMBED URL */
+
+function getEmbedUrl(value) {
+  if (!validWebLink(value)) return null;
+
+  try {
+    const url = new URL(value);
+    const host = url.hostname.toLowerCase();
+
+    if (
+      host === "youtu.be" ||
+      host.endsWith("youtube.com") ||
+      host.endsWith("youtube-nocookie.com")
+    ) {
+      let videoId = "";
+
+      if (host === "youtu.be") {
+        videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+      } else if (url.pathname === "/watch") {
+        videoId = url.searchParams.get("v") || "";
+      } else {
+        const parts = url.pathname.split("/").filter(Boolean);
+
+        if (
+          ["embed", "shorts", "live"].includes(parts[0])
+        ) {
+          videoId = parts[1] || "";
+        }
+      }
+
+      if (/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+        return "https://www.youtube-nocookie.com/embed/" + videoId;
+      }
+
+      return null;
+    }
+
+    if (host === "vimeo.com" || host === "www.vimeo.com") {
+      const videoId = url.pathname
+        .split("/")
+        .filter(Boolean)
+        .find(part => /^\d+$/.test(part));
+
+      if (videoId) {
+        return "https://player.vimeo.com/video/" + videoId;
+      }
+    }
+
+    return null;
+
+  } catch {
+    return null;
+  }
+}
+
+/* DISPLAY VIDEO RESOURCE */
+
+function displayVideo(container, videoUrl) {
+  if (!validWebLink(videoUrl)) {
+    const unavailable = document.createElement("p");
+    unavailable.className = "empty-state";
+    unavailable.textContent =
+      "No video resource has been added to this lesson yet.";
+
+    container.appendChild(unavailable);
+    return;
+  }
+
+  const embedUrl = getEmbedUrl(videoUrl);
+
+  if (embedUrl) {
+    const iframe = document.createElement("iframe");
+
+    iframe.className = "video-frame";
+    iframe.src = embedUrl;
+    iframe.title = "Lesson video";
+    iframe.loading = "lazy";
+    iframe.allow =
+      "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+
+    container.appendChild(iframe);
+
+  } else {
+    const url = new URL(videoUrl);
+
+    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url.pathname + url.search)) {
+      const video = document.createElement("video");
+
+      video.className = "video-player";
+      video.controls = true;
+      video.preload = "metadata";
+
+      const source = document.createElement("source");
+      source.src = url.href;
+
+      video.appendChild(source);
+      container.appendChild(video);
+
+    } else {
+      const info = document.createElement("p");
+      info.className = "muted";
+      info.textContent =
+        "This video is available through an external learning platform.";
+
+      const link = document.createElement("a");
+      link.href = videoUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "resource-link";
+      link.textContent = "Open Lesson Video";
+
+      container.append(info, link);
+    }
+  }
+}
+
+/* DISPLAY SELECTED LESSON */
+
+function selectLesson(index) {
+  if (index < 0 || index >= lessons.length) return;
+
+  selectedLessonIndex = index;
+
+  const lesson = lessons[index];
+
+  renderLessonList();
+
+  const buttons = lessonList.querySelectorAll(".lesson-item");
+
+  if (buttons[index]) {
+    buttons[index].classList.add("active");
+  }
+
+  lessonDisplay.replaceChildren();
+
+  const number = document.createElement("p");
+  number.className = "lesson-number";
+  number.textContent =
+    "LESSON " + (lesson.order || index + 1);
+
+  const title = document.createElement("h2");
+  title.textContent =
+    lesson.title || "Untitled lesson";
+
+  const description = document.createElement("p");
+  description.className = "lesson-description";
+  description.textContent =
+    lesson.description || "No lesson description has been provided.";
+
+  lessonDisplay.append(number, title, description);
+
+  const videoArea = document.createElement("div");
+  videoArea.className = "resource-area";
+
+  const videoHeading = document.createElement("h3");
+  videoHeading.textContent = "Lesson Video";
+
+  videoArea.appendChild(videoHeading);
+
+  displayVideo(videoArea, lesson.videoUrl);
+
+  lessonDisplay.appendChild(videoArea);
+
+  const notesArea = document.createElement("div");
+  notesArea.className = "resource-area";
+
+  const notesHeading = document.createElement("h3");
+  notesHeading.textContent = "Learning Notes";
+
+  notesArea.appendChild(notesHeading);
+
+  if (validWebLink(lesson.notesUrl)) {
+    const notesLink = document.createElement("a");
+
+    notesLink.href = lesson.notesUrl;
+    notesLink.target = "_blank";
+    notesLink.rel = "noopener noreferrer";
+    notesLink.className = "resource-link notes";
+    notesLink.textContent = "Open Learning Notes";
+
+    notesArea.appendChild(notesLink);
+
+    const notesInfo = document.createElement("p");
+    notesInfo.className = "muted";
+    notesInfo.textContent =
+      "Your learning notes will open in a separate tab.";
+
+    notesArea.appendChild(notesInfo);
+
+  } else {
+    const noNotes = document.createElement("p");
+    noNotes.className = "muted";
+    noNotes.textContent =
+      "Learning notes have not been added to this lesson yet.";
+
+    notesArea.appendChild(noNotes);
+  }
+
+  lessonDisplay.appendChild(notesArea);
+
+  previousBtn.disabled = index === 0;
+  nextBtn.disabled = index === lessons.length - 1;
+
+  window.history.replaceState(
+    null,
+    "",
+    "classroom.html?courseId=" +
+      encodeURIComponent(requestedCourseId) +
+      "&lessonId=" +
+      encodeURIComponent(lesson.id)
+  );
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+/* PREVIOUS AND NEXT LESSONS */
+
+previousBtn.addEventListener("click", () => {
+  if (selectedLessonIndex > 0) {
+    selectLesson(selectedLessonIndex - 1);
+  }
+});
+
+nextBtn.addEventListener("click", () => {
+  if (selectedLessonIndex < lessons.length - 1) {
+    selectLesson(selectedLessonIndex + 1);
+  }
+});
+
+/* LOAD CLASSROOM */
+
+async function startClassroom(user) {
+  try {
+    if (!requestedCourseId) {
+      throw new Error(
+        "No course was selected. Please open your classroom from your student dashboard."
+      );
+    }
+
+    const studentRef = doc(db, "students", user.uid);
+    const studentSnap = await getDoc(studentRef);
+
+    if (!studentSnap.exists()) {
+      throw new Error(
+        "Your student record could not be found."
+      );
+    }
+
+    currentStudent = studentSnap.data();
+
+    // A student can only open their own registered course.
+    if (currentStudent.courseId !== requestedCourseId) {
+      throw new Error(
+        "You do not have permission to open this course."
+      );
+    }
+
+    await loadCourse(requestedCourseId);
+
+    const access = checkAccess(currentStudent, currentCourse);
+
+    if (!access.allowed) {
+      throw new Error(access.reason);
+    }
+
+    await loadLessons(requestedCourseId);
+
+    pageMessage.hidden = true;
+    classroom.hidden = false;
+
+  } catch (error) {
+    console.error("Classroom loading error:", error);
+
+    showPageMessage(
+      error.message ||
+      "Unable to open your classroom. Please try again.",
+      "notice error-notice"
+    );
+  }
+}
+
+/* AUTHENTICATION */
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = "login.html";
+    return;
+  }
+
+  await startClassroom(user);
+});
+
+/* LOGOUT */
+
+document.getElementById("logoutBtn")
+  .addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      window.location.href = "login.html";
+    } catch (error) {
+      console.error("Logout error:", error);
+
+      showPageMessage(
+        "Unable to log out. Please try again.",
+        "notice error-notice"
+      );
+    }
+  });
+
+</script>
+
+</body>
+</html>
