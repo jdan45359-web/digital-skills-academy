@@ -114,6 +114,8 @@
       border-radius: 12px;
       padding: 23px;
       box-shadow: 0 5px 18px rgba(20, 50, 90, 0.05);
+      display: flex;
+      flex-direction: column;
     }
 
     .course h3 {
@@ -124,6 +126,17 @@
     .course p {
       color: #687995;
       font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .course-category {
+      display: inline-block;
+      align-self: flex-start;
+      background: #eaf1fb;
+      color: #1559bd;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
       margin-bottom: 12px;
     }
 
@@ -147,10 +160,21 @@
       text-decoration: none;
       padding: 10px;
       border-radius: 6px;
+      margin-top: auto;
     }
 
     .course a:hover {
       background: #082653;
+    }
+
+    .course-message {
+      grid-column: 1 / -1;
+      background: white;
+      border: 1px solid #e1e8f2;
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      color: #687995;
     }
 
     .about {
@@ -311,56 +335,10 @@
         <p>Choose a skill you want to learn.</p>
       </div>
 
-      <div class="courses">
-
-        <div class="course">
-          <h3>Smartphone & Internet Skills</h3>
-          <p>Learn to use your smartphone, browse safely and work with online tools.</p>
-          <div class="price">UGX 15,000</div>
-          <div class="duration">Duration: 2 days</div>
-          <a href="register.html">Register</a>
+      <div class="courses" id="coursesContainer">
+        <div class="course-message">
+          Loading available courses...
         </div>
-
-        <div class="course">
-          <h3>ChatGPT & AI Basics</h3>
-          <p>Understand AI and learn how to use it for studying and everyday tasks.</p>
-          <div class="price">UGX 20,000</div>
-          <div class="duration">Duration: 2 days</div>
-          <a href="register.html">Register</a>
-        </div>
-
-        <div class="course">
-          <h3>Canva Graphic Design</h3>
-          <p>Create posters, invitations and simple business designs.</p>
-          <div class="price">UGX 25,000</div>
-          <div class="duration">Duration: 3 days</div>
-          <a href="register.html">Register</a>
-        </div>
-
-        <div class="course">
-          <h3>Digital Office Skills</h3>
-          <p>Learn document creation, spreadsheets and digital file management.</p>
-          <div class="price">UGX 25,000</div>
-          <div class="duration">Duration: 3 days</div>
-          <a href="register.html">Register</a>
-        </div>
-
-        <div class="course">
-          <h3>Social Media Content</h3>
-          <p>Learn to plan and create useful content for social media platforms.</p>
-          <div class="price">UGX 25,000</div>
-          <div class="duration">Duration: 3 days</div>
-          <a href="register.html">Register</a>
-        </div>
-
-        <div class="course">
-          <h3>HTML & CSS Basics</h3>
-          <p>Start learning how websites are structured and designed.</p>
-          <div class="price">UGX 35,000</div>
-          <div class="duration">Duration: 3 days</div>
-          <a href="register.html">Register</a>
-        </div>
-
       </div>
     </section>
 
@@ -457,6 +435,135 @@
   <footer>
     <p>Digital Skills Academy | Learn. Practise. Grow.</p>
   </footer>
+
+  <script type="module">
+    import { db } from "./firebase.js";
+
+    import {
+      collection,
+      getDocs,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const coursesContainer = document.getElementById("coursesContainer");
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => {
+        const entities = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        };
+
+        return entities[character];
+      });
+    }
+
+    function formatCurrency(amount) {
+      const number = Number(amount);
+
+      if (!Number.isFinite(number)) {
+        return "Contact us for the fee";
+      }
+
+      return "UGX " + number.toLocaleString("en-UG");
+    }
+
+    function formatDuration(days) {
+      const number = Number(days);
+
+      if (!Number.isFinite(number) || number <= 0) {
+        return "Contact us for duration";
+      }
+
+      return `Duration: ${number} ${number === 1 ? "day" : "days"}`;
+    }
+
+    function displayCourses(courses) {
+      if (courses.length === 0) {
+        coursesContainer.innerHTML = `
+          <div class="course-message">
+            <h3>No courses available yet</h3>
+            <p>Please check again later. New courses will appear here when published.</p>
+          </div>
+        `;
+        return;
+      }
+
+      coursesContainer.innerHTML = courses.map(course => {
+        const data = course.data;
+        const courseId = encodeURIComponent(course.id);
+
+        const title = escapeHTML(data.title || "Untitled Course");
+        const description = escapeHTML(
+          data.description || "More information about this course will be available soon."
+        );
+
+        const category = data.category
+          ? `<div class="course-category">${escapeHTML(data.category)}</div>`
+          : "";
+
+        const fee = formatCurrency(data.feeUGX);
+        const duration = formatDuration(data.durationDays);
+
+        return `
+          <div class="course">
+            ${category}
+            <h3>${title}</h3>
+            <p>${description}</p>
+            <div class="price">${escapeHTML(fee)}</div>
+            <div class="duration">${escapeHTML(duration)}</div>
+            <a href="register.html?courseId=${courseId}">
+              Register for This Course
+            </a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadPublishedCourses() {
+      try {
+        coursesContainer.innerHTML = `
+          <div class="course-message">Loading available courses...</div>
+        `;
+
+        const coursesQuery = query(
+          collection(db, "courses"),
+          where("published", "==", true)
+        );
+
+        const snapshot = await getDocs(coursesQuery);
+
+        const courses = snapshot.docs.map(document => ({
+          id: document.id,
+          data: document.data()
+        }));
+
+        courses.sort((a, b) =>
+          String(a.data.title || "").localeCompare(
+            String(b.data.title || "")
+          )
+        );
+
+        displayCourses(courses);
+
+      } catch (error) {
+        console.error("Could not load courses:", error);
+
+        coursesContainer.innerHTML = `
+          <div class="course-message">
+            <h3>Unable to load courses</h3>
+            <p>Please refresh the page or try again later.</p>
+          </div>
+        `;
+      }
+    }
+
+    loadPublishedCourses();
+  </script>
 
 </body>
 </html>
