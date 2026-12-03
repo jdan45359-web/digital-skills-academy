@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -61,6 +62,13 @@ button:disabled{opacity:.6;cursor:wait}
 .assignment-answer{background:#f3f6fb;padding:13px;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
 .assignment-submission label{display:block;margin-top:12px}
 .assignment-submission input,.assignment-submission textarea{margin-bottom:8px}
+
+/* LESSON MATERIALS */
+.material-row{border:1px solid #dce5f1;background:#f8faff;padding:14px;border-radius:9px;margin:12px 0}
+.material-row label{display:block;margin-top:5px}
+.material-row input{margin-bottom:10px}
+.material-row .remove-material{background:#fee4e2;color:#b42318}
+.material-help{font-size:13px;color:#667085;line-height:1.5;margin:4px 0 12px}
 @media(max-width:800px){
 .layout{width:100%;min-height:100vh;overflow-x:hidden}
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:260px;height:100vh;overflow-y:auto;z-index:1001;transform:translateX(-100%);transition:transform .3s ease;padding:22px 15px}
@@ -207,10 +215,16 @@ button:disabled{opacity:.6;cursor:wait}
 <label>Lesson Title</label><input id="lessonTitle" required maxlength="120">
 <label>Lesson Description</label><textarea id="lessonDescription" required maxlength="2000"></textarea>
 <label>Video Lesson Link (Optional)</label><input id="lessonVideo" type="url">
-<label>Learning Notes Link (Optional)</label><input id="lessonNotes" type="url">
+
+<label>Lesson Materials (Optional)</label>
+<p class="material-help">Add links to PDFs, Word documents, PowerPoint presentations or other learning resources stored in Google Drive. Give each material a title students can recognise.</p>
+<div id="materialsContainer"></div>
+<button class="secondary" type="button" id="addMaterialBtn">+ Add Another Material</button>
+<p class="material-help">Use Google Drive or Google Docs sharing links. Set the file permission to Viewer. Anyone with the shareable link may be able to access it.</p>
+
 <label>Lesson Order</label><input id="lessonOrder" type="number" min="1" value="1" required>
 <label class="publish-label"><input id="lessonPublished" type="checkbox">Publish this lesson</label>
-<button class="primary" id="saveLessonBtn">Save Lesson</button><button class="secondary" id="clearLessonBtn" type="button">Clear Form</button>
+<button class="primary" id="saveLessonBtn" type="submit">Save Lesson</button><button class="secondary" id="clearLessonBtn" type="button">Clear Form</button>
 </form><p id="lessonMessage"></p>
 </div>
 <div class="panel"><button class="primary" id="refreshLessons">Refresh Lessons</button><div id="lessonList">Loading lessons...</div></div>
@@ -294,7 +308,7 @@ import {auth,db} from "./firebase.js";
 import {onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
 collection,addDoc,getDocs,doc,getDoc,updateDoc,deleteDoc,
-serverTimestamp,Timestamp,runTransaction,query,where
+serverTimestamp,Timestamp,runTransaction,query,where,deleteField
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const ADMIN_UID="m3pyvduUEVUvFvubDR9WhE6bSP02";
@@ -421,6 +435,81 @@ const parsed=new URL(url);
 return ["http:","https:"].includes(parsed.protocol)?parsed.href:"";
 }catch{return "";}
 }
+
+/* GOOGLE DRIVE MATERIALS */
+
+function safeDriveLink(url){
+if(!url)return "";
+try{
+const parsed=new URL(url.trim());
+const host=parsed.hostname.toLowerCase();
+const allowed=
+host==="drive.google.com"||
+host==="docs.google.com";
+if(parsed.protocol!=="https:"||!allowed)return "";
+return parsed.href;
+}catch{return "";}
+}
+
+function addMaterialRow(title="",url=""){
+const row=document.createElement("div");
+row.className="material-row";
+
+const titleLabel=document.createElement("label");
+titleLabel.textContent="Material Title";
+const titleInput=document.createElement("input");
+titleInput.type="text";
+titleInput.className="material-title";
+titleInput.placeholder="e.g. Chapter 1 PDF Notes";
+titleInput.maxLength=120;
+titleInput.value=title;
+
+const urlLabel=document.createElement("label");
+urlLabel.textContent="Google Drive Link";
+const urlInput=document.createElement("input");
+urlInput.type="url";
+urlInput.className="material-url";
+urlInput.placeholder="Paste Google Drive or Google Docs sharing link";
+urlInput.value=url;
+
+const removeButton=document.createElement("button");
+removeButton.type="button";
+removeButton.className="secondary remove-material";
+removeButton.textContent="Remove Material";
+removeButton.addEventListener("click",()=>row.remove());
+
+row.append(titleLabel,titleInput,urlLabel,urlInput,removeButton);
+$("materialsContainer").appendChild(row);
+}
+
+function resetMaterialRows(){
+$("materialsContainer").innerHTML="";
+addMaterialRow();
+}
+
+function getLessonMaterials(){
+const rows=[...$("materialsContainer").querySelectorAll(".material-row")];
+const materials=[];
+
+for(const row of rows){
+const title=row.querySelector(".material-title").value.trim();
+const rawUrl=row.querySelector(".material-url").value.trim();
+
+if(!title&&!rawUrl)continue;
+
+if(!title)throw new Error("Enter a title for every material link.");
+if(!rawUrl)throw new Error("Enter a Google Drive link for every material title.");
+
+const url=safeDriveLink(rawUrl);
+if(!url){
+throw new Error("Material links must be secure Google Drive or Google Docs links.");
+}
+
+materials.push({title,url});
+}
+return materials;
+}
+
 function addAction(label,action,id){
 return `<button type="button" class="secondary" data-action="${txt(action)}" data-id="${txt(id)}">${txt(label)}</button>`;
 }
@@ -676,11 +765,6 @@ if(button.dataset.action!=="verify-payment")return;
 if(!confirm("Have you checked the transaction against the actual Mobile Money receipt or statement?"))return;
 
 try{
-/*
-  Refresh payment records before verification. This allows the code
-  to compare the student's stored verified total with the actual
-  verified payment records already in Firestore.
-*/
 await loadPayments();
 
 const paymentPreview=payments.find(p=>p.id===id);
@@ -691,11 +775,6 @@ if(!paymentPreview.studentId||!previewCourse){
 throw new Error("The payment is missing its student or matching course information.");
 }
 
-/*
-  Calculate the previous verified total from existing records.
-  This is used as a consistency check, not as the transaction's
-  source of truth.
-*/
 const previousVerifiedRecords=payments.filter(p=>
 p.studentId===paymentPreview.studentId&&
 p.status==="verified"&&
@@ -765,13 +844,6 @@ if(!Number.isFinite(fee)||fee<=0){
 throw new Error("This course has no valid fee configured.");
 }
 
-/*
-  IMPORTANT:
-  Firestore transactions cannot use tx.get() with a query.
-  The student's verifiedPaidAmount field is the running total.
-  We compare it with the existing verified payment records so
-  old or inconsistent payment totals cannot be silently ignored.
-*/
 let previousTotal;
 
 if(typeof student.verifiedPaidAmount==="number"&&Number.isFinite(student.verifiedPaidAmount)){
@@ -863,40 +935,81 @@ lessons=snapshot.docs.map(d=>({id:d.id,...d.data()}));
 $("totalLessons").textContent=lessons.length;
 $("publishedLessons").textContent=lessons.filter(l=>l.published).length;
 $("draftLessons").textContent=lessons.filter(l=>!l.published).length;
-$("lessonList").innerHTML=lessons.map(l=>`
+$("lessonList").innerHTML=lessons.map(l=>{
+const materialCount=Array.isArray(l.materials)?l.materials.length:(l.notesUrl?1:0);
+return `
 <div class="record"><h3>${txt(l.title)}</h3>
 <p>Course: ${txt(courseName(l))}</p><p>${txt(l.description)}</p>
-<p>Order: ${txt(l.order||1)}</p><p>${l.published?"Published":"Unpublished"}</p>
+<p>Order: ${txt(l.order||1)}</p>
+<p>Lesson materials: ${materialCount}</p>
+<p>${l.published?"Published":"Unpublished"}</p>
 ${addAction("Edit","edit-lesson",l.id)}${addAction("Delete","delete-lesson",l.id)}</div>
-`).join("")||"<p>No lessons available.</p>";
+`;
+}).join("")||"<p>No lessons available.</p>";
 }
+
+$("addMaterialBtn").addEventListener("click",()=>addMaterialRow());
 
 $("lessonForm").addEventListener("submit",async event=>{
 event.preventDefault();
+
+let materials;
+try{
+materials=getLessonMaterials();
+}catch(error){
+return notice($("lessonMessage"),error.message,true);
+}
+
 const data={
-courseId:$("lessonCourse").value,title:$("lessonTitle").value.trim(),
+courseId:$("lessonCourse").value,
+title:$("lessonTitle").value.trim(),
 description:$("lessonDescription").value.trim(),
-videoUrl:safeLink($("lessonVideo").value),notesUrl:safeLink($("lessonNotes").value),
-order:Number($("lessonOrder").value),published:$("lessonPublished").checked,
+videoUrl:safeLink($("lessonVideo").value),
+materials,
+order:Number($("lessonOrder").value),
+published:$("lessonPublished").checked,
 updatedAt:serverTimestamp()
 };
+
 if(!data.courseId)return notice($("lessonMessage"),"Select a course.",true);
+if(!Number.isInteger(data.order)||data.order<1)return notice($("lessonMessage"),"Enter a valid lesson order.",true);
+
 try{
-if(editingLesson)await updateDoc(doc(db,"lessons",editingLesson),data);
-else{data.createdAt=serverTimestamp();await addDoc(collection(db,"lessons"),data);}
-$("lessonForm").reset();editingLesson=null;
+if(editingLesson){
+await updateDoc(doc(db,"lessons",editingLesson),{
+...data,
+notesUrl:deleteField()
+});
+}else{
+data.createdAt=serverTimestamp();
+await addDoc(collection(db,"lessons"),data);
+}
+
+$("lessonForm").reset();
+resetMaterialRows();
+editingLesson=null;
 $("lessonFormTitle").textContent="Create New Lesson";
-notice($("lessonMessage"),"Lesson saved successfully.");await loadLessons();
-}catch(error){notice($("lessonMessage"),error.message,true);}
+notice($("lessonMessage"),"Lesson saved successfully.");
+await loadLessons();
+}catch(error){
+console.error("Lesson save error:",error);
+notice($("lessonMessage"),error.message,true);
+}
 });
 
 $("clearLessonBtn").addEventListener("click",()=>{
-$("lessonForm").reset();editingLesson=null;$("lessonFormTitle").textContent="Create New Lesson";
+$("lessonForm").reset();
+resetMaterialRows();
+editingLesson=null;
+$("lessonFormTitle").textContent="Create New Lesson";
+notice($("lessonMessage"),"");
 });
 
 $("lessonList").addEventListener("click",async event=>{
-const button=event.target.closest("[data-action]");if(!button)return;
-const lesson=lessons.find(l=>l.id===button.dataset.id);if(!lesson)return;
+const button=event.target.closest("[data-action]");
+if(!button)return;
+const lesson=lessons.find(l=>l.id===button.dataset.id);
+if(!lesson)return;
 
 if(button.dataset.action==="edit-lesson"){
 editingLesson=lesson.id;
@@ -904,15 +1017,34 @@ $("lessonCourse").value=findCourse(lesson)?.id||"";
 $("lessonTitle").value=lesson.title||"";
 $("lessonDescription").value=lesson.description||"";
 $("lessonVideo").value=lesson.videoUrl||"";
-$("lessonNotes").value=lesson.notesUrl||"";
+
+$("materialsContainer").innerHTML="";
+
+if(Array.isArray(lesson.materials)&&lesson.materials.length){
+lesson.materials.forEach(material=>{
+addMaterialRow(material.title||"",material.url||"");
+});
+}else if(lesson.notesUrl){
+addMaterialRow("Previous learning notes",lesson.notesUrl);
+}else{
+addMaterialRow();
+}
+
 $("lessonOrder").value=lesson.order||1;
 $("lessonPublished").checked=!!lesson.published;
-$("lessonFormTitle").textContent="Edit Lesson";showSection("lessons");
+$("lessonFormTitle").textContent="Edit Lesson";
+showSection("lessons");
+$("lessonForm").scrollIntoView({behavior:"smooth"});
 }
 
 if(button.dataset.action==="delete-lesson"&&confirm("Delete this lesson?")){
-try{await deleteDoc(doc(db,"lessons",lesson.id));await loadLessons();}
-catch(error){notice($("lessonMessage"),error.message,true);}
+try{
+await deleteDoc(doc(db,"lessons",lesson.id));
+await loadLessons();
+notice($("lessonMessage"),"Lesson deleted.");
+}catch(error){
+notice($("lessonMessage"),error.message,true);
+}
 }
 });
 
@@ -1229,6 +1361,7 @@ $("adminContent").style.display="flex";
 $("pageTitle").textContent="Overview";
 
 try{
+resetMaterialRows();
 await loadCourses();
 await loadStudents();
 await loadEnrolments();
