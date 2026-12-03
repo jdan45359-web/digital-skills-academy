@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Login | Digital Skills Academy</title>
+  <title>Login | Digital Skills Academy</title>
 
   <style>
     * {
@@ -129,7 +129,7 @@
   <div class="login-box">
 
     <h1>Welcome Back</h1>
-    <p class="subtitle">Digital Skills Academy Student Portal</p>
+    <p class="subtitle">Digital Skills Academy Portal</p>
 
     <form id="loginForm">
 
@@ -180,6 +180,9 @@
       signInWithPopup
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
+    // YOUR AUTHORISED ADMIN ACCOUNT
+    const ADMIN_UID = "m3pyvduUEVUvFvubDR9WhE6bSP02";
+
     const form = document.getElementById("loginForm");
     const message = document.getElementById("message");
 
@@ -194,6 +197,32 @@
     function setButtonsDisabled(disabled) {
       loginBtn.disabled = disabled;
       googleBtn.disabled = disabled;
+    }
+
+    // SEND ADMINISTRATORS AND STUDENTS TO DIFFERENT DASHBOARDS
+
+    function redirectUser(user) {
+
+      if (user.uid === ADMIN_UID) {
+
+        showMessage(
+          "Administrator login successful! Opening Admin Portal...",
+          "green"
+        );
+
+        window.location.replace("admin.html");
+
+      } else {
+
+        showMessage(
+          "Student login successful! Opening your dashboard...",
+          "green"
+        );
+
+        window.location.replace("dashboard.html");
+
+      }
+
     }
 
     // EMAIL AND PASSWORD LOGIN
@@ -211,15 +240,13 @@
 
       try {
 
-        await signInWithEmailAndPassword(
+        const credential = await signInWithEmailAndPassword(
           auth,
           email,
           password
         );
 
-        showMessage("Login successful! Redirecting...", "green");
-
-        window.location.href = "dashboard.html";
+        redirectUser(credential.user);
 
       } catch (error) {
 
@@ -241,10 +268,10 @@
 
         setButtonsDisabled(false);
         loginBtn.textContent = "Login to My Account";
+
       }
 
     });
-
 
     // GOOGLE LOGIN
 
@@ -262,11 +289,9 @@
           prompt: "select_account"
         });
 
-        await signInWithPopup(auth, provider);
+        const credential = await signInWithPopup(auth, provider);
 
-        showMessage("Google login successful! Redirecting...", "green");
-
-        window.location.href = "dashboard.html";
+        redirectUser(credential.user);
 
       } catch (error) {
 
@@ -290,6 +315,7 @@
 
         setButtonsDisabled(false);
         googleBtn.textContent = "Continue with Google";
+
       }
 
     });
