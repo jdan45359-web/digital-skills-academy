@@ -245,6 +245,32 @@ main {
   color: #1559bd;
 }
 
+.material-card {
+  background: #f5f8fd;
+  border: 1px solid #e0e8f3;
+  border-radius: 9px;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+.material-card h4 {
+  color: #123d80;
+  margin: 0 0 5px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.material-card p {
+  color: #667085;
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.material-card .resource-link {
+  margin-top: 12px;
+}
+
 .empty-state {
   background: #f5f8fd;
   padding: 25px;
@@ -412,8 +438,7 @@ footer {
         Loading lessons...
       </p>
 
-      <div id="lessonList" class="lesson-list">
-      </div>
+      <div id="lessonList" class="lesson-list"></div>
     </aside>
 
     <section class="panel lesson-content">
@@ -523,6 +548,25 @@ function validWebLink(value) {
 
     return url.protocol === "https:" ||
       url.protocol === "http:";
+
+  } catch {
+    return false;
+  }
+}
+
+/* VALIDATE GOOGLE DRIVE MATERIAL LINKS */
+
+function validMaterialLink(value) {
+  if (!value) return false;
+
+  try {
+    const url = new URL(value);
+
+    return url.protocol === "https:" &&
+      (
+        url.hostname === "drive.google.com" ||
+        url.hostname === "docs.google.com"
+      );
 
   } catch {
     return false;
@@ -827,6 +871,68 @@ function displayVideo(container, videoUrl) {
   }
 }
 
+/* DISPLAY LESSON MATERIALS */
+
+function displayLessonMaterials(container, lesson) {
+  let materials = [];
+
+  if (Array.isArray(lesson.materials)) {
+    materials = lesson.materials;
+  } else if (lesson.notesUrl) {
+    // Support older lessons that used the previous notesUrl field.
+    materials = [{
+      title: "Previous learning notes",
+      url: lesson.notesUrl
+    }];
+  }
+
+  const validMaterials = materials.filter(material =>
+    material &&
+    typeof material.url === "string" &&
+    validMaterialLink(material.url)
+  );
+
+  if (validMaterials.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent =
+      "Learning materials have not been added to this lesson yet.";
+
+    container.appendChild(empty);
+    return;
+  }
+
+  validMaterials.forEach((material, index) => {
+    const card = document.createElement("div");
+    card.className = "material-card";
+
+    const heading = document.createElement("h4");
+    heading.textContent =
+      material.title || "Lesson material " + (index + 1);
+
+    const description = document.createElement("p");
+    description.textContent =
+      "Open this resource to view the lesson document.";
+
+    const link = document.createElement("a");
+    link.href = material.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className = "resource-link notes";
+    link.textContent = "Open Material";
+
+    card.append(heading, description, link);
+    container.appendChild(card);
+  });
+
+  const info = document.createElement("p");
+  info.className = "muted";
+  info.textContent =
+    "Materials open in a separate tab. Download availability depends on the file's Google Drive sharing settings.";
+
+  container.appendChild(info);
+}
+
 /* DISPLAY SELECTED LESSON */
 
 function selectLesson(index) {
@@ -874,42 +980,17 @@ function selectLesson(index) {
 
   lessonDisplay.appendChild(videoArea);
 
-  const notesArea = document.createElement("div");
-  notesArea.className = "resource-area";
+  const materialsArea = document.createElement("div");
+  materialsArea.className = "resource-area";
 
-  const notesHeading = document.createElement("h3");
-  notesHeading.textContent = "Learning Notes";
+  const materialsHeading = document.createElement("h3");
+  materialsHeading.textContent = "Lesson Materials";
 
-  notesArea.appendChild(notesHeading);
+  materialsArea.appendChild(materialsHeading);
 
-  if (validWebLink(lesson.notesUrl)) {
-    const notesLink = document.createElement("a");
+  displayLessonMaterials(materialsArea, lesson);
 
-    notesLink.href = lesson.notesUrl;
-    notesLink.target = "_blank";
-    notesLink.rel = "noopener noreferrer";
-    notesLink.className = "resource-link notes";
-    notesLink.textContent = "Open Learning Notes";
-
-    notesArea.appendChild(notesLink);
-
-    const notesInfo = document.createElement("p");
-    notesInfo.className = "muted";
-    notesInfo.textContent =
-      "Your learning notes will open in a separate tab.";
-
-    notesArea.appendChild(notesInfo);
-
-  } else {
-    const noNotes = document.createElement("p");
-    noNotes.className = "muted";
-    noNotes.textContent =
-      "Learning notes have not been added to this lesson yet.";
-
-    notesArea.appendChild(noNotes);
-  }
-
-  lessonDisplay.appendChild(notesArea);
+  lessonDisplay.appendChild(materialsArea);
 
   previousBtn.disabled = index === 0;
   nextBtn.disabled = index === lessons.length - 1;
